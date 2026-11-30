@@ -70,6 +70,7 @@ function cast_shadows({
           Math.min(Math.abs(target - mix), elapsed / MIX_DURATION);
     last_time = mix === target ? 0 : time;
     if (stale) {
+      if (is_empty(sky) || is_empty(title)) return;
       scene = measure_scene({ sky, title });
       layer.width = Math.ceil(scene.width * SHADOW_RESOLUTION);
       layer.height = Math.ceil(scene.height * SHADOW_RESOLUTION);
@@ -331,6 +332,11 @@ function cast_shadows({
       { once: true },
     );
   }
+}
+
+function is_empty(element: HTMLElement) {
+  const { height, width } = element.getBoundingClientRect();
+  return width === 0 || height === 0;
 }
 
 function measure_scene({
