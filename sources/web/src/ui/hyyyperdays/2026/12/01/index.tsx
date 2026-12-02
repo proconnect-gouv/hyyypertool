@@ -102,7 +102,7 @@ export default function Noel({ nonce }: HyyyperDayProps) {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: NOEL_CSS }} nonce={nonce} />
-      <h1 class="hyyyperday-noel text-5xl font-bold">
+      <div class="hyyyperday-noel text-5xl font-bold">
         <span class={visually_hidden()}>Joyeux Noël Hyyypertool !</span>
         <span aria-hidden="true" class="snow"></span>
         <span aria-hidden="true">
@@ -129,7 +129,7 @@ export default function Noel({ nonce }: HyyyperDayProps) {
           <span class="text-red-marianne">tool</span>
         </span>
         <span aria-hidden="true" class="garland"></span>
-      </h1>
+      </div>
     </>
   );
 }

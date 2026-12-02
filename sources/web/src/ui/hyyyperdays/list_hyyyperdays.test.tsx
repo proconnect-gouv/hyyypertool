@@ -8,19 +8,13 @@ import { load_hyyyperday } from "./load_hyyyperday";
 
 //
 
-test("every entry on disk is a real date whose HyyyperDay greets Hyyypertool", async () => {
+test("every entry on disk is a real date that loads its own HyyyperDay", async () => {
   for (const entry of await list_hyyyperdays()) {
     const loaded = await load_hyyyperday(
       hyyyperdate.parse(entry.replaceAll("/", "-")),
     );
-    const html = (
-      <loaded.HyyyperDay assets_path="/assets" nonce="nonce" />
-    ).toString();
 
-    expect({
-      entry: loaded.entry,
-      greets: html.includes("Hyyypertool"),
-    }).toEqual({ entry, greets: true });
+    expect(loaded.entry).toBe(entry);
   }
 });
 

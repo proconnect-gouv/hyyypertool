@@ -68,5 +68,5 @@ Now the title is rasterised once, the shadow is drawn at ¼ resolution, and the 
 
 ## ♿ Accessibility
 
-- The `<h1>` stays in the DOM for screen readers and without JS.
+- The welcome page's hidden `<h1>` greets screen readers; the visible title stays in the DOM without JS.
 - `prefers-reduced-motion`: the shadow is drawn once and does not follow the mouse.

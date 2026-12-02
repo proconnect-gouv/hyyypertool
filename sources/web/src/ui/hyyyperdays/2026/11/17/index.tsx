@@ -1,7 +1,6 @@
 //
 
 import type { HyyyperDayProps } from "#src/ui/hyyyperdays";
-import { visually_hidden } from "#src/ui/visually_hidden";
 
 //
 
@@ -124,8 +123,7 @@ export default function Announcement({ nonce }: HyyyperDayProps) {
         dangerouslySetInnerHTML={{ __html: ANNOUNCEMENT_CSS }}
         nonce={nonce}
       />
-      <h1 class="text-5xl font-bold drop-shadow-lg">
-        <span class={visually_hidden()}>Bonjour Hyyypertool !</span>
+      <div class="text-5xl font-bold drop-shadow-lg">
         <span aria-hidden="true">
           <span class="text-blue-france">H</span>
           {Array.from({ length: y_count }, (_, index) => (
@@ -143,7 +141,7 @@ export default function Announcement({ nonce }: HyyyperDayProps) {
             <span class="aside">another HyyyperDay &lt;3</span>
           </span>
         </span>
-      </h1>
+      </div>
       <p class="typewriter">
         will now display{" "}
         <a
