@@ -4,6 +4,7 @@ import { RootLayout, ThemeToggle } from "#src/layouts";
 import type { AppContext } from "#src/middleware/context";
 import { connect, connect_group, CONNECT_LOGO_URL } from "#src/ui/connect";
 import { hyyyperdate, load_hyyyperday, paris_date } from "#src/ui/hyyyperdays";
+import { visually_hidden } from "#src/ui/visually_hidden";
 import { urls } from "#src/urls";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
@@ -36,6 +37,7 @@ export default new Hono<AppContext>().get(
           <ThemeToggle />
         </div>
         <main class="flex h-full grow flex-col items-center justify-center">
+          <h1 class={visually_hidden()}>Bonjour Hyyypertool !</h1>
           <div data-hyyyperday={entry}>
             <HyyyperDay assets_path={env.PUBLIC_ASSETS_PATH} nonce={nonce} />
           </div>
