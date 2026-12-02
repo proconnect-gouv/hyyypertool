@@ -1,5 +1,6 @@
 export { HideTypeCheckboxIsland } from "./HideTypeCheckboxIsland";
 export { ProcessedCheckboxIsland } from "./ProcessedCheckboxIsland";
+export { PublicOrganizationsCheckboxIsland } from "./PublicOrganizationsCheckboxIsland";
 export { SearchBarIsland } from "./SearchBarIsland";
 export { SearchDateIsland } from "./SearchDateIsland";
 export { SearchEmailIsland } from "./SearchEmailIsland";

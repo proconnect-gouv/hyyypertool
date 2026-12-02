@@ -15,6 +15,7 @@ import { Svg } from "#src/ui/icons/components";
 import {
   HideTypeCheckboxIsland,
   ProcessedCheckboxIsland,
+  PublicOrganizationsCheckboxIsland,
   SearchBarIsland,
   SearchDateIsland,
   SearchEmailIsland,
@@ -157,6 +158,9 @@ function Filter({
       <ul class={tags_group()}>
         <li>
           <ProcessedCheckboxIsland nonce={nonce} />
+        </li>
+        <li>
+          <PublicOrganizationsCheckboxIsland nonce={nonce} />
         </li>
         <li>
           <HideTypeCheckboxIsland

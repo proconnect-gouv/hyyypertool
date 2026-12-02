@@ -106,6 +106,7 @@ const qualifier_labels: Record<string, string> = {
   siret: "Siret",
   type: "Type",
   by: "Modérateur",
+  org: "Organisation",
   service: "Service",
 };
 
@@ -192,6 +193,18 @@ const qualifier_suggestions: Record<
     get_date_suggestions(prefix).filter(
       (s) =>
         s.hint!.includes(partial) || s.label.toLowerCase().includes(partial),
+    ),
+
+  org: (partial, prefix) =>
+    [
+      {
+        label: "Service public",
+        hint: "public",
+        insert: `${prefix}org:public`,
+      },
+    ].filter(
+      (s) =>
+        s.hint.startsWith(partial) || s.label.toLowerCase().includes(partial),
     ),
 
   type: (partial, prefix) =>
