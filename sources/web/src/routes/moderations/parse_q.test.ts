@@ -216,4 +216,10 @@ describe("roundtrip", () => {
     const reparsed = parse_q(serialized);
     expect(reparsed.search_text).toBe("hello");
   });
+
+  test("org:public roundtrips", () => {
+    const search = parse_q("is:pending org:public");
+    expect(search.public_organizations).toBe(true);
+    expect(serialize_q(search)).toBe("is:pending org:public");
+  });
 });

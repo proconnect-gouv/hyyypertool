@@ -698,6 +698,12 @@ describe("get_suggestions", () => {
             "label": "Modérateur",
           },
           {
+            "hint": "org:",
+            "insert": "org:",
+            "is_category": true,
+            "label": "Organisation",
+          },
+          {
             "hint": "service:",
             "insert": "service:",
             "is_category": true,

@@ -1,5 +1,7 @@
 //
 
+import { computeServicePublicInfo } from "@proconnect-gouv/proconnect.identite/services/organization";
+import { schema } from "@~/identite-proconnect/database";
 import {
   create_adora_pony_moderation,
   create_adora_pony_user,
@@ -975,4 +977,44 @@ test("supports pagination", async () => {
       ],
     }
   `);
+});
+
+test("org:public keeps only moderations of public service organizations", async () => {
+  const user_id = await create_adora_pony_user(pg);
+  const organizations = [
+    { cached_categorie_juridique: "7210", siret: "21750001600019" },
+    {
+      cached_categorie_juridique: "7210",
+      cached_etat_administratif: "C",
+      siret: "21130055300016",
+    },
+    { cached_categorie_juridique: "5710", siret: "88301031600015" },
+    { cached_categorie_juridique: null, siret: "11000201100044" },
+  ];
+  for (const organization of organizations) {
+    const [{ id: organization_id } = { id: NaN }] = await pg
+      .insert(schema.organizations)
+      .values(organization)
+      .returning({ id: schema.organizations.id });
+    await pg
+      .insert(schema.moderations)
+      .values({ organization_id, type: "", user_id });
+  }
+
+  const { moderations } = await get_moderations_list(pg, {
+    search: { public_organizations: true },
+  });
+
+  expect(moderations.map(({ organization }) => organization.siret)).toEqual(
+    organizations
+      .filter(
+        (organization) =>
+          computeServicePublicInfo({
+            cached_etat_administratif: null,
+            ...organization,
+          }).isServicePublic,
+      )
+      .map(({ siret }) => siret),
+  );
+  expect(moderations).toHaveLength(1);
 });

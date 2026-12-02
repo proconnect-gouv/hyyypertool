@@ -1,7 +1,15 @@
 //
 
 export type Token =
-  "by" | "date" | "email" | "is" | "service" | "siret" | "sort" | "type";
+  | "by"
+  | "date"
+  | "email"
+  | "is"
+  | "org"
+  | "service"
+  | "siret"
+  | "sort"
+  | "type";
 
 export interface Search {
   day: Date | undefined;
@@ -12,6 +20,7 @@ export interface Search {
   exclude_sp_names: string[];
   exclude_types: string[];
   processed_requests: boolean | undefined;
+  public_organizations: boolean;
   search_email: string;
   search_moderated_by: string;
   search_siret: string;
@@ -36,6 +45,9 @@ const positive_handlers: Record<Token, (s: Search, value: string) => void> = {
     if (v === "processed") search.processed_requests = true;
     else if (v === "pending") search.processed_requests = false;
     else search.search_status = v;
+  },
+  org: (search, v) => {
+    if (v === "public") search.public_organizations = true;
   },
   sort: (search, v) => {
     search.search_sort = v;
@@ -63,6 +75,7 @@ const negative_handlers: Record<Token, (s: Search, value: string) => void> = {
     search.exclude_moderated_by = v;
   },
   sort: () => {},
+  org: () => {},
   is: (search, v) => {
     if (v === "pending") search.processed_requests = true;
     if (v === "processed") search.processed_requests = false;
@@ -92,6 +105,7 @@ export function parse_q(q: string): Search {
     exclude_sp_names: [],
     exclude_types: [],
     processed_requests: undefined,
+    public_organizations: false,
     search_email: "",
     search_moderated_by: "",
     search_siret: "",
@@ -155,6 +169,7 @@ const serializers: Record<string, (s: Search) => string[]> = {
     ...(search.search_type ? [`type:${quote(search.search_type)}`] : []),
     ...search.exclude_types.map((t) => `-type:${quote(t)}`),
   ],
+  org: (search) => (search.public_organizations ? ["org:public"] : []),
   service: (search) =>
     search.exclude_sp_names.map((sp) => `-service:${quote(sp)}`),
   sort: (search) => (search.search_sort ? [`sort:${search.search_sort}`] : []),

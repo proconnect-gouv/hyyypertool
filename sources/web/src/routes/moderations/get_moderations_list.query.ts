@@ -1,5 +1,10 @@
 //
 
+import {
+  ADMINISTRATION_BLACKLIST,
+  ADMINISTRATION_WHITELIST,
+  ADMINISTRATIONS,
+} from "@proconnect-gouv/proconnect.annuaire_entreprises";
 import type { Pagination } from "#src/schema";
 import {
   schema,
@@ -15,7 +20,9 @@ import {
   inArray,
   isNotNull,
   isNull,
+  ne,
   not,
+  notInArray,
   or,
   sql,
   type SQL,
@@ -23,6 +30,28 @@ import {
 import type { Search } from "./context";
 
 //
+
+const siren = sql<string>`left(coalesce(${schema.organizations.siret}, ''), 9)`;
+
+const is_service_public = and(
+  isNotNull(schema.organizations.cached_categorie_juridique),
+  ne(schema.organizations.cached_categorie_juridique, ""),
+  notInArray(siren, ADMINISTRATION_BLACKLIST),
+  or(
+    isNull(schema.organizations.cached_etat_administratif),
+    ne(schema.organizations.cached_etat_administratif, "C"),
+  ),
+  or(
+    inArray(
+      siren,
+      ADMINISTRATION_WHITELIST.map(({ siren }) => siren),
+    ),
+    inArray(
+      schema.organizations.cached_categorie_juridique,
+      ADMINISTRATIONS.map(({ codeJuridique }) => String(codeJuridique)),
+    ),
+  ),
+);
 
 const qualifier_filters: Record<
   string,
@@ -114,6 +143,7 @@ const qualifier_filters: Record<
         )
       : undefined,
   ],
+  org: (s) => [s.public_organizations ? is_service_public : undefined],
 };
 
 const order_map: Record<string, SQL> = {
