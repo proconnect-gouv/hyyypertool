@@ -1,7 +1,6 @@
 //
 
 import type { HyyyperDayProps } from "#src/ui/hyyyperdays";
-import { visually_hidden } from "#src/ui/visually_hidden";
 
 //
 
@@ -16,7 +15,7 @@ const SUNLIGHT_CSS = `
     z-index: -1;
   }
 
-  & h1 {
+  & .headline {
     font-size: min(13.5vw, 20vh);
     line-height: 1;
   }
@@ -60,12 +59,9 @@ export default function Sunlight({ assets_path, nonce }: HyyyperDayProps) {
     <div class="hyyyperday-sunlight">
       <style dangerouslySetInnerHTML={{ __html: SUNLIGHT_CSS }} nonce={nonce} />
       <canvas aria-hidden="true" class="sky"></canvas>
-      <h1 class="font-bold">
-        <span class={visually_hidden()}>Bonjour Hyyypertool !</span>
-        <span aria-hidden="true" class="title">
-          Hyyypertool
-        </span>
-      </h1>
+      <div aria-hidden="true" class="headline font-bold">
+        <span class="title">Hyyypertool</span>
+      </div>
       <script
         nonce={nonce}
         src={`${assets_path}/ui/hyyyperdays/2026/11/24/sunlight.client.js`}

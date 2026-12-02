@@ -87,7 +87,7 @@ export default function Tricolore({ nonce }: HyyyperDayProps) {
         dangerouslySetInnerHTML={{ __html: TRICOLORE_CSS }}
         nonce={nonce}
       />
-      <h1 class="hyyyperday-tricolore text-5xl font-bold">
+      <div class="hyyyperday-tricolore text-5xl font-bold">
         <span class={visually_hidden()}>Vive le 14 juillet, Hyyypertool !</span>
         <span aria-hidden="true" class="firework blue"></span>
         <span aria-hidden="true" class="firework red"></span>
@@ -95,7 +95,7 @@ export default function Tricolore({ nonce }: HyyyperDayProps) {
         <span aria-hidden="true" class="word">
           Hyyypertool
         </span>
-      </h1>
+      </div>
     </>
   );
 }

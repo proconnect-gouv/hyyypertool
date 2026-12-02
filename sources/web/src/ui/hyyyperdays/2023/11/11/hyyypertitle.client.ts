@@ -1,8 +1,6 @@
 //
 //
 
-import { visually_hidden } from "#src/ui/visually_hidden";
-
 export class HyyyperTitle extends HTMLElement {
   //
 
@@ -33,7 +31,6 @@ export class HyyyperTitle extends HTMLElement {
       </style>
 
       <div class="inline-flex">
-        <span class="${visually_hidden()}">Bonjour Hyyypertool !</span>
         <span class="text-blue-france">H</span>
         <span class="text-blue-france">
           ${Array.from(
