@@ -1,5 +1,6 @@
 /* @jsxImportSource preact */
 
+import { values_of, without } from "../../../routes/moderations/parse_q";
 import { parsed, update_q } from "./q-signal.client";
 
 export interface SortHeaderProps extends Record<string, unknown> {
@@ -16,16 +17,25 @@ export function SortHeader({
   const sort_asc = `${name}-asc`;
   const sort_desc = `${name}-desc`;
 
-  const current = parsed.value.search_sort;
+  const current = values_of(parsed.value, "sort").include.at(-1);
   const is_asc = current ? current === sort_asc : initial_sort === "ascending";
   const is_desc = current
     ? current === sort_desc
     : initial_sort === "descending";
 
   function handle_click() {
-    update_q((s) => {
-      s.search_sort = is_asc ? sort_desc : sort_asc;
-    }, true);
+    update_q(
+      (terms) => [
+        ...without(terms, { key: "sort" }),
+        {
+          key: "sort",
+          kind: "qualifier",
+          negated: false,
+          value: is_asc ? sort_desc : sort_asc,
+        },
+      ],
+      true,
+    );
   }
 
   return (

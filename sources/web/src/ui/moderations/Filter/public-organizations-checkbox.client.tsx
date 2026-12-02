@@ -1,7 +1,19 @@
 /* @jsxImportSource preact */
 
 import { tag } from "#src/ui/tag";
+import {
+  type Qualifier,
+  values_of,
+  without,
+} from "../../../routes/moderations/parse_q";
 import { parsed, update_q } from "./q-signal.client";
+
+const public_organizations: Qualifier = {
+  key: "org",
+  kind: "qualifier",
+  negated: false,
+  value: "public",
+};
 
 export interface PublicOrganizationsCheckboxProps extends Record<
   string,
@@ -9,7 +21,7 @@ export interface PublicOrganizationsCheckboxProps extends Record<
 > {}
 
 export function PublicOrganizationsCheckbox({}: PublicOrganizationsCheckboxProps) {
-  const is_checked = parsed.value.public_organizations;
+  const is_checked = values_of(parsed.value, "org").include.includes("public");
 
   return (
     <label class={tag({ class: "m-1" })}>
@@ -18,8 +30,10 @@ export function PublicOrganizationsCheckbox({}: PublicOrganizationsCheckboxProps
         hidden
         type="checkbox"
         onChange={(e) => {
-          update_q((s) => {
-            s.public_organizations = e.currentTarget.checked;
+          const checked = e.currentTarget.checked;
+          update_q((terms) => {
+            const rest = without(terms, public_organizations);
+            return checked ? [...rest, public_organizations] : rest;
           }, true);
         }}
       />

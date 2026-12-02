@@ -1,8 +1,9 @@
 import { computed, signal } from "@preact/signals";
 import {
-  type Search,
   parse_q,
   serialize_q,
+  type Term,
+  without,
 } from "../../../routes/moderations/parse_q";
 
 //
@@ -45,10 +46,20 @@ export function flush_change() {
 
 //
 
-export function update_q(mutate: (search: Search) => void, immediate = false) {
-  const search = parse_q(text.value);
-  mutate(search);
-  text.value = serialize_q(search);
+export function update_q(next: (terms: Term[]) => Term[], immediate = false) {
+  text.value = serialize_q(next(parse_q(text.value)));
   if (immediate) dispatch_change();
   else schedule_change();
+}
+
+export function search_for(
+  terms: Term[],
+  { key, value }: { key: "by" | "email" | "siret"; value: string },
+): Term[] {
+  return [
+    ...without(terms, { key, negated: false }, { key: "is" }, { key: "type" }),
+    ...(value
+      ? [{ key, kind: "qualifier", negated: false, value } as const]
+      : []),
+  ];
 }

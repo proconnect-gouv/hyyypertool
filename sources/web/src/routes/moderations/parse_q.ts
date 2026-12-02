@@ -1,241 +1,193 @@
 //
 
-export type Token =
-  | "by"
-  | "date"
-  | "email"
-  | "is"
-  | "org"
-  | "service"
-  | "siret"
-  | "sort"
-  | "type";
+export const IS_VALUES = [
+  "accepted",
+  "pending",
+  "processed",
+  "rejected",
+  "reopened",
+] as const;
 
-export interface Search {
-  day: Date | undefined;
-  exclude_day: Date | undefined;
-  exclude_email: string;
-  exclude_moderated_by: string;
-  exclude_siret: string;
-  exclude_sp_names: string[];
-  exclude_types: string[];
-  processed_requests: boolean | undefined;
-  public_organizations: boolean;
-  search_email: string;
-  search_moderated_by: string;
-  search_siret: string;
-  search_sort: string;
-  search_status: string;
-  search_text: string;
-  search_type: string;
-  sp_names: string[];
+export const SORT_VALUES = [
+  "created-asc",
+  "created-desc",
+  "email-asc",
+  "email-desc",
+  "family-name-asc",
+  "family-name-desc",
+  "given-name-asc",
+  "given-name-desc",
+  "id-asc",
+  "id-desc",
+  "organization-asc",
+  "organization-desc",
+  "service-asc",
+  "service-desc",
+  "status-asc",
+  "status-desc",
+  "updated-asc",
+  "updated-desc",
+] as const;
+
+export type Sort = (typeof SORT_VALUES)[number];
+
+export const KEYS = [
+  "by",
+  "date",
+  "email",
+  "is",
+  "org",
+  "service",
+  "siret",
+  "sort",
+  "type",
+] as const;
+
+export type Key = (typeof KEYS)[number];
+
+export interface Qualifier {
+  key: Key;
+  kind: "qualifier";
+  negated: boolean;
+  value: string;
 }
 
-const positive_handlers: Record<Token, (s: Search, value: string) => void> = {
-  email: (search, v) => {
-    search.search_email = v;
-  },
-  siret: (search, v) => {
-    search.search_siret = v;
-  },
-  by: (search, v) => {
-    search.search_moderated_by = v;
-  },
-  is: (search, v) => {
-    if (v === "processed") search.processed_requests = true;
-    else if (v === "pending") search.processed_requests = false;
-    else search.search_status = v;
-  },
-  org: (search, v) => {
-    if (v === "public") search.public_organizations = true;
-  },
-  sort: (search, v) => {
-    search.search_sort = v;
-  },
-  type: (search, v) => {
-    search.search_type = v;
-  },
-  service: (search, v) => {
-    search.sp_names.push(v);
-  },
-  date: (search, v) => {
-    const d = new Date(v);
-    if (!isNaN(d.getTime())) search.day = d;
-  },
-};
+export type Term = Qualifier | { kind: "text"; raw: string };
 
-const negative_handlers: Record<Token, (s: Search, value: string) => void> = {
-  email: (search, v) => {
-    search.exclude_email = v;
-  },
-  siret: (search, v) => {
-    search.exclude_siret = v;
-  },
-  by: (search, v) => {
-    search.exclude_moderated_by = v;
-  },
-  sort: () => {},
-  org: () => {},
-  is: (search, v) => {
-    if (v === "pending") search.processed_requests = true;
-    if (v === "processed") search.processed_requests = false;
-  },
-  type: (search, v) => {
-    search.exclude_types.push(v);
-  },
-  service: (search, v) => {
-    search.exclude_sp_names.push(v);
-  },
-  date: (search, v) => {
-    const d = new Date(v);
-    if (!isNaN(d.getTime())) search.exclude_day = d;
-  },
-};
+export interface Values {
+  exclude: string[];
+  include: string[];
+}
+
+interface Selector {
+  key: Key;
+  negated?: boolean;
+  value?: string;
+}
+
+const is_values = new Set<string>(IS_VALUES);
+const keys = new Set<string>(KEYS);
+const sort_values = new Set<string>(SORT_VALUES);
+
+const accepts = {
+  by: () => true,
+  date: (value: string) => is_iso_day(value),
+  email: () => true,
+  is: (value: string) => is_values.has(value),
+  org: (value: string) => value === "public",
+  service: () => true,
+  siret: () => true,
+  sort: (value: string, negated: boolean) => !negated && is_sort(value),
+  type: () => true,
+} satisfies Record<Key, (value: string, negated: boolean) => boolean>;
 
 //
 
-export function parse_q(q: string): Search {
-  const tokens = tokenize(q);
-  const search: Search = {
-    day: undefined,
-    exclude_day: undefined,
-    exclude_email: "",
-    exclude_moderated_by: "",
-    exclude_siret: "",
-    exclude_sp_names: [],
-    exclude_types: [],
-    processed_requests: undefined,
-    public_organizations: false,
-    search_email: "",
-    search_moderated_by: "",
-    search_siret: "",
-    search_sort: "",
-    search_status: "",
-    search_text: "",
-    search_type: "",
-    sp_names: [],
-  };
-
-  const bare_parts: string[] = [];
-
-  for (const token of tokens) {
-    const match = /^(-?)(\w+):(.+)$/.exec(token);
-    if (match) {
-      const handlers = match[1] ? negative_handlers : positive_handlers;
-      const handler = handlers[match[2] as Token];
-      if (handler) {
-        handler(search, unquote(match[3]!));
-        continue;
-      }
-    }
-
-    bare_parts.push(token);
-  }
-
-  search.search_text = bare_parts.join(" ");
-  return search;
+export function parse_q(q: string): Term[] {
+  return tokenize(q).map(({ text }) => parse_term(text));
 }
 
-const serializers: Record<string, (s: Search) => string[]> = {
-  is: (search) =>
-    search.search_status
-      ? [`is:${search.search_status}`]
-      : search.processed_requests === true
-        ? ["is:processed"]
-        : search.processed_requests === false
-          ? ["is:pending"]
-          : [],
-  email: (search) => [
-    ...(search.search_email ? [`email:${quote(search.search_email)}`] : []),
-    ...(search.exclude_email ? [`-email:${quote(search.exclude_email)}`] : []),
-  ],
-  siret: (search) => [
-    ...(search.search_siret ? [`siret:${quote(search.search_siret)}`] : []),
-    ...(search.exclude_siret ? [`-siret:${quote(search.exclude_siret)}`] : []),
-  ],
-  by: (search) => [
-    ...(search.search_moderated_by
-      ? [`by:${quote(search.search_moderated_by)}`]
-      : []),
-    ...(search.exclude_moderated_by
-      ? [`-by:${quote(search.exclude_moderated_by)}`]
-      : []),
-  ],
-  date: (search) => [
-    ...(search.day ? [`date:${format_date(search.day)}`] : []),
-    ...(search.exclude_day ? [`-date:${format_date(search.exclude_day)}`] : []),
-  ],
-  type: (search) => [
-    ...(search.search_type ? [`type:${quote(search.search_type)}`] : []),
-    ...search.exclude_types.map((t) => `-type:${quote(t)}`),
-  ],
-  org: (search) => (search.public_organizations ? ["org:public"] : []),
-  service: (search) =>
-    search.exclude_sp_names.map((sp) => `-service:${quote(sp)}`),
-  sort: (search) => (search.search_sort ? [`sort:${search.search_sort}`] : []),
-  text: (search) => (search.search_text ? [search.search_text] : []),
-};
-
-export function serialize_q(search: Search): string {
-  return Object.values(serializers)
-    .flatMap((fn) => fn(search))
-    .join(" ");
+export function serialize_q(terms: Term[]): string {
+  return terms.map(print_term).join(" ");
 }
 
-//
-
-function tokenize(q: string): string[] {
-  const tokens: string[] = [];
-  let current = "";
-  let in_quotes = false;
+export function tokenize(q: string) {
+  const tokens: { end: number; start: number; text: string }[] = [];
   let quote_char = "";
+  let start = 0;
 
   for (let i = 0; i < q.length; i++) {
     const ch = q[i];
-
-    if (in_quotes) {
-      if (ch === quote_char) {
-        in_quotes = false;
-        current += ch;
-      } else {
-        current += ch;
-      }
-    } else if (ch === '"' || ch === "'") {
-      in_quotes = true;
-      quote_char = ch;
-      current += ch;
+    if (quote_char) {
+      if (ch === quote_char) quote_char = "";
     } else if (ch === " ") {
-      if (current) {
-        tokens.push(current);
-        current = "";
-      }
-    } else {
-      current += ch;
+      if (i > start) tokens.push({ end: i, start, text: q.slice(start, i) });
+      start = i + 1;
+    } else if (
+      (ch === '"' || ch === "'") &&
+      (i === start || q[i - 1] === ":")
+    ) {
+      quote_char = ch;
     }
   }
 
-  if (current) tokens.push(current);
+  if (q.length > start)
+    tokens.push({ end: q.length, start, text: q.slice(start) });
   return tokens;
 }
 
-function unquote(search: string): string {
-  if (
-    (search.startsWith('"') && search.endsWith('"')) ||
-    (search.startsWith("'") && search.endsWith("'"))
-  ) {
-    return search.slice(1, -1);
+export function values_of(terms: Term[], key: Key): Values {
+  const exclude: string[] = [];
+  const include: string[] = [];
+  for (const term of terms) {
+    if (term.kind !== "qualifier" || term.key !== key) continue;
+    (term.negated ? exclude : include).push(term.value);
   }
-  return search;
+  return { exclude, include };
 }
 
-function quote(search: string): string {
-  if (search.includes(" ")) return `"${search}"`;
-  return search;
+export function text_of(terms: Term[]): string {
+  return terms
+    .flatMap((term) => (term.kind === "text" ? [unquote(term.raw)] : []))
+    .join(" ");
 }
 
-function format_date(d: Date): string {
-  const year = d.getFullYear();
-  const month = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
+export function without(terms: Term[], ...selectors: Selector[]): Term[] {
+  return terms.filter(
+    (term) =>
+      !selectors.some(
+        ({ key, negated, value }) =>
+          term.kind === "qualifier" &&
+          term.key === key &&
+          (negated === undefined || term.negated === negated) &&
+          (value === undefined || term.value === value),
+      ),
+  );
+}
+
+export function is_sort(value: string): value is Sort {
+  return sort_values.has(value);
+}
+
+export function quote(value: string): string {
+  if (value !== "" && !value.includes(" ") && !/^["']/.test(value))
+    return value;
+  return value.includes('"') ? `'${value}'` : `"${value}"`;
+}
+
+//
+
+function parse_term(raw: string): Term {
+  const [, minus, key = "", quoted = ""] = /^(-?)(\w+):(.+)$/.exec(raw) ?? [];
+  const negated = minus === "-";
+  const value = unquote(quoted);
+  if (!is_key(key) || !accepts[key](value, negated))
+    return { kind: "text", raw };
+  return { kind: "qualifier", key, negated, value };
+}
+
+function print_term(term: Term): string {
+  if (term.kind === "text") return term.raw;
+  return `${term.negated ? "-" : ""}${term.key}:${quote(term.value)}`;
+}
+
+function is_key(key: string): key is Key {
+  return keys.has(key);
+}
+
+function is_iso_day(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value);
+  return !isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
+function unquote(value: string): string {
+  const [first] = value;
+  if (
+    value.length >= 2 &&
+    (first === '"' || first === "'") &&
+    value.endsWith(first)
+  )
+    return value.slice(1, -1);
+  return value;
 }

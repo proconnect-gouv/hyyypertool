@@ -48,3 +48,22 @@ Scenario("Retirer un filtre réaffiche les modérations exclues", ({ I }) => {
   I.pressKey("Enter");
   I.seeElement("~Modération a traiter de Jean Bon pour 13002526500013");
 });
+
+Scenario(
+  "Voir les demandes traitées garde le fournisseur de service filtré",
+  ({ I }) => {
+    I.amOnPage("/moderations");
+    I.see("Liste des moderations");
+
+    I.fillField(
+      "Filtrer les modérations…",
+      'is:pending service:"Annuaire des entreprises"',
+    );
+    I.pressKey("Enter");
+    I.seeElement("~Modération a traiter de Jean Bon pour 13002526500013");
+    I.click("Voir les demandes traitées");
+    I.see("Cacher les demandes traitées");
+    I.seeInCurrentUrl("Annuaire");
+    I.seeElement("~Modération a traiter de Jean Bon pour 13002526500013");
+  },
+);
