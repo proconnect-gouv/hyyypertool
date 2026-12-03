@@ -28,17 +28,18 @@ export default new Hono<AppContext>().get(
         { hyyyper_pg, pg: identite_pg },
         { organization_id },
       )
-    ).map(({ action, caused, context, ...activity }) => ({
+    ).map(({ action, consequences, context, origin, ...activity }) => ({
       ...activity,
-      caused: caused.map(({ action, context, ...caused_activity }) => ({
-        ...caused_activity,
+      consequences: consequences.map(({ action, context, ...consequence }) => ({
+        ...consequence,
         parsed: parse_activity_row({ action, context }),
       })),
+      origin: origin && { ...origin, parsed: parse_activity_row(origin) },
       parsed: parse_activity_row({ action, context }),
     }));
     for (const { id, parsed } of activities.flatMap((activity) => [
       activity,
-      ...activity.caused,
+      ...activity.consequences,
     ])) {
       if (parsed.kind !== "invalid_context") continue;
       sentry.captureException(parsed.error, {
@@ -57,14 +58,8 @@ export default new Hono<AppContext>().get(
           </tr>
         </thead>
         <tbody>
-          {activities.map(({ actor, caused, created_at, id, parsed }) => (
-            <ActivityRow
-              key={`${id}`}
-              actor={actor}
-              caused={caused}
-              created_at={created_at}
-              parsed={parsed}
-            />
+          {activities.map((activity) => (
+            <ActivityRow key={`${activity.id}`} {...activity} />
           ))}
         </tbody>
       </table>,

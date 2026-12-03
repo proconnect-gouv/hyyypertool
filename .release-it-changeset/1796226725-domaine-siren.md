@@ -1,0 +1,1 @@
+✨ Les modérateurs peuvent étendre un domaine vérifié aux organisations d'un même SIREN qu'ils choisissent, depuis le menu de la ligne du domaine : la liste montre pour chacune son état, le statut du domaine et les membres qui seront promus ; aucune n'est cochée d'avance, celles où le domaine est déjà qualifié sont conservées et l'historique indique l'organisation d'origine
