@@ -5,7 +5,7 @@ import { MODERATION_EVENTS } from "#src/lib/moderations";
 import { count_user_memberships } from "#src/lib/users";
 import type { GetModerationWithDetailsDto } from "#src/queries/moderations";
 import {
-  count_siren_organizations,
+  count_siren_siblings,
   type GetOrganizationMemberDto,
 } from "#src/queries/organizations";
 import { button } from "#src/ui/button";
@@ -133,7 +133,7 @@ async function ModerationPageContent() {
         </h2>
         <IdentityOrganization
           organization={organization_fiche}
-          siren_organizations_count={await count_siren_organizations(
+          siren_siblings_count={await count_siren_siblings(
             identite_pg,
             organization_fiche.siret,
           )}

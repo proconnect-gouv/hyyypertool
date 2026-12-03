@@ -1,1 +1,1 @@
-✨ La fiche d'une organisation et la modération affichent sous son nom son type, son SIREN et son état, avec un lien vers les établissements connus du même SIREN
+✨ Sous le nom d'une organisation, la fiche, la modération et l'aperçu d'ajout indiquent s'il s'agit d'une administration, du siège ou d'un établissement secondaire, son SIREN (lien vers l'annuaire des entreprises) et son état, avec le nombre d'autres établissements du même SIREN déjà dans ProConnect ; une recherche par SIREN liste exactement ses établissements

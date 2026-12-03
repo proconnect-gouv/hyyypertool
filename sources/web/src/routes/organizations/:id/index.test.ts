@@ -5,6 +5,7 @@ import { set_config } from "#src/middleware/config";
 import { set_hyyyper_pg } from "#src/middleware/hyyyperbase";
 import { set_identite_pg } from "#src/middleware/identite-pg";
 import { set_nonce } from "#src/middleware/nonce";
+import { parse_html, text_of } from "#src/testing";
 import {
   hyyyper_pglite,
   empty_database as hyyyperbase_empty_database,
@@ -67,36 +68,89 @@ test("GET /organizations/:id returns organization details", async () => {
   expect(html).toContain("membre");
 });
 
-test("GET /organizations/:id shows the siren and links the organizations sharing it", async () => {
+test("GET /organizations/:id shows the siren and links the other organizations sharing it", async () => {
   const moderator = await insert_moderateur(hyyyper_pglite);
-  const [{ id: organization_id } = { id: NaN }] = await pg
+  const [
+    { id: dinum_id } = { id: NaN },
+    { id: annexe_id } = { id: NaN },
+    { id: voisin_id } = { id: NaN },
+  ] = await pg
     .insert(schema.organizations)
     .values([
       {
+        cached_categorie_juridique: "7120",
         cached_est_active: true,
         cached_libelle: "dinum",
+        cached_siege_social: true,
         siret: "13002526500013",
       },
-      { cached_libelle: "dinum annexe", siret: "13002526500021" },
+      {
+        cached_categorie_juridique: "7120",
+        cached_est_active: true,
+        cached_libelle: "dinum annexe",
+        cached_siege_social: false,
+        siret: "13002526500021",
+      },
       { cached_libelle: "voisin", siret: "13002526600011" },
     ])
     .returning({ id: schema.organizations.id });
+  const server = new Hono()
+    .use(set_config({ HTTP_CLIENT_TIMEOUT: 5000 }))
+    .use(set_hyyyper_pg(hyyyper_pglite))
+    .use(set_identite_pg(pg))
+    .use(set_nonce("nonce"))
+    .use(set_userinfo({ email: moderator.email, sub: moderator.sub! }))
+    .use(authorized())
+    .route("/:id", app);
+  const [{ id: unicorn_id } = { id: NaN }] = await pg
+    .insert(schema.organizations)
+    .values({
+      cached_est_active: false,
+      cached_libelle: "siret invalide",
+      cached_siege_social: false,
+      siret: "🦄 siret",
+    })
+    .returning({ id: schema.organizations.id });
+  const pages = {
+    annexe: await (await server.request(`/${annexe_id}`)).text(),
+    dinum: await (await server.request(`/${dinum_id}`)).text(),
+    unicorn: await (await server.request(`/${unicorn_id}`)).text(),
+    voisin: await (await server.request(`/${voisin_id}`)).text(),
+  };
 
-  const html = await (
-    await new Hono()
-      .use(set_config({ HTTP_CLIENT_TIMEOUT: 5000 }))
-      .use(set_hyyyper_pg(hyyyper_pglite))
-      .use(set_identite_pg(pg))
-      .use(set_nonce("nonce"))
-      .use(set_userinfo({ email: moderator.email, sub: moderator.sub! }))
-      .use(authorized())
-      .route("/:id", app)
-      .request(`/${organization_id}`)
-  ).text();
+  const identity = (html: string) => {
+    const line = parse_html(html).querySelector("h1 + div");
+    const siblings = line?.querySelector("p + p");
+    return {
+      badges: [...(line?.querySelectorAll("span") ?? [])].map(text_of),
+      siblings: text_of(siblings),
+      siblings_href: siblings?.querySelector("a")?.getAttribute("href"),
+      siren: text_of(line?.querySelector("a")),
+    };
+  };
 
-  expect(html).toContain("SIREN 130 025 265");
-  expect(html).toContain("En activité");
-  expect(html).toMatch(
-    /└ <a class="underline" href="\/organizations\?q=130025265">2 établissements connus<\/a>/,
-  );
+  expect(identity(pages.dinum)).toEqual({
+    badges: ["🏛 Administration", "Siège social", "En activité"],
+    siblings: "└ 1 autre établissement dans ProConnect",
+    siblings_href: "/organizations?q=130025265",
+    siren: "SIREN 130 025 265",
+  });
+  expect(identity(pages.annexe)).toEqual({
+    badges: ["🏛 Administration", "Secondaire", "En activité"],
+    siblings: "└ 1 autre établissement dans ProConnect",
+    siblings_href: "/organizations?q=130025265",
+    siren: "SIREN 130 025 265",
+  });
+  expect(identity(pages.voisin)).toEqual({
+    badges: ["Secondaire", "Fermé"],
+    siblings: "└ aucun autre établissement dans ProConnect",
+    siblings_href: undefined,
+    siren: "SIREN 130 025 266",
+  });
+  expect(identity(pages.unicorn)).toEqual({
+    badges: ["Secondaire", "Fermé"],
+    siblings: undefined,
+    siblings_href: undefined,
+    siren: undefined,
+  });
 });

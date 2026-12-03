@@ -18,6 +18,7 @@ import { insert_bosch_rexroth } from "./organizations/bosch_rexroth";
 import { insert_commune_de_pompierre } from "./organizations/commune_de_pompierre";
 import { insert_dengi } from "./organizations/dengi";
 import { insert_dinum } from "./organizations/dinum";
+import { insert_insee_nantes } from "./organizations/insee_nantes";
 import { insert_sak } from "./organizations/sak";
 import { insert_yes_we_hack } from "./organizations/yes_we_hack";
 import { insert_jeanbon } from "./users/jeanbon";
@@ -75,6 +76,8 @@ export async function insert_database(db: IdentiteProconnectPgDatabase) {
 
     const dinum = await insert_dinum(db);
     consola.verbose(`🌱 INSERT organization ${dinum.cached_nom_complet}`);
+    const insee_nantes = await insert_insee_nantes(db);
+    consola.verbose(`🌱 INSERT organization ${insee_nantes.cached_libelle}`);
     const aldp = await insert_aldp(db);
     consola.verbose(`🌱 INSERT organization ${aldp.cached_nom_complet}`);
     const abracadabra = await insert_abracadabra(db);

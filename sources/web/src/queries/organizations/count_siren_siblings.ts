@@ -3,9 +3,9 @@ import {
   type IdentiteProconnectPgDatabase,
 } from "@~/identite-proconnect/database";
 import { isSiretValid } from "@proconnect-gouv/proconnect.core/security";
-import { between, count as drizzle_count } from "drizzle-orm";
+import { and, between, count as drizzle_count, ne } from "drizzle-orm";
 
-export async function count_siren_organizations(
+export async function count_siren_siblings(
   pg: IdentiteProconnectPgDatabase,
   siret: string,
 ) {
@@ -15,7 +15,10 @@ export async function count_siren_organizations(
     .select({ value: drizzle_count() })
     .from(schema.organizations)
     .where(
-      between(schema.organizations.siret, `${siren}00000`, `${siren}99999`),
+      and(
+        between(schema.organizations.siret, `${siren}00000`, `${siren}99999`),
+        ne(schema.organizations.siret, siret),
+      ),
     );
 
   return count;

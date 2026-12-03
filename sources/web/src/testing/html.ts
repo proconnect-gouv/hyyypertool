@@ -5,7 +5,9 @@ import { Window, type Node } from "happy-dom";
 //
 
 export function parse_html(html: string) {
-  return new new Window().DOMParser().parseFromString(html, "text/html");
+  const window = new Window();
+  const parser = new window.DOMParser();
+  return parser.parseFromString(html, "text/html");
 }
 
 export function text_of(node: Node | null | undefined) {

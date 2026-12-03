@@ -140,14 +140,6 @@ test("render about section", async () => {
             class="inline-flex w-fit items-center rounded-sm font-bold uppercase text-label-info bg-blue-ecume min-h-5 gap-0.5 px-1.5 py-0.5 text-[0.625rem] leading-3"
             >Non diffusible</span
           >
-          <span
-            class="inline-flex w-fit items-center rounded-sm font-bold uppercase text-label-info bg-blue-ecume min-h-5 gap-0.5 px-1.5 py-0.5 text-[0.625rem] leading-3"
-            >En activité</span
-          >
-          <span
-            class="inline-flex w-fit items-center rounded-sm font-bold uppercase text-label-info bg-blue-ecume min-h-5 gap-0.5 px-1.5 py-0.5 text-[0.625rem] leading-3"
-            >Secondaire</span
-          >
         </dd>
       </dl>
       <details class="my-6">

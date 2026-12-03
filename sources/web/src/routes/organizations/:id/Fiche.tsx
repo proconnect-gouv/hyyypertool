@@ -11,11 +11,11 @@ type Organisation = Awaited<ReturnType<typeof get_organization_by_id>>;
 export async function Fiche({
   banaticUrl,
   organization,
-  siren_organizations_count,
+  siren_siblings_count,
 }: {
   banaticUrl: string;
   organization: Organisation;
-  siren_organizations_count: number | null;
+  siren_siblings_count: number | null;
 }) {
   return (
     <section class="grid grid-cols-1 gap-4 md:grid-cols-3">
@@ -25,7 +25,7 @@ export async function Fiche({
         </h1>
         <Identity
           organization={organization}
-          siren_organizations_count={siren_organizations_count}
+          siren_siblings_count={siren_siblings_count}
         />
         <About organization={organization} />
       </div>
