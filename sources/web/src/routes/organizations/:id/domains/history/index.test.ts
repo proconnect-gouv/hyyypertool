@@ -6,6 +6,7 @@ import { set_hyyyper_pg } from "#src/middleware/hyyyperbase";
 import { set_identite_pg } from "#src/middleware/identite-pg";
 import { set_nonce } from "#src/middleware/nonce";
 import { set_sentry } from "#src/middleware/sentry";
+import { parse_html, text_of } from "#src/testing";
 import {
   hyyyper_pglite,
   empty_database as hyyyperbase_empty_database,
@@ -158,16 +159,10 @@ test("GET /organizations/:id/domains/history lists the organization's domain act
 
   expect(response.status).toBe(200);
   const rows = [
-    ...(await response.text()).matchAll(
-      /<tr aria-label="Activité[^"]*">.*?<\/tr>/gs,
+    ...parse_html(await response.text()).querySelectorAll(
+      'tr[aria-label^="Activité"]',
     ),
-  ].map(([row]) =>
-    row
-      .replace(/<[^>]+>/g, " ")
-      .replace(/\s+/g, " ")
-      .replaceAll("&quot;", '"')
-      .trim(),
-  );
+  ].map(text_of);
   expect(rows).toEqual([
     `04/01/2222 01:00:00 ${moderator.email} ⚠️ Contexte invalide : domain.refused {"inputs":{"domain":"broken.xyz"},"outcome":{}}`,
     `03/01/2222 01:00:00 unknown-sub domain.archived {"inputs":{"domain":"rainbow.xyz"},"outcome":{}}`,

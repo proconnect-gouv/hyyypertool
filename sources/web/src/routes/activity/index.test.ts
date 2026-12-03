@@ -6,6 +6,7 @@ import { set_hyyyper_pg } from "#src/middleware/hyyyperbase";
 import { set_identite_pg } from "#src/middleware/identite-pg";
 import { set_nonce } from "#src/middleware/nonce";
 import { set_sentry } from "#src/middleware/sentry";
+import { parse_html, text_of } from "#src/testing";
 import {
   hyyyper_pglite,
   empty_database as hyyyperbase_empty_database,
@@ -47,14 +48,9 @@ function create_test_app(moderator: { email: string; sub: string | null }) {
 }
 
 function row_texts(html: string) {
-  return [...html.matchAll(/<tr aria-label="Activité[^"]*">.*?<\/tr>/gs)].map(
-    ([row]) =>
-      row
-        .replace(/<[^>]+>/g, " ")
-        .replace(/\s+/g, " ")
-        .replaceAll("&quot;", '"')
-        .trim(),
-  );
+  return [
+    ...parse_html(html).querySelectorAll('tr[aria-label^="Activité"]'),
+  ].map(text_of);
 }
 
 async function insert_activities() {
