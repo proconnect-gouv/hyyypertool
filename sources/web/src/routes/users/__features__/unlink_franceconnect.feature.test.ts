@@ -21,8 +21,6 @@ afterAll(stop_app);
 Scenario(
   "Le modérateur délie FranceConnect et le voit dans le journal d'activité de l'utilisateur",
   ({ I }) => {
-    I.amAcceptingPopups();
-
     I.amOnPage("/users");
     I.click({
       role: "link",
@@ -32,6 +30,10 @@ Scenario(
     I.see("🕓 3 activités de Raphael");
 
     I.click("🪪 révoquer les données FranceConnect");
+    I.within({ role: "dialog" }, () => {
+      I.see("Confirmez-vous la révocation des données FranceConnect ?");
+      I.click("Confirmer");
+    });
 
     I.see("L'utilisateur n'a pas de données FranceConnect.");
     I.dontSee("fc-sub-raphael-alpha-1234567890abcdef");

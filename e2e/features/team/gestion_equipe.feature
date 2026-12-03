@@ -46,10 +46,10 @@ Fonctionnalité: Gestion de l'équipe par un admin
     Et je vois "jeanbon@yopmail.com"
 
   Scénario: L'admin peut désactiver un autre membre et celui-ci ne peut plus se connecter
-    Quand je confirme la suppression
-    Et je vais à l'intérieur de la rangée nommée "jeanbon@yopmail.com"
+    Quand je vais à l'intérieur de la rangée nommée "jeanbon@yopmail.com"
     Et je clique sur "Désactiver"
     Alors je réinitialise le contexte
+    Et je confirme "Désactiver ce membre ?"
     Et je vois "Desactive"
 
     Quand je clique sur "Mon espace"
@@ -60,16 +60,16 @@ Fonctionnalité: Gestion de l'équipe par un admin
     Alors je vois "Accès Non Autorisé"
 
   Scénario: L'admin peut réactiver un membre désactivé et celui-ci peut se reconnecter
-    Quand je confirme la suppression
-    Et je vais à l'intérieur de la rangée nommée "jeanbon@yopmail.com"
+    Quand je vais à l'intérieur de la rangée nommée "jeanbon@yopmail.com"
     Et je clique sur "Désactiver"
     Alors je réinitialise le contexte
+    Et je confirme "Désactiver ce membre ?"
     Et je vois "Desactive"
 
-    Quand je confirme la suppression
-    Et je vais à l'intérieur de la rangée nommée "jeanbon@yopmail.com"
+    Quand je vais à l'intérieur de la rangée nommée "jeanbon@yopmail.com"
     Et je clique sur "Reactiver"
     Alors je réinitialise le contexte
+    Et je confirme "Reactiver ce membre ?"
     Et je vois "Actif"
 
     Quand je clique sur "Mon espace"

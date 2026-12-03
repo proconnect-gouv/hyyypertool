@@ -21,8 +21,6 @@ afterAll(stop_app);
 Scenario(
   "Le modérateur voit la promotion d'un membre dans le journal d'activité de l'utilisateur",
   ({ I }) => {
-    I.amAcceptingPopups();
-
     I.amOnPage("/users");
     I.click({
       role: "link",

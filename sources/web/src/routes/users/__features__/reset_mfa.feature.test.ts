@@ -21,8 +21,6 @@ afterAll(stop_app);
 Scenario(
   "Le modérateur réinitialise la MFA et la voit dans le journal d'activité de l'utilisateur",
   ({ I }) => {
-    I.amAcceptingPopups();
-
     I.amOnPage("/users");
     I.click({
       role: "link",
@@ -32,6 +30,10 @@ Scenario(
     I.see("🕓 3 activités de Raphael");
 
     I.click("📵 réinitialiser la MFA");
+    I.within({ role: "dialog" }, () => {
+      I.see("Confirmez-vous la réinitialisation de la MFA ?");
+      I.click("Confirmer");
+    });
 
     I.see("L'utilisateur n'a pas de MFA configurée.");
     I.dontSee("Passkey - 1Password");

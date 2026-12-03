@@ -53,12 +53,17 @@ Scenario("Supprimer un domaine de la whitelist", ({ I }) => {
     await insert_moderateur(hyyyper_pglite);
   });
 
-  I.amAcceptingPopups();
   I.amOnPage("/moderations");
   I.click("Délivrabilité des domaines");
   I.seeInCurrentUrl("/domains-deliverability");
   I.see("test@ch-lehavre.fr");
   I.click({ role: "button", name: "Supprimer test@ch-lehavre.fr" });
+  I.within({ role: "dialog" }, () => {
+    I.see(
+      "Êtes-vous sûr de vouloir supprimer le domaine « ch-lehavre.fr » de la liste des emails délivrables ?",
+    );
+    I.click("Confirmer");
+  });
   I.dontSee("test@ch-lehavre.fr");
 });
 
