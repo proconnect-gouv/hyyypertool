@@ -1,7 +1,8 @@
 /* @jsxImportSource preact */
 
 import { select } from "#src/ui/form";
-import { parsed, update_q } from "./q-signal.client";
+import { values_of } from "../../../routes/moderations/parse_q";
+import { parsed, search_for, update_q } from "./q-signal.client";
 
 export interface SearchModeratedByProps extends Record<string, unknown> {
   moderators_list: string[];
@@ -11,14 +12,10 @@ export function SearchModeratedBy({ moderators_list }: SearchModeratedByProps) {
   return (
     <select
       class={select()}
-      value={parsed.value.search_moderated_by}
+      value={values_of(parsed.value, "by").include[0] ?? ""}
       onChange={(e) => {
-        update_q((s) => {
-          s.search_moderated_by = e.currentTarget.value;
-          s.processed_requests = undefined;
-          s.search_type = "";
-          s.exclude_types = [];
-        }, true);
+        const value = e.currentTarget.value;
+        update_q((terms) => search_for(terms, { key: "by", value }), true);
       }}
     >
       <option value="">Tous les modérateurs</option>

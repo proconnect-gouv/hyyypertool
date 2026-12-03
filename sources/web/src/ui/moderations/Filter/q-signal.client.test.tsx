@@ -9,7 +9,13 @@ import {
   expect,
   test,
 } from "bun:test";
-import { dispatch_change, parsed, text, update_q } from "./q-signal.client";
+import {
+  dispatch_change,
+  parsed,
+  search_for,
+  text,
+  update_q,
+} from "./q-signal.client";
 
 //
 
@@ -36,60 +42,36 @@ afterAll(() => {
 //
 
 describe("parsed", () => {
-  test("derives from text signal", () => {
-    text.value = "email:foo@bar.com";
-    expect(parsed.value.search_email).toBe("foo@bar.com");
-  });
-
-  test("returns defaults for empty text", () => {
-    expect(parsed.value.search_email).toBe("");
-    expect(parsed.value.search_siret).toBe("");
-    expect(parsed.value.processed_requests).toBeUndefined();
-    expect(parsed.value.exclude_types).toEqual([]);
-  });
-
   test("recomputes when text changes", () => {
     text.value = "siret:12345";
-    expect(parsed.value.search_siret).toBe("12345");
-
-    text.value = "email:test@test.com siret:99999";
-    expect(parsed.value.search_siret).toBe("99999");
-    expect(parsed.value.search_email).toBe("test@test.com");
+    text.value = "email:test@test.com";
+    expect(parsed.value).toEqual([
+      {
+        key: "email",
+        kind: "qualifier",
+        negated: false,
+        value: "test@test.com",
+      },
+    ]);
   });
 });
 
-describe("update_q", () => {
-  test("mutates and serializes back to text", () => {
-    update_q((s) => {
-      s.search_email = "test@example.com";
-    });
+describe("update_q with search_for", () => {
+  test("replaces the email, drops status and type filters, keeps the rest", () => {
+    text.value =
+      "is:pending -type:non_verified_domain email:old service:App1 sort:id-asc";
 
-    expect(text.value).toContain("email:test@example.com");
-    expect(parsed.value.search_email).toBe("test@example.com");
+    update_q((terms) => search_for(terms, { key: "email", value: "new" }));
+
+    expect(text.value).toBe("service:App1 sort:id-asc email:new");
   });
 
-  test("preserves existing tokens", () => {
-    text.value = "is:processed siret:123";
-
-    update_q((s) => {
-      s.search_email = "a@b.com";
-    });
-
-    expect(parsed.value.search_email).toBe("a@b.com");
-    expect(parsed.value.search_siret).toBe("123");
-    expect(parsed.value.processed_requests).toBe(true);
-  });
-
-  test("clears a field by setting empty string", () => {
+  test("an empty value removes the qualifier", () => {
     text.value = "email:old@test.com siret:456";
 
-    update_q((s) => {
-      s.search_email = "";
-    });
+    update_q((terms) => search_for(terms, { key: "email", value: "" }));
 
-    expect(parsed.value.search_email).toBe("");
-    expect(parsed.value.search_siret).toBe("456");
-    expect(text.value).not.toContain("email:");
+    expect(text.value).toBe("siret:456");
   });
 });
 

@@ -1,0 +1,1 @@
+🐛 La recherche des modérations garde ses filtres : cocher une case ne retire plus un service choisi ni l'exclusion « sans service », un texte entre guillemets est bien trouvé, et un filtre répété (is:pending is:accepted) cumule les résultats. Saisir un email, un SIRET ou un modérateur retire désormais tout filtre de statut.

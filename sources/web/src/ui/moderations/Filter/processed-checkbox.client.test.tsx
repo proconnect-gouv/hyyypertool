@@ -83,17 +83,15 @@ describe("ProcessedCheckbox", () => {
     expect(checkbox.checked).toBe(true);
   });
 
-  test("removes is:pending when toggled on", () => {
-    text.value = "is:pending -type:organization_join_block";
+  test("removes is:pending when toggled on, keeping the other filters", () => {
+    text.value = "is:pending service:App1 -type:organization_join_block";
     const { container } = render(<ProcessedCheckbox />);
     const checkbox = container.querySelector(
       "input[type='checkbox']",
     ) as HTMLInputElement;
 
     fireEvent.change(checkbox, { target: { checked: true } });
-    expect(text.value).not.toContain("is:pending");
-    expect(text.value).not.toContain("is:processed");
-    expect(text.value).toContain("-type:organization_join_block");
+    expect(text.value).toBe("service:App1 -type:organization_join_block");
   });
 
   test("restores is:pending when toggled off", () => {

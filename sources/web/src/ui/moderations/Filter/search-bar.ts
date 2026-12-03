@@ -1,5 +1,7 @@
 //
 
+import { quote, tokenize } from "../../../routes/moderations/parse_q";
+
 export interface Suggestion {
   label: string;
   hint?: string;
@@ -10,46 +12,15 @@ export interface Suggestion {
 
 const NO_SERVICE_LABEL = "(sans service)";
 
-function quote(s: string): string {
-  if (s.includes(" ")) return `"${s}"`;
-  return s;
-}
-
 //
 
 /** Find the token at the cursor position and return it along with its start/end offsets. */
 export function get_token_at_cursor(value: string, cursor: number) {
-  const parts: { text: string; start: number; end: number }[] = [];
-  let current = "";
-  let start = 0;
-  let in_quotes = false;
-  let quote_char = "";
-
-  for (let i = 0; i < value.length; i++) {
-    const ch = value[i];
-    if (in_quotes) {
-      current += ch;
-      if (ch === quote_char) in_quotes = false;
-    } else if (ch === '"' || ch === "'") {
-      in_quotes = true;
-      quote_char = ch;
-      current += ch;
-    } else if (ch === " ") {
-      if (current) {
-        parts.push({ text: current, start, end: i });
-        current = "";
-      }
-      start = i + 1;
-    } else {
-      current += ch;
-    }
-  }
-  if (current) parts.push({ text: current, start, end: value.length });
-
-  for (const part of parts) {
-    if (cursor >= part.start && cursor <= part.end) return part;
-  }
-  return { text: "", start: cursor, end: cursor };
+  return (
+    tokenize(value).find(
+      ({ end, start }) => cursor >= start && cursor <= end,
+    ) ?? { end: cursor, start: cursor, text: "" }
+  );
 }
 
 export function replace_token_at_cursor(
@@ -229,7 +200,7 @@ const qualifier_suggestions: Record<
       .filter((s) => (s || NO_SERVICE_LABEL).toLowerCase().includes(partial))
       .map((s) => ({
         label: s || NO_SERVICE_LABEL,
-        insert: `${prefix}service:${s ? quote(s) : '""'}`,
+        insert: `${prefix}service:${quote(s)}`,
       })),
 
   by: (partial, prefix, moderators) =>

@@ -31,13 +31,9 @@ import {
 } from "@~/identite-proconnect/types";
 import { createContext, useContext } from "hono/jsx";
 import { match } from "ts-pattern";
-import {
-  MODERATION_TABLE_ID,
-  MODERATION_TABLE_PAGE_ID,
-  type Search,
-} from "./context";
+import { MODERATION_TABLE_ID, MODERATION_TABLE_PAGE_ID } from "./context";
 import type { get_moderations_list } from "./get_moderations_list.query";
-import { serialize_q } from "./parse_q";
+import { serialize_q, values_of, type Term } from "./parse_q";
 
 //
 
@@ -73,7 +69,7 @@ export function ModerationsPage({
   moderators_list: string[];
   pagination: Pagination;
   poll_interval: number;
-  search: Search;
+  search: Term[];
   sp_names_list: string[];
   query_result: QueryResult;
   nonce?: string;
@@ -82,7 +78,7 @@ export function ModerationsPage({
     <Moderations_Context.Provider
       value={{
         moderators_list,
-        search_sort: search.search_sort,
+        search_sort: values_of(search, "sort").include.at(-1) ?? "",
         sp_names_list,
         pagination,
         query_result,
@@ -100,7 +96,7 @@ function Main({
   nonce,
   poll_interval,
 }: {
-  search: Search;
+  search: Term[];
   nonce?: string;
   poll_interval: number;
 }) {
@@ -118,7 +114,7 @@ function Filter({
   nonce,
   poll_interval,
 }: {
-  search: Search;
+  search: Term[];
   nonce?: string;
   poll_interval: number;
 }) {

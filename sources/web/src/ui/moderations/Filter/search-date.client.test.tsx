@@ -10,7 +10,7 @@ import {
   expect,
   test,
 } from "bun:test";
-import { parsed, text } from "./q-signal.client";
+import { text } from "./q-signal.client";
 import { SearchDate } from "./search-date.client";
 
 //
@@ -70,8 +70,7 @@ describe("SearchDate", () => {
     ) as HTMLInputElement;
 
     fireEvent.input(input, { target: { value: "2025-03-10" } });
-    expect(text.value).toContain("date:2025-03-10");
-    expect(parsed.value.day).toBeInstanceOf(Date);
+    expect(text.value).toBe("date:2025-03-10");
   });
 
   test("clears date from q when emptied", () => {
@@ -82,9 +81,7 @@ describe("SearchDate", () => {
     ) as HTMLInputElement;
 
     fireEvent.input(input, { target: { value: "" } });
-    expect(text.value).not.toContain("date:");
-    expect(parsed.value.day).toBeUndefined();
-    expect(parsed.value.search_email).toBe("test@test.com");
+    expect(text.value).toBe("email:test@test.com");
   });
 
   test("has max attribute set to today", () => {

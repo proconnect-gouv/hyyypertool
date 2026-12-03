@@ -1,6 +1,11 @@
 /* @jsxImportSource preact */
 
 import { tag } from "#src/ui/tag";
+import {
+  type Qualifier,
+  values_of,
+  without,
+} from "../../../routes/moderations/parse_q";
 import { parsed, update_q } from "./q-signal.client";
 
 export interface HideTypeCheckboxProps extends Record<string, unknown> {
@@ -14,7 +19,15 @@ export function HideTypeCheckbox({
   label_on,
   label_off,
 }: HideTypeCheckboxProps) {
-  const is_checked = parsed.value.exclude_types.includes(qualifier);
+  const is_checked = values_of(parsed.value, "type").exclude.includes(
+    qualifier,
+  );
+  const hidden_type: Qualifier = {
+    key: "type",
+    kind: "qualifier",
+    negated: true,
+    value: qualifier,
+  };
 
   return (
     <label class={tag({ class: "m-1" })}>
@@ -23,13 +36,10 @@ export function HideTypeCheckbox({
         hidden
         type="checkbox"
         onChange={(e) => {
-          update_q((s) => {
-            if (e.currentTarget.checked) {
-              if (!s.exclude_types.includes(qualifier))
-                s.exclude_types.push(qualifier);
-            } else {
-              s.exclude_types = s.exclude_types.filter((t) => t !== qualifier);
-            }
+          const checked = e.currentTarget.checked;
+          update_q((terms) => {
+            const rest = without(terms, hidden_type);
+            return checked ? [...rest, hidden_type] : rest;
           }, true);
         }}
       />

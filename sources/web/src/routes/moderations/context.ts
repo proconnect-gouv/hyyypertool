@@ -6,8 +6,6 @@ import { parse_q } from "./parse_q";
 
 //
 
-export type { Search } from "./parse_q";
-
 export const MODERATION_TABLE_ID = "moderation_table";
 export const MODERATION_TABLE_PAGE_ID = "moderation_table_page";
 

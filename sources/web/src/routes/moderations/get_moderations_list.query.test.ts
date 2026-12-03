@@ -14,6 +14,7 @@ import {
 } from "@~/identite-proconnect/database/testing";
 import { beforeAll, beforeEach, expect, setSystemTime, test } from "bun:test";
 import { get_moderations_list } from "./get_moderations_list.query";
+import { parse_q } from "./parse_q";
 
 //
 
@@ -34,7 +35,7 @@ test("get moderations list with basic search", async () => {
   });
 
   const result = await get_moderations_list(pg, {
-    search: {},
+    search: [],
   });
 
   expect(result).toMatchInlineSnapshot(`
@@ -68,9 +69,7 @@ test("filters by email search", async () => {
   await create_adora_pony_moderation(pg, { type: "" });
 
   const result = await get_moderations_list(pg, {
-    search: {
-      search_email: "adora",
-    },
+    search: parse_q("email:adora"),
   });
 
   expect(result).toMatchInlineSnapshot(`
@@ -104,9 +103,7 @@ test("filters by siret search", async () => {
   await create_adora_pony_moderation(pg, { type: "" });
 
   const result = await get_moderations_list(pg, {
-    search: {
-      search_siret: "🦄 siret",
-    },
+    search: parse_q('siret:"🦄 siret"'),
   });
 
   expect(result).toMatchInlineSnapshot(`
@@ -148,7 +145,7 @@ test("shows all moderations when no status filter", async () => {
   await create_adora_pony_moderation(pg, { type: "" });
 
   const result = await get_moderations_list(pg, {
-    search: {},
+    search: [],
   });
 
   expect(result).toMatchInlineSnapshot(`
@@ -202,9 +199,7 @@ test("includes archived moderations when show_archived is true", async () => {
   });
 
   const result = await get_moderations_list(pg, {
-    search: {
-      processed_requests: true,
-    },
+    search: parse_q("is:processed"),
   });
 
   expect(result).toMatchInlineSnapshot(`
@@ -251,10 +246,7 @@ test("filters by moderated_by search", async () => {
   });
 
   const result = await get_moderations_list(pg, {
-    search: {
-      search_moderated_by: "admin",
-      processed_requests: true,
-    },
+    search: parse_q("by:admin is:processed"),
   });
 
   expect(result).toMatchInlineSnapshot(`
@@ -291,7 +283,7 @@ test("excludes moderations by service name", async () => {
   await create_adora_pony_moderation(pg, { type: "", sp_name: null });
 
   const result = await get_moderations_list(pg, {
-    search: { exclude_sp_names: ["App1"] },
+    search: parse_q("-service:App1"),
   });
 
   expect(result).toMatchInlineSnapshot(`
@@ -344,7 +336,7 @@ test("excludes multiple services by name", async () => {
   await create_adora_pony_moderation(pg, { type: "", sp_name: "App3" });
 
   const result = await get_moderations_list(pg, {
-    search: { exclude_sp_names: ["App1", "App2"] },
+    search: parse_q("-service:App1 -service:App2"),
   });
 
   expect(result).toMatchInlineSnapshot(`
@@ -380,7 +372,7 @@ test("excludes moderations without a service name", async () => {
   await create_adora_pony_moderation(pg, { type: "", sp_name: null });
 
   const result = await get_moderations_list(pg, {
-    search: { exclude_sp_names: [""] },
+    search: parse_q('-service:""'),
   });
 
   expect(result).toMatchInlineSnapshot(`
@@ -417,7 +409,7 @@ test("excludes both named services and null service names", async () => {
   await create_adora_pony_moderation(pg, { type: "", sp_name: null });
 
   const result = await get_moderations_list(pg, {
-    search: { exclude_sp_names: ["", "App1"] },
+    search: parse_q('-service:"" -service:App1'),
   });
 
   expect(result).toMatchInlineSnapshot(`
@@ -454,7 +446,7 @@ test("filters to only named service (service:App1)", async () => {
   await create_adora_pony_moderation(pg, { type: "", sp_name: null });
 
   const result = await get_moderations_list(pg, {
-    search: { sp_names: ["App1"] },
+    search: parse_q("service:App1"),
   });
 
   expect(result).toMatchInlineSnapshot(`
@@ -490,7 +482,7 @@ test('filters to only null service name (service:"")', async () => {
   await create_adora_pony_moderation(pg, { type: "", sp_name: null });
 
   const result = await get_moderations_list(pg, {
-    search: { sp_names: [""] },
+    search: parse_q('service:""'),
   });
 
   expect(result).toMatchInlineSnapshot(`
@@ -527,7 +519,7 @@ test("filters to multiple named services (service:App1 service:App2)", async () 
   await create_adora_pony_moderation(pg, { type: "", sp_name: "App3" });
 
   const result = await get_moderations_list(pg, {
-    search: { sp_names: ["App1", "App2"] },
+    search: parse_q("service:App1 service:App2"),
   });
 
   expect(result).toMatchInlineSnapshot(`
@@ -588,7 +580,7 @@ test("is:accepted returns only accepted moderations", async () => {
   });
 
   const result = await get_moderations_list(pg, {
-    search: { search_status: "accepted" },
+    search: parse_q("is:accepted"),
   });
 
   expect(result).toMatchInlineSnapshot(`
@@ -633,7 +625,7 @@ test("is:rejected returns only rejected moderations", async () => {
   });
 
   const result = await get_moderations_list(pg, {
-    search: { search_status: "rejected" },
+    search: parse_q("is:rejected"),
   });
 
   expect(result).toMatchInlineSnapshot(`
@@ -678,7 +670,7 @@ test("is:pending returns only unprocessed moderations", async () => {
   });
 
   const result = await get_moderations_list(pg, {
-    search: { processed_requests: false },
+    search: parse_q("is:pending"),
   });
 
   expect(result).toMatchInlineSnapshot(`
@@ -723,7 +715,7 @@ test("is:processed returns accepted and rejected moderations, not pending", asyn
   });
 
   const result = await get_moderations_list(pg, {
-    search: { processed_requests: true },
+    search: parse_q("is:processed"),
   });
 
   expect(result).toMatchInlineSnapshot(`
@@ -767,6 +759,56 @@ test("is:processed returns accepted and rejected moderations, not pending", asyn
   `);
 });
 
+test("-is:accepted lists pending and rejected moderations", async () => {
+  await create_unicorn_organization(pg);
+  await create_adora_pony_user(pg);
+  await create_adora_pony_moderation(pg, { type: "non_verified_domain" });
+  await create_adora_pony_moderation(pg, {
+    moderated_at: "2222-01-01T00:00:00.000Z",
+    status: "accepted",
+    type: "non_verified_domain",
+  });
+  await create_adora_pony_moderation(pg, {
+    moderated_at: "2222-01-01T00:00:00.000Z",
+    status: "rejected",
+    type: "organization_join_block",
+  });
+
+  const result = await get_moderations_list(pg, {
+    search: parse_q("-is:accepted"),
+  });
+
+  expect(result).toMatchObject({
+    count: 2,
+    moderations: [{ id: 1 }, { id: 3 }],
+  });
+});
+
+test("is:pending is:accepted lists pending or accepted moderations", async () => {
+  await create_unicorn_organization(pg);
+  await create_adora_pony_user(pg);
+  await create_adora_pony_moderation(pg, { type: "non_verified_domain" });
+  await create_adora_pony_moderation(pg, {
+    moderated_at: "2222-01-01T00:00:00.000Z",
+    status: "accepted",
+    type: "non_verified_domain",
+  });
+  await create_adora_pony_moderation(pg, {
+    moderated_at: "2222-01-01T00:00:00.000Z",
+    status: "rejected",
+    type: "organization_join_block",
+  });
+
+  const result = await get_moderations_list(pg, {
+    search: parse_q("is:pending is:accepted"),
+  });
+
+  expect(result).toMatchObject({
+    count: 2,
+    moderations: [{ id: 1 }, { id: 2 }],
+  });
+});
+
 test("is:processed by:admin lists moderations processed by a specific admin", async () => {
   await create_unicorn_organization(pg);
   await create_adora_pony_user(pg);
@@ -785,7 +827,7 @@ test("is:processed by:admin lists moderations processed by a specific admin", as
   });
 
   const result = await get_moderations_list(pg, {
-    search: { processed_requests: true, search_moderated_by: "admin" },
+    search: parse_q("is:processed by:admin"),
   });
 
   expect(result).toMatchInlineSnapshot(`
@@ -821,7 +863,7 @@ test("type:non_verified_domain filters by moderation type", async () => {
   await create_adora_pony_moderation(pg, { type: "organization_join_block" });
 
   const result = await get_moderations_list(pg, {
-    search: { search_type: "non_verified_domain" },
+    search: parse_q("type:non_verified_domain"),
   });
 
   expect(result).toMatchInlineSnapshot(`
@@ -862,10 +904,7 @@ test("default query (is:pending -type:non_verified_domain) lists pending non-dom
   });
 
   const result = await get_moderations_list(pg, {
-    search: {
-      processed_requests: false,
-      exclude_types: ["non_verified_domain"],
-    },
+    search: parse_q("is:pending -type:non_verified_domain"),
   });
 
   expect(result).toMatchInlineSnapshot(`
@@ -904,7 +943,7 @@ test("supports pagination", async () => {
 
   // Test first page
   const page1 = await get_moderations_list(pg, {
-    search: {},
+    search: [],
     pagination: { page: 0, page_size: 2 },
   });
 
@@ -950,7 +989,7 @@ test("supports pagination", async () => {
 
   // Test second page
   const page2 = await get_moderations_list(pg, {
-    search: {},
+    search: [],
     pagination: { page: 1, page_size: 2 },
   });
 
@@ -1002,7 +1041,7 @@ test("org:public keeps only moderations of public service organizations", async 
   }
 
   const { moderations } = await get_moderations_list(pg, {
-    search: { public_organizations: true },
+    search: parse_q("org:public"),
   });
 
   expect(moderations.map(({ organization }) => organization.siret)).toEqual(
@@ -1017,4 +1056,28 @@ test("org:public keeps only moderations of public service organizations", async 
       .map(({ siret }) => siret),
   );
   expect(moderations).toHaveLength(1);
+});
+
+test("a quoted free text matches without its quotes", async () => {
+  await create_unicorn_organization(pg);
+  await create_adora_pony_user(pg);
+  await create_adora_pony_moderation(pg, { type: "" });
+
+  const result = await get_moderations_list(pg, {
+    search: parse_q('"🦄 siret"'),
+  });
+
+  expect(result).toMatchObject({ count: 1, moderations: [{ id: 1 }] });
+});
+
+test("date:2222-01-01 lists moderations created that day in Paris", async () => {
+  await create_unicorn_organization(pg);
+  await create_adora_pony_user(pg);
+  await create_adora_pony_moderation(pg, { type: "" });
+
+  const result = await get_moderations_list(pg, {
+    search: parse_q("date:2222-01-01"),
+  });
+
+  expect(result).toMatchObject({ count: 1, moderations: [{ id: 1 }] });
 });

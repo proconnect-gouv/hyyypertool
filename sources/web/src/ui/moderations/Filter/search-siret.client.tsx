@@ -1,7 +1,8 @@
 /* @jsxImportSource preact */
 
 import { input } from "#src/ui/form";
-import { parsed, update_q } from "./q-signal.client";
+import { values_of } from "../../../routes/moderations/parse_q";
+import { parsed, search_for, update_q } from "./q-signal.client";
 
 export interface SearchSiretProps extends Record<string, unknown> {
   placeholder?: string;
@@ -15,14 +16,10 @@ export function SearchSiret({
       class={input()}
       placeholder={placeholder}
       type="text"
-      value={parsed.value.search_siret}
+      value={values_of(parsed.value, "siret").include[0] ?? ""}
       onInput={(e) => {
-        update_q((s) => {
-          s.search_siret = e.currentTarget.value;
-          s.processed_requests = undefined;
-          s.search_type = "";
-          s.exclude_types = [];
-        });
+        const value = e.currentTarget.value;
+        update_q((terms) => search_for(terms, { key: "siret", value }));
       }}
     />
   );
