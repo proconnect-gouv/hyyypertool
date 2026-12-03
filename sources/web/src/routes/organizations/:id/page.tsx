@@ -22,12 +22,14 @@ export default async function Page({
   organization,
   domains_count,
   members_count,
+  siren_organizations_count,
   status,
 }: {
   banaticUrl: string;
   organization: Organisation;
   domains_count: number;
   members_count: number;
+  siren_organizations_count: number | null;
   status?: "created";
 }) {
   const $domains_describedby = hyper_ref();
@@ -54,7 +56,11 @@ export default async function Page({
             </div>
           )}
 
-          <Fiche organization={organization} banaticUrl={banaticUrl} />
+          <Fiche
+            organization={organization}
+            banaticUrl={banaticUrl}
+            siren_organizations_count={siren_organizations_count}
+          />
         </div>
       </div>
       <hr class="border-none py-3" />

@@ -4,7 +4,10 @@ import { hx_trigger_from_body } from "#src/htmx";
 import { MODERATION_EVENTS } from "#src/lib/moderations";
 import { count_user_memberships } from "#src/lib/users";
 import type { GetModerationWithDetailsDto } from "#src/queries/moderations";
-import { type GetOrganizationMemberDto } from "#src/queries/organizations";
+import {
+  count_siren_organizations,
+  type GetOrganizationMemberDto,
+} from "#src/queries/organizations";
 import { button } from "#src/ui/button";
 import { Actions } from "#src/ui/moderations/Actions";
 
@@ -16,6 +19,7 @@ import { OrganizationsByUser } from "#src/ui/moderations/OrganizationsByUser";
 import { UsersByOrganization } from "#src/ui/moderations/UsersByOrganization";
 import {
   About as AboutOrganization,
+  Identity as IdentityOrganization,
   Investigation as InvestigationOrganization,
 } from "#src/ui/organizations/info";
 import { About as About_User } from "#src/ui/users/About";
@@ -127,6 +131,13 @@ async function ModerationPageContent() {
             🏛 Organisation
           </a>
         </h2>
+        <IdentityOrganization
+          organization={organization_fiche}
+          siren_organizations_count={await count_siren_organizations(
+            identite_pg,
+            organization_fiche.siret,
+          )}
+        />
         <AboutOrganization organization={organization_fiche} />
 
         <InvestigationOrganization
