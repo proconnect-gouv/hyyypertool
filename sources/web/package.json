@@ -76,6 +76,7 @@
     "@types/nprogress": "0.2.3",
     "@types/pg": "8.23.1",
     "buncept": "workspace:*",
+    "happy-dom": "21.0.4",
     "prettier": "3.9.10"
   }
 }
