@@ -9,6 +9,7 @@ import {
   empty_database as hyyyperbase_empty_database,
 } from "@~/hyyyperbase/testing";
 import { insert_moderateur } from "@~/hyyyperbase/testing/users";
+import { schema } from "@~/identite-proconnect/database";
 import {
   create_adora_pony_moderation,
   create_adora_pony_user,
@@ -50,6 +51,9 @@ function create_test_app(moderator: { email: string; sub: string | null }) {
 test("GET /moderations returns moderations list page", async () => {
   const moderator = await insert_moderateur(hyyyper_pglite);
   await create_unicorn_organization(pg);
+  await pg
+    .update(schema.organizations)
+    .set({ cached_categorie_juridique: "7210" });
   await create_adora_pony_user(pg);
   const moderation_id = await create_adora_pony_moderation(pg, { type: "💼" });
 

@@ -13,7 +13,7 @@ export const search_schema = z.object({
   q: z
     .string()
     .default(
-      "is:pending -type:non_verified_domain -domain:free sort:created-asc",
+      "is:pending -type:non_verified_domain -domain:free org:public sort:created-asc",
     )
     .transform(parse_q),
 });
