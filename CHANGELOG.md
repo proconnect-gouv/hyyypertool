@@ -1,5 +1,43 @@
 # Changelog
 
+## [2026.12.0](https://github.com/proconnect-gouv/hyyypertool/compare/2026.11.8...2026.12.0) (2026-12-03)
+
+### Changements
+
+- 🐛 La recherche des modérations garde ses filtres : cocher une case ne retire plus un service choisi ni l'exclusion « sans service », un texte entre guillemets est bien trouvé, et un filtre répété (is:pending is:accepted) cumule les résultats. Saisir un email, un SIRET ou un modérateur retire désormais tout filtre de statut.
+
+### Ajouté
+
+- ✨ filter moderations on public service organizations ([#2116](https://github.com/proconnect-gouv/hyyypertool/issues/2116)) ([4c33370](https://github.com/proconnect-gouv/hyyypertool/commit/4c33370e8018bd451a00fe568b11c760d730c5fc))
+
+### Modifié
+
+- ⚡ shard feature tests five ways ([#2117](https://github.com/proconnect-gouv/hyyypertool/issues/2117)) ([ffab0d0](https://github.com/proconnect-gouv/hyyypertool/commit/ffab0d01acbc9d2ecb0de34c98fbff40b3f92022))
+- ♻️ install buncept's page code when the browser is created ([#2103](https://github.com/proconnect-gouv/hyyypertool/issues/2103)) ([5fbea40](https://github.com/proconnect-gouv/hyyypertool/commit/5fbea40761fca76c91f524868f68f1c15d303867))
+- ♻️ type the boundary between buncept and the page ([#2102](https://github.com/proconnect-gouv/hyyypertool/issues/2102)) ([97313f3](https://github.com/proconnect-gouv/hyyypertool/commit/97313f3ce492e8d31b265181e48e4edf6d9e004c))
+- ♻️ split buncept by where its code runs ([#2100](https://github.com/proconnect-gouv/hyyypertool/issues/2100)) ([a47a30e](https://github.com/proconnect-gouv/hyyypertool/commit/a47a30e037560bb503020b49104d679daa519403))
+
+### Corrigé
+
+- 🐛 keep every moderation filter when the search is rewritten ([#2119](https://github.com/proconnect-gouv/hyyypertool/issues/2119)) ([1cdb77d](https://github.com/proconnect-gouv/hyyypertool/commit/1cdb77dc3047d5299e7b35076ae4b1ec59c2760d))
+- 🐛 greet Hyyypertool from the welcome page, not the HyyyperDay ([#2118](https://github.com/proconnect-gouv/hyyypertool/issues/2118)) ([aca6051](https://github.com/proconnect-gouv/hyyypertool/commit/aca60513eae467f7ff5a4e65b9fbfe899d385422))
+- 🐛 skip the sunlight frame while the title has no size ([#2113](https://github.com/proconnect-gouv/hyyypertool/issues/2113)) ([94edb1b](https://github.com/proconnect-gouv/hyyypertool/commit/94edb1b2e9f0d39821d2724a4bf6e9eee2d99041))
+
+### Supprimé
+
+- 🔥 drop buncept's fill and check retry loops ([#2105](https://github.com/proconnect-gouv/hyyypertool/issues/2105)) ([6542485](https://github.com/proconnect-gouv/hyyypertool/commit/65424850187187e045af67e148b49d531e359277))
+
+### Dépendances
+
+- ⬆️ bump proconnect.identite to 16.0.0 and its runtime to 0.6.0 ([#2052](https://github.com/proconnect-gouv/hyyypertool/issues/2052)) ([1417dfd](https://github.com/proconnect-gouv/hyyypertool/commit/1417dfd912a6a9b360cdcae0113b127f30f3928b))
+- ⬆️ Bump bun from 1.4.4 to 1.4.5 ([#2106](https://github.com/proconnect-gouv/hyyypertool/issues/2106)) ([02b1eba](https://github.com/proconnect-gouv/hyyypertool/commit/02b1eba2993092b1336b63a9fab71e1c7d60f126))
+- ⬆️ Bump @electric-sql/pglite from 0.5.16 to 0.5.17 ([#2109](https://github.com/proconnect-gouv/hyyypertool/issues/2109)) ([f046ece](https://github.com/proconnect-gouv/hyyypertool/commit/f046eced33d932ed2ff8e4cb21cc8392468ee936))
+- ⬆️ Bump jose from 6.2.17 to 6.2.18 ([#2112](https://github.com/proconnect-gouv/hyyypertool/issues/2112)) ([60ed810](https://github.com/proconnect-gouv/hyyypertool/commit/60ed810558ed00c236935e59c93a0dbae1ff5b23))
+- ⬆️ Bump @hono/node-server from 2.1.8 to 2.1.11 ([#2110](https://github.com/proconnect-gouv/hyyypertool/issues/2110)) ([3d87dc1](https://github.com/proconnect-gouv/hyyypertool/commit/3d87dc1606ddfe810aa229e522b5c8941b183a08))
+- ⬆️ Bump hono from 4.13.18 to 4.13.20 ([#2111](https://github.com/proconnect-gouv/hyyypertool/issues/2111)) ([31a2a1a](https://github.com/proconnect-gouv/hyyypertool/commit/31a2a1a776b6daab0aad70a9a11f4b7b6ac703ce))
+- ⬆️ Bump node from v26.13.0 to v26.13.1 ([#2107](https://github.com/proconnect-gouv/hyyypertool/issues/2107)) ([563e249](https://github.com/proconnect-gouv/hyyypertool/commit/563e249aaaba7c788bcef50bf6e5767c4ba44026))
+- ⬆️ Bump cypress from 16.2.1 to 16.3.0 ([#2108](https://github.com/proconnect-gouv/hyyypertool/issues/2108)) ([b9e7e0d](https://github.com/proconnect-gouv/hyyypertool/commit/b9e7e0daf14fe796e338a2ce4aaadc0bec60b755))
+
 ## [2026.11.8](https://github.com/proconnect-gouv/hyyypertool/compare/2026.11.7...2026.11.8) (2026-11-26)
 
 ### Ajouté
