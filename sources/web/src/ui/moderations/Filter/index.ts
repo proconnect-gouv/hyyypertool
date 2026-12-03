@@ -1,3 +1,4 @@
+export { FreeEmailCheckboxIsland } from "./FreeEmailCheckboxIsland";
 export { HideTypeCheckboxIsland } from "./HideTypeCheckboxIsland";
 export { ProcessedCheckboxIsland } from "./ProcessedCheckboxIsland";
 export { PublicOrganizationsCheckboxIsland } from "./PublicOrganizationsCheckboxIsland";

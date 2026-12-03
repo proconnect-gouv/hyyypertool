@@ -28,6 +28,7 @@ describe("parse_q", () => {
   test.each([
     "date:2026-02-31",
     "date:hier",
+    "domain:gmail.com",
     "foo:bar",
     "is:nimporte",
     "org:private",
@@ -61,6 +62,7 @@ describe("serialize_q", () => {
     "is:pending -type:non_verified_domain sort:created-asc",
     'service:App1 -service:"" -service:"Mon App"',
     "is:pending is:accepted -is:rejected",
+    "domain:free -domain:free",
     "date:2026-03-14 -date:2026-03-15",
     'email:"jean dupont" "foo bar" d\'arc',
     "org:public by:admin is:nimporte",

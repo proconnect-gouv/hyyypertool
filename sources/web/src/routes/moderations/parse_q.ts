@@ -34,6 +34,7 @@ export type Sort = (typeof SORT_VALUES)[number];
 export const KEYS = [
   "by",
   "date",
+  "domain",
   "email",
   "is",
   "org",
@@ -72,6 +73,7 @@ const sort_values = new Set<string>(SORT_VALUES);
 const accepts = {
   by: () => true,
   date: (value: string) => is_iso_day(value),
+  domain: (value: string) => value === "free",
   email: () => true,
   is: (value: string) => is_values.has(value),
   org: (value: string) => value === "public",

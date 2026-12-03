@@ -5,6 +5,7 @@ import {
   ADMINISTRATION_WHITELIST,
   ADMINISTRATIONS,
 } from "@proconnect-gouv/proconnect.annuaire_entreprises";
+import { mostUsedFreeEmailDomains as most_used_free_email_domains } from "@proconnect-gouv/proconnect.core/data";
 import type { Pagination } from "#src/schema";
 import {
   schema,
@@ -62,6 +63,8 @@ const is_service_public = and(
   ),
 );
 
+const is_free_email = sql`lower(split_part(${schema.users.email}, '@', 2)) = any(${sql.param(most_used_free_email_domains)}::text[])`;
+
 const filters = {
   by: (values) =>
     filter_by(values, (value) =>
@@ -73,6 +76,7 @@ const filters = {
       (value) =>
         sql`(${schema.moderations.created_at} AT TIME ZONE 'Europe/Paris')::date = ${value}`,
     ),
+  domain: (values) => filter_by(values, () => is_free_email),
   email: (values) =>
     filter_by(values, (value) => ilike(schema.users.email, `%${value}%`)),
   is: (values) =>

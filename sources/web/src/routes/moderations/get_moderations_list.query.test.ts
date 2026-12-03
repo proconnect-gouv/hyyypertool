@@ -1058,6 +1058,39 @@ test("org:public keeps only moderations of public service organizations", async 
   expect(moderations).toHaveLength(1);
 });
 
+test.each([
+  ["domain:free", ["jean@gmail.com", "jean@Orange.fr"]],
+  ["-domain:free", ["jean@unicorn.xyz"]],
+])("%s filters on free email providers", async (q, emails) => {
+  const organization_id = await create_unicorn_organization(pg);
+  for (const email of [
+    "jean@gmail.com",
+    "jean@unicorn.xyz",
+    "jean@Orange.fr",
+  ]) {
+    const [{ id: user_id } = { id: NaN }] = await pg
+      .insert(schema.users)
+      .values({
+        created_at: new Date().toISOString(),
+        email,
+        updated_at: new Date().toISOString(),
+      })
+      .returning({ id: schema.users.id });
+    await pg
+      .insert(schema.moderations)
+      .values({ organization_id, type: "", user_id });
+  }
+
+  const { count, moderations } = await get_moderations_list(pg, {
+    search: parse_q(q),
+  });
+
+  expect({
+    count,
+    emails: moderations.map(({ user }) => user.email),
+  }).toEqual({ count: emails.length, emails });
+});
+
 test("a quoted free text matches without its quotes", async () => {
   await create_unicorn_organization(pg);
   await create_adora_pony_user(pg);

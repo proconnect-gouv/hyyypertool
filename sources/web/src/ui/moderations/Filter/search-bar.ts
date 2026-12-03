@@ -73,6 +73,7 @@ function format_date(d: Date): string {
 const qualifier_labels: Record<string, string> = {
   is: "Statut",
   date: "Date",
+  domain: "Domaine",
   email: "Email",
   siret: "Siret",
   type: "Type",
@@ -164,6 +165,18 @@ const qualifier_suggestions: Record<
     get_date_suggestions(prefix).filter(
       (s) =>
         s.hint!.includes(partial) || s.label.toLowerCase().includes(partial),
+    ),
+
+  domain: (partial, prefix) =>
+    [
+      {
+        label: "Email gratuit",
+        hint: "free",
+        insert: `${prefix}domain:free`,
+      },
+    ].filter(
+      (s) =>
+        s.hint.startsWith(partial) || s.label.toLowerCase().includes(partial),
     ),
 
   org: (partial, prefix) =>

@@ -674,6 +674,12 @@ describe("get_suggestions", () => {
             "label": "Date",
           },
           {
+            "hint": "domain:",
+            "insert": "domain:",
+            "is_category": true,
+            "label": "Domaine",
+          },
+          {
             "hint": "email:",
             "insert": "email:",
             "is_category": true,

@@ -5,7 +5,7 @@ import { search_schema } from "./context";
 
 //
 
-test("SearchSchema > empty object (default q=is:pending -type:non_verified_domain sort:created-asc)", () => {
+test("SearchSchema > empty object (default q=is:pending -type:non_verified_domain -domain:free sort:created-asc)", () => {
   const { q: search } = search_schema.parse({});
 
   expect(search).toEqual([
@@ -16,6 +16,7 @@ test("SearchSchema > empty object (default q=is:pending -type:non_verified_domai
       negated: true,
       value: "non_verified_domain",
     },
+    { key: "domain", kind: "qualifier", negated: true, value: "free" },
     { key: "sort", kind: "qualifier", negated: false, value: "created-asc" },
   ]);
 });
