@@ -21,7 +21,6 @@ afterAll(stop_app);
 Scenario(
   "Le modérateur voit qui a autorisé, refusé puis supprimé le domaine yeswehack.com",
   ({ I }) => {
-    I.amAcceptingPopups();
     I.amOnPage("/organizations/domains");
     I.click({
       role: "link",
@@ -53,6 +52,12 @@ Scenario(
 
     I.click("Menu");
     I.click("🗑️ Supprimer");
+    I.within({ role: "dialog" }, () => {
+      I.see(
+        "Êtes-vous sûr de vouloir supprimer le domaine « yeswehack.com » de l'organisation « Yes we hack » ?",
+      );
+      I.click("Confirmer");
+    });
     I.within("~Activité domain.removed", () => {
       I.see("moderateur@beta.gouv.fr");
       I.see("Domaine yeswehack.com supprimé (refused)");

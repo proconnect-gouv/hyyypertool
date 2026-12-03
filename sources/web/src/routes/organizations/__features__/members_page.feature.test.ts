@@ -66,9 +66,12 @@ Scenario(
     });
     I.dontSee("🚪🚶 Retirer de l’organisation");
 
-    I.amAcceptingPopups();
     I.checkOption("Sélectionner tous les membres");
     I.click("❌ Externe");
+    I.within({ role: "dialog" }, () => {
+      I.see("Passer les membres sélectionnés en externe ?");
+      I.click("Confirmer");
+    });
     I.within("~Membre Raphael Dubigny (rdubigny@beta.gouv.fr)", () => {
       I.see("❌");
     });
@@ -77,6 +80,12 @@ Scenario(
     I.checkOption("Sélectionner rdubigny@beta.gouv.fr");
     I.click("🔄 Type de vérification");
     I.click("mail officiel");
+    I.within({ role: "dialog" }, () => {
+      I.see(
+        "Passer les membres sélectionnés en vérification « mail officiel » ?",
+      );
+      I.click("Confirmer");
+    });
     I.within("~Membre Raphael Dubigny (rdubigny@beta.gouv.fr)", () => {
       I.see("official_contact_email");
     });
@@ -90,7 +99,6 @@ Scenario("Retirer les membres sélectionnés de l'organisation", ({ I }) => {
     await insert_moderateur(hyyyper_pglite);
   });
 
-  I.amAcceptingPopups();
   I.amOnPage("/organizations");
   I.click({
     role: "link",
@@ -100,5 +108,11 @@ Scenario("Retirer les membres sélectionnés de l'organisation", ({ I }) => {
   I.click("Voir tous les membres →");
   I.checkOption("Sélectionner rdubigny@beta.gouv.fr");
   I.click("🚪🚶 Retirer de l’organisation");
+  I.within({ role: "dialog" }, () => {
+    I.see(
+      "Retirer les membres sélectionnés de l’organisation ? Chacun recevra un message de retrait.",
+    );
+    I.click("Confirmer");
+  });
   I.dontSeeElement("~Membre Raphael Dubigny (rdubigny@beta.gouv.fr)");
 });

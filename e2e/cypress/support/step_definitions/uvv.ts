@@ -241,8 +241,11 @@ Then("je vois un bouton intitulé {string}", (title: string) => {
   );
 });
 
-When("je confirme la suppression", () => {
-  cy.on("window:confirm", () => true);
+When("je confirme {string}", (question: string) => {
+  cy.get("dialog[open]").within(() => {
+    cy.contains(question);
+    cy.contains("button", "Confirmer").click();
+  });
 });
 
 When(
