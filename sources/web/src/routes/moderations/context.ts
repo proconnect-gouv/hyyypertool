@@ -12,7 +12,9 @@ export const MODERATION_TABLE_PAGE_ID = "moderation_table_page";
 export const search_schema = z.object({
   q: z
     .string()
-    .default("is:pending -type:non_verified_domain sort:created-asc")
+    .default(
+      "is:pending -type:non_verified_domain -domain:free sort:created-asc",
+    )
     .transform(parse_q),
 });
 

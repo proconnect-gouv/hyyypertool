@@ -13,6 +13,7 @@ import { fieldset, input_group, label, tags_group } from "#src/ui/form";
 import { Foot } from "#src/ui/hx_table";
 import { Svg } from "#src/ui/icons/components";
 import {
+  FreeEmailCheckboxIsland,
   HideTypeCheckboxIsland,
   ProcessedCheckboxIsland,
   PublicOrganizationsCheckboxIsland,
@@ -157,6 +158,9 @@ function Filter({
         </li>
         <li>
           <PublicOrganizationsCheckboxIsland nonce={nonce} />
+        </li>
+        <li>
+          <FreeEmailCheckboxIsland nonce={nonce} />
         </li>
         <li>
           <HideTypeCheckboxIsland
