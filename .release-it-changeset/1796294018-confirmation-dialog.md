@@ -1,1 +1,0 @@
-💄 Les demandes de confirmation (supprimer un domaine, désactiver un membre, réinitialiser un mot de passe…) s'affichent dans une fenêtre du site : « Annuler » est sélectionné par défaut et la touche Échap annule.
