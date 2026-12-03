@@ -4,7 +4,7 @@ import { button } from "#src/ui/button";
 import { card } from "#src/ui/card";
 import { input, input_group, label as form_label } from "#src/ui/form";
 import { alert } from "#src/ui/notice";
-import { About } from "#src/ui/organizations/info";
+import { About, Identity } from "#src/ui/organizations/info";
 import { formattedPlural } from "#src/ui/plurial";
 import { urls } from "#src/urls";
 import { toPartialOrganization } from "@proconnect-gouv/proconnect.identite/managers/organization";
@@ -135,6 +135,7 @@ function Preview({
       <h1 class="text-blue-france dark:text-blue-france-925">
         « {organization.cached_libelle} »
       </h1>
+      <Identity organization={organization} siren_siblings_count={null} />
       <About organization={organization} />
     </div>
   );

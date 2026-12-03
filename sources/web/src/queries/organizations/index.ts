@@ -1,7 +1,7 @@
 //
 
 export * from "./count_organization_members";
-export * from "./count_siren_organizations";
+export * from "./count_siren_siblings";
 export * from "./delete_domain_by_id";
 export * from "./get_domain_count";
 export * from "./get_domains";

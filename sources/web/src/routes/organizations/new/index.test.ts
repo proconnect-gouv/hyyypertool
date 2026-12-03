@@ -89,6 +89,9 @@ test("GET /organizations/new?siret prefills the textarea and fetches the preview
   expect(html).toContain('name="sirets"');
   expect(html).toContain(NintendoOfEuropeSe.siret);
   expect(html).toContain("Nintendo of europe se");
+  expect(html).toContain(
+    `SIREN ${NintendoOfEuropeSe.siret.substring(0, 9).replace(/(\d{3})(?=\d)/g, "$1 ")}`,
+  );
   expect(html).toContain('action="/organizations/new/confirm"');
 });
 

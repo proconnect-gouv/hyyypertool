@@ -4,7 +4,7 @@ import { MainLayout } from "#src/layouts";
 import { get_banatic_url } from "#src/lib/organizations/usecase";
 import type { AppContext } from "#src/middleware/context";
 import {
-  count_siren_organizations,
+  count_siren_siblings,
   get_domain_count,
   get_organization_members_count,
 } from "#src/queries/organizations";
@@ -57,7 +57,7 @@ export default new Hono<AppContext>()
         identite_pg,
         id,
       );
-      const siren_organizations_count = await count_siren_organizations(
+      const siren_siblings_count = await count_siren_siblings(
         identite_pg,
         organization.siret,
       );
@@ -72,7 +72,7 @@ export default new Hono<AppContext>()
           organization={organization}
           domains_count={domains_count}
           members_count={members_count}
-          siren_organizations_count={siren_organizations_count}
+          siren_siblings_count={siren_siblings_count}
           status={status}
         />,
       );

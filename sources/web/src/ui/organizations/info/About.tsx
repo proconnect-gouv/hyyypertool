@@ -42,8 +42,6 @@ export function About(props: Props) {
     organization.cached_statut_diffusion === "diffusible"
       ? "Diffusible"
       : "Non diffusible",
-    organization.cached_est_active ? "En activité" : "Fermé",
-    organization.cached_siege_social ? "Siège social" : "Secondaire",
   ].filter(Boolean);
 
   return (
