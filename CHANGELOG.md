@@ -1,5 +1,28 @@
 # Changelog
 
+## [2026.12.1](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.0...2026.12.1) (2026-12-03)
+
+### Changements
+
+- 💄 Les demandes de confirmation (supprimer un domaine, désactiver un membre, réinitialiser un mot de passe…) s'affichent dans une fenêtre du site : « Annuler » est sélectionné par défaut et la touche Échap annule.
+- ✨ Sous le nom d'une organisation, la fiche, la modération et l'aperçu d'ajout indiquent s'il s'agit d'une administration, du siège ou d'un établissement secondaire, son SIREN (lien vers l'annuaire des entreprises) et son état, avec le nombre d'autres établissements du même SIREN déjà dans ProConnect ; une recherche par SIREN liste exactement ses établissements
+
+### Ajouté
+
+- ✨ show an organization's siren line and its known establishments ([#2122](https://github.com/proconnect-gouv/hyyypertool/issues/2122)) ([9891e00](https://github.com/proconnect-gouv/hyyypertool/commit/9891e002634cb330ae1ddcc97a409f54c1a882d7))
+
+### Modifié
+
+- 💄 ask hx-confirm questions in a native dialog ([#2120](https://github.com/proconnect-gouv/hyyypertool/issues/2120)) ([b47e4ec](https://github.com/proconnect-gouv/hyyypertool/commit/b47e4ec6a5507ff9ac47ab0cbc047b2190f7b279))
+
+### Corrigé
+
+- 🐛 count only an organization's other establishments ([#2123](https://github.com/proconnect-gouv/hyyypertool/issues/2123)) ([fc7ee31](https://github.com/proconnect-gouv/hyyypertool/commit/fc7ee312fde5e1833f7e0698aa37c33171f2162c))
+
+### Divers
+
+- ✅ read route test html through a parsed document ([#2124](https://github.com/proconnect-gouv/hyyypertool/issues/2124)) ([4867df7](https://github.com/proconnect-gouv/hyyypertool/commit/4867df724949d9b68b58b67048ff8c7202f121fc))
+
 ## [2026.12.0](https://github.com/proconnect-gouv/hyyypertool/compare/2026.11.8...2026.12.0) (2026-12-03)
 
 ### Changements
