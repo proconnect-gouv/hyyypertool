@@ -43,5 +43,13 @@ export const tag = tv({
     static: {
       true: "cursor-default",
     },
+    visibility: {
+      hidden: "text-grey-625",
+      visible: `
+        text-blue-france
+        has-checked:bg-blue-france-925
+        has-checked:text-blue-france
+      `,
+    },
   },
 });

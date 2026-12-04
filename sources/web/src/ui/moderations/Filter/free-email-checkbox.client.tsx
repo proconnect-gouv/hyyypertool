@@ -1,6 +1,6 @@
 /* @jsxImportSource preact */
 
-import { tag } from "#src/ui/tag";
+import { VisibilityTag } from "./visibility-tag";
 import {
   type Qualifier,
   values_of,
@@ -18,23 +18,18 @@ const hidden_free_email: Qualifier = {
 export interface FreeEmailCheckboxProps extends Record<string, unknown> {}
 
 export function FreeEmailCheckbox({}: FreeEmailCheckboxProps) {
-  const is_checked = values_of(parsed.value, "domain").exclude.includes("free");
+  const visible = !values_of(parsed.value, "domain").exclude.includes("free");
 
   return (
-    <label class={tag({ class: "m-1" })}>
-      <input
-        checked={is_checked}
-        hidden
-        type="checkbox"
-        onChange={(e) => {
-          const checked = e.currentTarget.checked;
-          update_q((terms) => {
-            const rest = without(terms, { key: "domain", value: "free" });
-            return checked ? [...rest, hidden_free_email] : rest;
-          }, true);
-        }}
-      />
-      {is_checked ? "Voir les emails gratuits" : "Cacher les emails gratuits"}
-    </label>
+    <VisibilityTag
+      label="emails gratuits"
+      on_change={(visible) =>
+        update_q((terms) => {
+          const rest = without(terms, { key: "domain", value: "free" });
+          return visible ? rest : [...rest, hidden_free_email];
+        }, true)
+      }
+      visible={visible}
+    />
   );
 }

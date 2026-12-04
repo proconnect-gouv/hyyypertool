@@ -1,6 +1,6 @@
 /* @jsxImportSource preact */
 
-import { tag } from "#src/ui/tag";
+import { VisibilityTag } from "./visibility-tag";
 import { values_of, without } from "../../../routes/moderations/parse_q";
 import { parsed, update_q } from "./q-signal.client";
 
@@ -13,42 +13,33 @@ export function ProcessedCheckbox({}: ProcessedCheckboxProps) {
       !term.negated &&
       (term.key === "by" || term.key === "email" || term.key === "siret"),
   );
-  const is_checked =
+  const visible =
     !values_of(parsed.value, "is").include.includes("pending") || has_search;
 
   return (
-    <label class={tag({ class: "m-1" })}>
-      <input
-        checked={is_checked}
-        hidden
-        type="checkbox"
-        onChange={(e) => {
-          const checked = e.currentTarget.checked;
-          update_q((terms) => {
-            // Checked = remove is:pending filter (show all including processed)
-            // Unchecked = restore is:pending (only pending)
-            const rest = without(
-              terms,
-              { key: "is", value: "pending" },
-              { key: "is", value: "processed" },
-            );
-            return checked
-              ? rest
-              : [
-                  ...rest,
-                  {
-                    key: "is",
-                    kind: "qualifier",
-                    negated: false,
-                    value: "pending",
-                  },
-                ];
-          }, true);
-        }}
-      />
-      {is_checked
-        ? "Cacher les demandes traitées"
-        : "Voir les demandes traitées"}
-    </label>
+    <VisibilityTag
+      label="demandes traitées"
+      on_change={(visible) =>
+        update_q((terms) => {
+          const rest = without(
+            terms,
+            { key: "is", value: "pending" },
+            { key: "is", value: "processed" },
+          );
+          return visible
+            ? rest
+            : [
+                ...rest,
+                {
+                  key: "is",
+                  kind: "qualifier",
+                  negated: false,
+                  value: "pending",
+                },
+              ];
+        }, true)
+      }
+      visible={visible}
+    />
   );
 }

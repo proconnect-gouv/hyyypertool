@@ -36,13 +36,13 @@ afterAll(() => {
 
 //
 
-test("replaces domain:free with -domain:free when toggled on", () => {
+test("replaces domain:free with -domain:free when hidden", () => {
   text.value = "is:pending domain:free";
   const { container } = render(<FreeEmailCheckbox />);
   const checkbox = container.querySelector(
     "input[type='checkbox']",
   ) as HTMLInputElement;
 
-  fireEvent.change(checkbox, { target: { checked: true } });
+  fireEvent.change(checkbox, { target: { checked: false } });
   expect(text.value).toBe("is:pending -domain:free");
 });

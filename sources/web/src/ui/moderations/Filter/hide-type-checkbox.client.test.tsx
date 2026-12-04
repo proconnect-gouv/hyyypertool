@@ -38,12 +38,25 @@ afterAll(() => {
 //
 
 describe("HideTypeCheckbox — non_verified_domain", () => {
-  test("unchecked by default", () => {
+  test("checked (visible) by default", () => {
     const { container } = render(
       <HideTypeCheckbox
+        label="🔓 Non vérifié"
         qualifier="non_verified_domain"
-        label_on="Show OJB"
-        label_off="Hide OJB"
+      />,
+    );
+    const checkbox = container.querySelector(
+      "input[type='checkbox']",
+    ) as HTMLInputElement;
+    expect(checkbox.checked).toBe(true);
+  });
+
+  test("unchecked (hidden) when q has -type:non_verified_domain", () => {
+    text.value = "-type:non_verified_domain";
+    const { container } = render(
+      <HideTypeCheckbox
+        label="🔓 Non vérifié"
+        qualifier="non_verified_domain"
       />,
     );
     const checkbox = container.querySelector(
@@ -52,44 +65,11 @@ describe("HideTypeCheckbox — non_verified_domain", () => {
     expect(checkbox.checked).toBe(false);
   });
 
-  test("checked when q has -type:non_verified_domain", () => {
-    text.value = "-type:non_verified_domain";
+  test("adds token to q when hidden", () => {
     const { container } = render(
       <HideTypeCheckbox
+        label="🔓 Non vérifié"
         qualifier="non_verified_domain"
-        label_on="Show OJB"
-        label_off="Hide OJB"
-      />,
-    );
-    const checkbox = container.querySelector(
-      "input[type='checkbox']",
-    ) as HTMLInputElement;
-    expect(checkbox.checked).toBe(true);
-  });
-
-  test("adds token to q when checked", () => {
-    const { container } = render(
-      <HideTypeCheckbox
-        qualifier="non_verified_domain"
-        label_on="Show OJB"
-        label_off="Hide OJB"
-      />,
-    );
-    const checkbox = container.querySelector(
-      "input[type='checkbox']",
-    ) as HTMLInputElement;
-
-    fireEvent.change(checkbox, { target: { checked: true } });
-    expect(text.value).toContain("-type:non_verified_domain");
-  });
-
-  test("removes token from q when unchecked", () => {
-    text.value = "-type:non_verified_domain";
-    const { container } = render(
-      <HideTypeCheckbox
-        qualifier="non_verified_domain"
-        label_on="Show OJB"
-        label_off="Hide OJB"
       />,
     );
     const checkbox = container.querySelector(
@@ -97,32 +77,15 @@ describe("HideTypeCheckbox — non_verified_domain", () => {
     ) as HTMLInputElement;
 
     fireEvent.change(checkbox, { target: { checked: false } });
-    expect(text.value).not.toContain("-type:non_verified_domain");
-  });
-});
-
-describe("HideTypeCheckbox — organization_join_block", () => {
-  test("checked when q has -type:organization_join_block", () => {
-    text.value = "-type:organization_join_block";
-    const { container } = render(
-      <HideTypeCheckbox
-        qualifier="organization_join_block"
-        label_on="Show OJB"
-        label_off="Hide OJB"
-      />,
-    );
-    const checkbox = container.querySelector(
-      "input[type='checkbox']",
-    ) as HTMLInputElement;
-    expect(checkbox.checked).toBe(true);
+    expect(text.value).toContain("-type:non_verified_domain");
   });
 
-  test("adds token to q when checked", () => {
+  test("removes token from q when shown", () => {
+    text.value = "-type:non_verified_domain";
     const { container } = render(
       <HideTypeCheckbox
-        qualifier="organization_join_block"
-        label_on="Show OJB"
-        label_off="Hide OJB"
+        label="🔓 Non vérifié"
+        qualifier="non_verified_domain"
       />,
     );
     const checkbox = container.querySelector(
@@ -130,6 +93,37 @@ describe("HideTypeCheckbox — organization_join_block", () => {
     ) as HTMLInputElement;
 
     fireEvent.change(checkbox, { target: { checked: true } });
+    expect(text.value).not.toContain("-type:non_verified_domain");
+  });
+});
+
+describe("HideTypeCheckbox — organization_join_block", () => {
+  test("unchecked (hidden) when q has -type:organization_join_block", () => {
+    text.value = "-type:organization_join_block";
+    const { container } = render(
+      <HideTypeCheckbox
+        label="🕵️ A traiter"
+        qualifier="organization_join_block"
+      />,
+    );
+    const checkbox = container.querySelector(
+      "input[type='checkbox']",
+    ) as HTMLInputElement;
+    expect(checkbox.checked).toBe(false);
+  });
+
+  test("adds token to q when hidden", () => {
+    const { container } = render(
+      <HideTypeCheckbox
+        label="🕵️ A traiter"
+        qualifier="organization_join_block"
+      />,
+    );
+    const checkbox = container.querySelector(
+      "input[type='checkbox']",
+    ) as HTMLInputElement;
+
+    fireEvent.change(checkbox, { target: { checked: false } });
     expect(text.value).toContain("-type:organization_join_block");
   });
 
@@ -137,16 +131,15 @@ describe("HideTypeCheckbox — organization_join_block", () => {
     text.value = "-type:non_verified_domain";
     const { container } = render(
       <HideTypeCheckbox
+        label="🕵️ A traiter"
         qualifier="organization_join_block"
-        label_on="Show OJB"
-        label_off="Hide OJB"
       />,
     );
     const checkbox = container.querySelector(
       "input[type='checkbox']",
     ) as HTMLInputElement;
 
-    fireEvent.change(checkbox, { target: { checked: true } });
+    fireEvent.change(checkbox, { target: { checked: false } });
     expect(text.value).toContain("-type:non_verified_domain");
     expect(text.value).toContain("-type:organization_join_block");
   });
