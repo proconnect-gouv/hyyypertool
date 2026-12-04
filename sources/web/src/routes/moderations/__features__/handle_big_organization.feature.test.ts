@@ -21,6 +21,7 @@ afterAll(stop_app);
 Scenario("Pierre Bon veut rejoindre l'association ALDP", ({ I }) => {
   I.amOnPage("/moderations");
   I.see("Liste des moderations");
+  I.click("Voir les organisations privées");
   I.click("Modération big organisation de Pierre Bon pour 81797266400038");
   I.seeTitleEquals(
     "Modération big organisation de Pierre Bon pour 81797266400038",
