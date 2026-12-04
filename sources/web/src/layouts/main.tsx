@@ -213,16 +213,6 @@ function Nav() {
         </li>
         <li class={item()}>
           <a
-            aria-current={route_path.startsWith("/activity")}
-            class={link()}
-            href={urls.activity.$url().pathname}
-            target="_self"
-          >
-            Journal d’activité
-          </a>
-        </li>
-        <li class={item()}>
-          <a
             aria-current={route_path.startsWith("/users")}
             class={link()}
             href={urls.users.$url().pathname}
@@ -272,6 +262,16 @@ function Nav() {
             target="_self"
           >
             Templates de réponse
+          </a>
+        </li>
+        <li class={item()}>
+          <a
+            aria-current={route_path.startsWith("/activity")}
+            class={link()}
+            href={urls.activity.$url().pathname}
+            target="_self"
+          >
+            Journal d’activité
           </a>
         </li>
       </ul>
