@@ -62,7 +62,7 @@ Scenario(
     I.pressKey("Enter");
     I.seeElement("~Modération a traiter de Jean Bon pour 13002526500013");
     I.click("Voir les demandes traitées");
-    I.see("Cacher les demandes traitées");
+    I.seeElement({ css: 'label[title="Cacher les demandes traitées"]' });
     I.seeInCurrentUrl("Annuaire");
     I.seeElement("~Modération a traiter de Jean Bon pour 13002526500013");
   },

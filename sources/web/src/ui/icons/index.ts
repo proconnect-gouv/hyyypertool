@@ -10,6 +10,8 @@ export const icon = tv({
       clipboard: "icon-clipboard",
       delete: "icon-delete",
       error: "icon-error",
+      eye: "icon-eye",
+      "eye-off": "icon-eye-off",
       global: "icon-global",
       info: "icon-info",
       logout: "icon-logout",

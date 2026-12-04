@@ -1,6 +1,6 @@
 /* @jsxImportSource preact */
 
-import { tag } from "#src/ui/tag";
+import { VisibilityTag } from "./visibility-tag";
 import {
   type Qualifier,
   values_of,
@@ -21,25 +21,18 @@ export interface PublicOrganizationsCheckboxProps extends Record<
 > {}
 
 export function PublicOrganizationsCheckbox({}: PublicOrganizationsCheckboxProps) {
-  const is_checked = values_of(parsed.value, "org").include.includes("public");
+  const visible = !values_of(parsed.value, "org").include.includes("public");
 
   return (
-    <label class={tag({ class: "m-1" })}>
-      <input
-        checked={is_checked}
-        hidden
-        type="checkbox"
-        onChange={(e) => {
-          const checked = e.currentTarget.checked;
-          update_q((terms) => {
-            const rest = without(terms, public_organizations);
-            return checked ? [...rest, public_organizations] : rest;
-          }, true);
-        }}
-      />
-      {is_checked
-        ? "Voir les organisations privées"
-        : "Cacher les organisations privées"}
-    </label>
+    <VisibilityTag
+      label="organisations privées"
+      on_change={(visible) =>
+        update_q((terms) => {
+          const rest = without(terms, public_organizations);
+          return visible ? rest : [...rest, public_organizations];
+        }, true)
+      }
+      visible={visible}
+    />
   );
 }
