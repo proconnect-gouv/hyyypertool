@@ -29,11 +29,11 @@ Scenario(
 
     I.pressKeyUntilFocused(
       "Tab",
-      "Modération a traiter de Jean Bon pour 51935970700022",
+      "Modération a traiter de Jean Bon pour 11001401600015",
     );
-    I.seeFocused("Modération a traiter de Jean Bon pour 51935970700022");
+    I.seeFocused("Modération a traiter de Jean Bon pour 11001401600015");
     I.pressKey("Tab");
-    I.seeFocused("Modération a traiter de Jean Dré pour 51935970700022");
+    I.seeFocused("Modération a traiter de Jean Dré pour 11001401600015");
   },
 );
 
@@ -46,8 +46,8 @@ Scenario("Naviguer vers une modération avec le clavier", ({ I }) => {
 
   I.pressKeyUntilFocused(
     "Tab",
-    "Modération a traiter de Jean Bon pour 51935970700022",
+    "Modération a traiter de Jean Bon pour 11001401600015",
   );
   I.pressKey("Enter");
-  I.seeTitleEquals("Modération a traiter de Jean Bon pour 51935970700022");
+  I.seeTitleEquals("Modération a traiter de Jean Bon pour 11001401600015");
 });

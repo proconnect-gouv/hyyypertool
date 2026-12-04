@@ -19,14 +19,16 @@ afterAll(stop_app);
 //
 
 Scenario(
-  "Richard Bon veut rejoindre l'organisation Dengi - Leclerc",
+  "Richard Bon veut rejoindre l'organisation Ministere de l'europe et des affaires etrangeres",
   ({ I }) => {
     I.amOnPage("/moderations");
     I.see("Liste des moderations");
-    I.click("Modération a traiter de Richard Bon pour 38514019900014");
-    I.seeTitleEquals("Modération a traiter de Richard Bon pour 38514019900014");
+    I.click("Modération a traiter de Richard Bon pour 11000601200014");
+    I.seeTitleEquals("Modération a traiter de Richard Bon pour 11000601200014");
 
-    I.see("Richard Bon veut rejoindre l'organisation « Dengi - Leclerc »");
+    I.see(
+      "Richard Bon veut rejoindre l'organisation « Ministere de l'europe et des affaires etrangeres »",
+    );
     I.see("Attention : demande multiples");
     I.see("Il s'agit de la 2e demande pour cette organisation");
     // The status badges are styled uppercase: this is the text on screen

@@ -25,13 +25,13 @@ Scenario("La fiche de Jean Bon", ({ I }) => {
   I.see("Liste des utilisateurs");
   I.click({
     role: "link",
-    name: "Utilisateur Jean Bon (jeanbon@yopmail.com)",
+    name: "Utilisateur Jean Bon (jeanbon@interieur.gouv.fr)",
   });
-  I.seeTitleEquals("Utilisateur Jean Bon (jeanbon@yopmail.com)");
+  I.seeTitleEquals("Utilisateur Jean Bon (jeanbon@interieur.gouv.fr)");
 
   I.see("👨‍💻 A propos de l'utilisateur");
   I.see("« Jean Bon »");
-  I.see("EMAIL jeanbon@yopmail.com");
+  I.see("EMAIL jeanbon@interieur.gouv.fr");
   I.see("PRÉNOM Jean");
   I.see("NOM Bon");
   I.see("TÉLÉPHONE 0123456789");

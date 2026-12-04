@@ -19,14 +19,14 @@ afterAll(stop_app);
 //
 
 Scenario(
-  "Le modérateur voit qui a autorisé, refusé puis supprimé le domaine yeswehack.com",
+  "Le modérateur voit qui a autorisé, refusé puis supprimé le domaine anct.gouv.fr",
   ({ I }) => {
     I.amOnPage("/organizations/domains");
     I.click({
       role: "link",
-      name: "Domaine non vérifié yeswehack.com pour Yes we hack",
+      name: "Domaine non vérifié anct.gouv.fr pour Agence nationale de la cohesion des territoires (ANCT)",
     });
-    I.see("« Yes we hack »");
+    I.see("« Agence nationale de la cohesion des territoires (ANCT) »");
 
     I.click("🕓 Historique des domaines");
     I.see("Aucun historique.");
@@ -35,9 +35,9 @@ Scenario(
     I.click("✅ Domaine autorisé");
     I.within("~Activité domain.verified", () => {
       I.see("moderateur@beta.gouv.fr");
-      I.see("Domaine yeswehack.com vérifié (verified)");
+      I.see("Domaine anct.gouv.fr vérifié (verified)");
       I.see(
-        "jean@yeswehack.com : Membre promu (domain_not_verified_yet → domain)",
+        "jean@anct.gouv.fr : Membre promu (domain_not_verified_yet → domain)",
       );
       I.dontSee("rdubigny@beta.gouv.fr");
     });
@@ -46,7 +46,7 @@ Scenario(
     I.click("🚫 Domaine refusé");
     I.within("~Activité domain.refused", () => {
       I.see("moderateur@beta.gouv.fr");
-      I.see("Domaine yeswehack.com refusé");
+      I.see("Domaine anct.gouv.fr refusé");
     });
     I.seeElement("~Activité domain.verified");
 
@@ -54,13 +54,13 @@ Scenario(
     I.click("🗑️ Supprimer");
     I.within({ role: "dialog" }, () => {
       I.see(
-        "Êtes-vous sûr de vouloir supprimer le domaine « yeswehack.com » de l'organisation « Yes we hack » ?",
+        "Êtes-vous sûr de vouloir supprimer le domaine « anct.gouv.fr » de l'organisation « Agence nationale de la cohesion des territoires (ANCT) » ?",
       );
       I.click("Confirmer");
     });
     I.within("~Activité domain.removed", () => {
       I.see("moderateur@beta.gouv.fr");
-      I.see("Domaine yeswehack.com supprimé (refused)");
+      I.see("Domaine anct.gouv.fr supprimé (refused)");
     });
     I.seeElement("~Activité domain.refused");
   },

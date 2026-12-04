@@ -157,7 +157,7 @@ Scenario("Retirer un membre de l'organisation depuis sa fiche", ({ I }) => {
     name: "Utilisateur Raphael Dubigny (rdubigny@beta.gouv.fr)",
   });
   I.click("1 organisation de Raphael");
-  I.see("Yes we hack");
+  I.see("Agence nationale de la cohesion des territoires (ANCT)");
   I.dontSeeElement(
     "~Organisation Direction interministerielle du numerique (DINUM) pour (13002526500013)",
   );

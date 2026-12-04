@@ -19,7 +19,7 @@ afterAll(stop_app);
 //
 
 Scenario(
-  "Autoriser le domaine yeswehack.com depuis la liste des domaines à vérifier",
+  "Autoriser le domaine anct.gouv.fr depuis la liste des domaines à vérifier",
   ({ I }) => {
     I.amOnPage("/moderations");
     I.click("Domaines à vérifier");
@@ -34,27 +34,34 @@ Scenario(
         I.see("21880352600019");
       },
     );
-    I.within("~Domaine non vérifié yeswehack.com pour Yes we hack", () => {
-      I.see("yeswehack.com");
-      I.see("81403721400016");
-    });
+    I.within(
+      "~Domaine non vérifié anct.gouv.fr pour Agence nationale de la cohesion des territoires (ANCT)",
+      () => {
+        I.see("anct.gouv.fr");
+        I.see("13002603200016");
+      },
+    );
 
-    I.seeElement("~Domaine non vérifié yeswehack.com pour Yes we hack");
+    I.seeElement(
+      "~Domaine non vérifié anct.gouv.fr pour Agence nationale de la cohesion des territoires (ANCT)",
+    );
     I.click({
       role: "link",
-      name: "Domaine non vérifié yeswehack.com pour Yes we hack",
+      name: "Domaine non vérifié anct.gouv.fr pour Agence nationale de la cohesion des territoires (ANCT)",
     });
     I.see("🏛 A propos de l'organisation");
-    I.see("« Yes we hack »");
-    I.see("DÉNOMINATION Yes we hack");
+    I.see("« Agence nationale de la cohesion des territoires (ANCT) »");
+    I.see(
+      "DÉNOMINATION Agence nationale de la cohesion des territoires (ANCT)",
+    );
 
-    I.within("~Domaine yeswehack.com (not_verified_yet)", () => {
-      I.see("yeswehack.com");
+    I.within("~Domaine anct.gouv.fr (not_verified_yet)", () => {
+      I.see("anct.gouv.fr");
       I.see("❓");
     });
 
     I.click("👥 2 membres enregistrés");
-    I.within("~Membre Jean Dupont (jean@yeswehack.com)", () => {
+    I.within("~Membre Jean Dupont (jean@anct.gouv.fr)", () => {
       I.see("Jean");
       I.see("Dupont");
       I.see("domain_not_verified_yet");
@@ -67,12 +74,12 @@ Scenario(
 
     I.click("Menu");
     I.click("✅ Domaine autorisé");
-    I.within("~Domaine yeswehack.com (verified)", () => {
-      I.see("yeswehack.com");
+    I.within("~Domaine anct.gouv.fr (verified)", () => {
+      I.see("anct.gouv.fr");
       I.see("✅");
     });
 
-    I.within("~Membre Jean Dupont (jean@yeswehack.com)", () => {
+    I.within("~Membre Jean Dupont (jean@anct.gouv.fr)", () => {
       I.see("Jean");
       I.see("Dupont");
       I.see("domain");
@@ -93,7 +100,9 @@ Scenario(
         I.see("21880352600019");
       },
     );
-    I.dontSeeElement("~Domaine non vérifié yeswehack.com pour Yes we hack");
-    I.dontSee("yeswehack.com");
+    I.dontSeeElement(
+      "~Domaine non vérifié anct.gouv.fr pour Agence nationale de la cohesion des territoires (ANCT)",
+    );
+    I.dontSee("anct.gouv.fr");
   },
 );

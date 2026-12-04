@@ -24,14 +24,14 @@ Scenario(
     I.amOnPage("/users");
     I.click({
       role: "link",
-      name: "Utilisateur Jean Dupont (jean@yeswehack.com)",
+      name: "Utilisateur Jean Dupont (jean@anct.gouv.fr)",
     });
     I.see("🕓 0 activité de Jean");
 
     I.amOnPage("/organizations/domains");
     I.click({
       role: "link",
-      name: "Domaine non vérifié yeswehack.com pour Yes we hack",
+      name: "Domaine non vérifié anct.gouv.fr pour Agence nationale de la cohesion des territoires (ANCT)",
     });
     I.click("Menu");
     I.click("✅ Domaine autorisé");
@@ -39,13 +39,13 @@ Scenario(
     I.amOnPage("/users");
     I.click({
       role: "link",
-      name: "Utilisateur Jean Dupont (jean@yeswehack.com)",
+      name: "Utilisateur Jean Dupont (jean@anct.gouv.fr)",
     });
     I.click("🕓 1 activité de Jean");
     I.within("~Activité member.promoted", () => {
-      I.see("Yes we hack");
+      I.see("Agence nationale de la cohesion des territoires (ANCT)");
       I.see("Membre promu (domain_not_verified_yet → domain)");
-      I.see("Domaine yeswehack.com vérifié (verified)");
+      I.see("Domaine anct.gouv.fr vérifié (verified)");
       I.see("moderateur@beta.gouv.fr");
     });
   },

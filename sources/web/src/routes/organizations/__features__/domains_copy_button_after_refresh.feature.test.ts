@@ -26,14 +26,20 @@ Scenario(
 
     I.click("Domaines à vérifier");
     I.see("Liste des domaines à vérifier");
-    I.within("~Domaine non vérifié yeswehack.com pour Yes we hack", () => {
-      I.seeElement({ role: "button", name: "Copier le nom de domaine" });
-    });
+    I.within(
+      "~Domaine non vérifié anct.gouv.fr pour Agence nationale de la cohesion des territoires (ANCT)",
+      () => {
+        I.seeElement({ role: "button", name: "Copier le nom de domaine" });
+      },
+    );
 
     I.click("Rafraichir");
     I.see("Liste des domaines à vérifier");
-    I.within("~Domaine non vérifié yeswehack.com pour Yes we hack", () => {
-      I.seeElement({ role: "button", name: "Copier le nom de domaine" });
-    });
+    I.within(
+      "~Domaine non vérifié anct.gouv.fr pour Agence nationale de la cohesion des territoires (ANCT)",
+      () => {
+        I.seeElement({ role: "button", name: "Copier le nom de domaine" });
+      },
+    );
   },
 );

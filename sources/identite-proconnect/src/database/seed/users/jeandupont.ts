@@ -5,12 +5,12 @@ import { schema } from "../..";
 
 //
 
-export async function insert_jeanyeshack(db: IdentiteProconnectPgDatabase) {
+export async function insert_jeandupont(db: IdentiteProconnectPgDatabase) {
   const insert = await db
     .insert(schema.users)
     .values({
       created_at: "2024-01-15T11:30:00.000+02:00",
-      email: "jean@yeswehack.com",
+      email: "jean@anct.gouv.fr",
       family_name: "Dupont",
       given_name: "Jean",
       updated_at: "2024-01-15T11:30:00.000+02:00",

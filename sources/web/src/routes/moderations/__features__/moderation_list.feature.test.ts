@@ -35,10 +35,10 @@ Scenario("Moderator can search a moderation by SIRET", ({ I }) => {
   I.see("Liste des moderations");
   I.see("Richard");
 
-  I.fillField("Filtrer les modérations…", "is:pending siret:51935970700022");
+  I.fillField("Filtrer les modérations…", "is:pending siret:11001401600015");
   I.pressKey("Enter");
 
-  I.see("51935970700022");
+  I.see("11001401600015");
   I.dontSee("Raphael");
 });
 
@@ -50,5 +50,5 @@ Scenario("Moderator can explore a moderation from the list", ({ I }) => {
   I.click("Modération a traiter de Jean Bon pour 13002526500013");
 
   I.seeTitleEquals("Modération a traiter de Jean Bon pour 13002526500013");
-  I.see("jeanbon@yopmail.com");
+  I.see("jeanbon@interieur.gouv.fr");
 });

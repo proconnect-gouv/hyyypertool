@@ -8,27 +8,27 @@ import { schema } from "..";
 export async function insert_activities(
   db: IdentiteProconnectPgDatabase,
   {
-    abracadabra_id,
-    bosch_france_id,
-    bosch_rexroth_id,
-    dengi_id,
+    cnrs_id,
     dinum_id,
+    interieur_id,
     jean_bon_dinum_moderation_id,
     jean_bon_id,
     marie_bon_id,
+    meae_id,
     raphael_alpha_id,
     raphael_id,
+    universite_paris_cite_id,
   }: {
-    abracadabra_id: number;
-    bosch_france_id: number;
-    bosch_rexroth_id: number;
-    dengi_id: number;
+    cnrs_id: number;
     dinum_id: number;
+    interieur_id: number;
     jean_bon_dinum_moderation_id: number;
     jean_bon_id: number;
     marie_bon_id: number;
+    meae_id: number;
     raphael_alpha_id: number;
     raphael_id: number;
+    universite_paris_cite_id: number;
   },
 ) {
   const moderator = {
@@ -56,27 +56,27 @@ export async function insert_activities(
       action: "domain.refused",
       ...moderator,
       context: {
-        inputs: { domain: "abracadabra.com", verification_type: "refused" },
+        inputs: { domain: "interieur.com", verification_type: "refused" },
         outcome: {
           email_domain_id: 2,
           replaced_verification_types: ["not_verified_yet"],
         },
       },
       created_at: "2024-02-02T09:00:00+01:00",
-      organization_id: abracadabra_id,
+      organization_id: interieur_id,
     },
     {
       action: "domain.removed",
       ...moderator,
       context: {
-        inputs: { domain: "scapartois.fr" },
+        inputs: { domain: "diplomatie.fr" },
         outcome: {
           email_domain_id: 3,
           previous_verification_type: "verified",
         },
       },
       created_at: "2024-02-03T09:00:00+01:00",
-      organization_id: dengi_id,
+      organization_id: meae_id,
     },
     {
       action: "member.joined",
@@ -117,7 +117,7 @@ export async function insert_activities(
         },
       },
       created_at: "2024-02-06T09:00:00+01:00",
-      organization_id: bosch_france_id,
+      organization_id: cnrs_id,
       user_id: marie_bon_id,
     },
     {
@@ -133,7 +133,7 @@ export async function insert_activities(
         },
       },
       created_at: "2024-02-07T09:00:00+01:00",
-      organization_id: bosch_rexroth_id,
+      organization_id: universite_paris_cite_id,
       user_id: marie_bon_id,
     },
     {

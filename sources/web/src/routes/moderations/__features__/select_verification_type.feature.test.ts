@@ -47,12 +47,12 @@ for (const { type_verification, verification_enum } of [
       I.amOnPage("/moderations");
       I.seeTitleEquals("Liste des moderations");
       I.see("Liste des moderations");
-      I.click("Modération a traiter de Jean Bon pour 51935970700022");
-      I.seeTitleEquals("Modération a traiter de Jean Bon pour 51935970700022");
+      I.click("Modération a traiter de Jean Bon pour 11001401600015");
+      I.seeTitleEquals("Modération a traiter de Jean Bon pour 11001401600015");
       I.click("✅ Accepter");
 
       I.see(
-        "A propos de jeanbon@yopmail.com pour l'organisation Abracadabra (ABRACADABRA), je valide :",
+        "A propos de jeanbon@interieur.gouv.fr pour l'organisation Ministere de l'interieur, je valide :",
       );
       I.within("la modale de validation", () => {
         I.click(type_verification);
@@ -66,7 +66,7 @@ for (const { type_verification, verification_enum } of [
       I.see("Liste des moderations");
       I.fillField("Filtrer les modérations…", "is:processed");
       I.pressKey("Enter");
-      I.click("Modération a traiter de Jean Bon pour 51935970700022");
+      I.click("Modération a traiter de Jean Bon pour 11001401600015");
       I.see("👥 1 membre connu dans l’organisation");
       I.within({ row: "Jean" }, () => {
         I.see("Bon");
