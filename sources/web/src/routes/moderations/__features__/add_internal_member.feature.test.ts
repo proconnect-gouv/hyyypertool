@@ -37,6 +37,7 @@ Scenario("Marie est un membre interne de l'organization", ({ I }) => {
   I.click("Retour immédiat");
 
   I.seeTitleEquals("Liste des moderations");
+  I.click("Plus de filtres");
   I.fillField("Filtrer les modérations…", "is:processed");
   I.pressKey("Enter");
   I.click("Modération non vérifié de Marie Bon pour 18008901303720");

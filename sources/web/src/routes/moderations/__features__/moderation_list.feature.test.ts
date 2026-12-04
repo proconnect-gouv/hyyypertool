@@ -23,6 +23,7 @@ Scenario("Moderator can search a moderation by email", ({ I }) => {
   I.see("Liste des moderations");
   I.see("Richard");
 
+  I.click("Plus de filtres");
   I.fillField("Filtrer les modérations…", "is:pending email:jeanbon");
   I.pressKey("Enter");
 
@@ -35,6 +36,7 @@ Scenario("Moderator can search a moderation by SIRET", ({ I }) => {
   I.see("Liste des moderations");
   I.see("Richard");
 
+  I.click("Plus de filtres");
   I.fillField("Filtrer les modérations…", "is:pending siret:11001401600015");
   I.pressKey("Enter");
 

@@ -44,11 +44,17 @@ export const tag = tv({
       true: "cursor-default",
     },
     visibility: {
-      hidden: "text-grey-625",
+      hidden: `
+        bg-surface-muted
+        text-grey-625
+        dark:text-grey-425
+      `,
       visible: `
         text-blue-france
         has-checked:bg-blue-france-925
         has-checked:text-blue-france
+        dark:has-checked:bg-blue-france-sun-113-625/25
+        dark:has-checked:text-blue-france-925
       `,
     },
   },

@@ -25,6 +25,7 @@ Scenario(
     I.see("Liste des moderations");
 
     I.seeElement("~Modération a traiter de Jean Bon pour 13002526500013");
+    I.click("Plus de filtres");
     I.fillField(
       "Filtrer les modérations…",
       'is:pending -service:"Annuaire des entreprises"',
@@ -38,6 +39,7 @@ Scenario("Retirer un filtre réaffiche les modérations exclues", ({ I }) => {
   I.amOnPage("/moderations");
   I.see("Liste des moderations");
 
+  I.click("Plus de filtres");
   I.fillField(
     "Filtrer les modérations…",
     'is:pending -service:"Annuaire des entreprises"',
@@ -55,6 +57,7 @@ Scenario(
     I.amOnPage("/moderations");
     I.see("Liste des moderations");
 
+    I.click("Plus de filtres");
     I.fillField(
       "Filtrer les modérations…",
       'is:pending service:"Annuaire des entreprises"',

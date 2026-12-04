@@ -45,6 +45,7 @@ Scenario(
     I.seeTitleEquals("Liste des moderations");
     I.dontSee("13002526500013");
 
+    I.click("Plus de filtres");
     I.fillField("Filtrer les modérations…", "is:processed");
     I.pressKey("Enter");
     I.click("Modération a traiter de Jean Bon pour 13002526500013");

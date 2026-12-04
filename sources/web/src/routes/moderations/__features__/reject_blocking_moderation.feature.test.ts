@@ -28,6 +28,7 @@ Scenario("Le modérateur le refuse avec la barre d'outils", ({ I }) => {
 
   I.amOnPage("/moderations");
   I.see("Liste des moderations");
+  I.click("Plus de filtres");
   I.fillField("Filtrer les modérations…", "is:pending date:2011-11-11");
   I.pressKey("Enter");
   I.click("Modération a traiter de Jean Bon pour 13002526500013");
@@ -70,6 +71,7 @@ Scenario(
 
     I.amOnPage("/moderations");
     I.see("Liste des moderations");
+    I.click("Plus de filtres");
     I.fillField("Filtrer les modérations…", "is:pending date:2011-11-11");
     I.pressKey("Enter");
     I.click("Modération a traiter de Jean Bon pour 13002526500013");

@@ -25,6 +25,7 @@ Scenario(
     I.see("Liste des moderations");
 
     I.dontSee("13002573700011");
+    I.click("Plus de filtres");
     I.fillField("Filtrer les modérations…", "by:moderateur@beta.gouv.fr");
     I.pressKey("Enter");
     I.see("13002573700011");
@@ -38,6 +39,7 @@ Scenario("Filtrer par un autre modérateur affiche ses modérations", ({ I }) =>
   I.dontSeeElement(
     "~Modération non vérifié de Raphael Dubigny pour 13002526500013",
   );
+  I.click("Plus de filtres");
   I.fillField("Filtrer les modérations…", "by:admin@beta.gouv.fr");
   I.pressKey("Enter");
   I.seeElement(
