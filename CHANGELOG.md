@@ -1,5 +1,26 @@
 # Changelog
 
+## [2026.12.2](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.1...2026.12.2) (2026-12-04)
+
+### Changements
+
+- ✨ La liste des modérations cache par défaut les demandes faites avec une adresse email des principaux fournisseurs gratuits (Gmail, Orange, Wanadoo…) ; le bouton « Voir les emails gratuits » les réaffiche et la recherche `domain:free` n'affiche qu'elles
+- ✨ La liste des modérations cache par défaut les demandes des organisations privées ; le bouton « Voir les organisations privées » les réaffiche
+- ⬆️ Les adresses Yopmail, AOL, Proton et 39 autres fournisseurs gratuits sont aussi cachées par défaut de la liste des modérations
+
+### Ajouté
+
+- ✨ hide moderations of private organizations by default ([#2127](https://github.com/proconnect-gouv/hyyypertool/issues/2127)) ([e499708](https://github.com/proconnect-gouv/hyyypertool/commit/e4997081224c9f9623d1cb59df28a59bfca17986))
+- ✨ hide moderations from free email providers by default ([#2125](https://github.com/proconnect-gouv/hyyypertool/issues/2125)) ([29e1c32](https://github.com/proconnect-gouv/hyyypertool/commit/29e1c3247ebecebc825158adc677160d96b30942))
+
+### Modifié
+
+- ♻️ seed public service organizations from the Annuaire des entreprises ([#2128](https://github.com/proconnect-gouv/hyyypertool/issues/2128)) ([8df3eb6](https://github.com/proconnect-gouv/hyyypertool/commit/8df3eb6d85b258a8ecd4f4d38b274d9a6f684f84))
+
+### Dépendances
+
+- ⬆️ bump proconnect.core to 1.1.3 ([#2129](https://github.com/proconnect-gouv/hyyypertool/issues/2129)) ([a94af03](https://github.com/proconnect-gouv/hyyypertool/commit/a94af03dc6e0db6f0d26583649302fe054bda9b1))
+
 ## [2026.12.1](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.0...2026.12.1) (2026-12-03)
 
 ### Changements

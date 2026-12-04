@@ -1,1 +1,0 @@
-✨ La liste des modérations cache par défaut les demandes faites avec une adresse email des principaux fournisseurs gratuits (Gmail, Orange, Wanadoo…) ; le bouton « Voir les emails gratuits » les réaffiche et la recherche `domain:free` n'affiche qu'elles
