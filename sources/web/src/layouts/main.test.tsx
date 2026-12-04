@@ -94,12 +94,12 @@ test("Main Layout", async () => {
       ),
     ).toEqual([
       ["Moderations", "/moderations"],
-      ["Journal d’activité", "/activity"],
       ["Utilisateurs", "/users"],
       ["Organisations", "/organizations"],
       ["Domaines à vérifier", "/organizations/domains"],
       ["Délivrabilité des domaines", "/domains-deliverability"],
       ["Templates de réponse", "/response-templates"],
+      ["Journal d’activité", "/activity"],
     ]);
   } finally {
     await GlobalRegistrator.unregister();
