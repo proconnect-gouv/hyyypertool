@@ -19,7 +19,6 @@ export function VisibilityTag({
           "m-1 gap-1 has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
         visibility: visible ? "visible" : "hidden",
       })}
-      title={`${visible ? "Cacher" : "Voir"} les ${label}`}
     >
       <input
         checked={visible}
@@ -36,7 +35,7 @@ export function VisibilityTag({
       >
         <path class={icon({ name: visible ? "eye" : "eye-off" })} />
       </svg>
-      {label.charAt(0).toUpperCase() + label.slice(1)}
+      {visible ? "Cacher" : "Voir"} les {label}
     </label>
   );
 }
