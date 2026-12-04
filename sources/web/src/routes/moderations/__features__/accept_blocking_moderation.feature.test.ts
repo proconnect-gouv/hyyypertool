@@ -26,11 +26,11 @@ Scenario(
     I.click("Modération a traiter de Jean Bon pour 13002526500013");
 
     I.seeTitleEquals("Modération a traiter de Jean Bon pour 13002526500013");
-    I.see("jeanbon@yopmail.com");
+    I.see("jeanbon@interieur.gouv.fr");
 
     I.click("✅ Accepter");
     I.see(
-      "A propos de jeanbon@yopmail.com pour l'organisation Direction interministerielle du numerique (DINUM), je valide :",
+      "A propos de jeanbon@interieur.gouv.fr pour l'organisation Direction interministerielle du numerique (DINUM), je valide :",
     );
     I.within("la modale de validation", () => {
       I.click("Terminer");

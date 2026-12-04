@@ -20,11 +20,11 @@ afterAll(stop_app);
 
 Scenario("Navigation avant et arrière dans la liste", ({ I }) => {
   I.amOnPage("/organizations?page_size=1&page=4");
-  I.see("Yes we hack");
+  I.see("Agence nationale de la cohesion des territoires (ANCT)");
   I.click("Suivant");
-  I.see("Abracadabra (ABRACADABRA)");
+  I.see("Ministere de l'interieur");
   I.seeInCurrentUrl("page=5");
   I.click("Précédent");
-  I.see("Yes we hack");
+  I.see("Agence nationale de la cohesion des territoires (ANCT)");
   I.seeInCurrentUrl("page=4");
 });

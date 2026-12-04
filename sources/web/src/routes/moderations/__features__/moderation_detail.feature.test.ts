@@ -22,7 +22,7 @@ Scenario("Le modérateur peut voir les détails de l'utilisateur", ({ I }) => {
   I.amOnPage("/moderations");
   I.click("Modération a traiter de Jean Bon pour 13002526500013");
   I.seeTitleEquals("Modération a traiter de Jean Bon pour 13002526500013");
-  I.see("jeanbon@yopmail.com");
+  I.see("jeanbon@interieur.gouv.fr");
 });
 
 Scenario(

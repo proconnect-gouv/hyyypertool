@@ -10,7 +10,7 @@ export async function insert_mariebon(pg: IdentiteProconnectPgDatabase) {
     .values({
       created_at: "2014-02-13T18:25:09.000+02:00",
       email_verified: true,
-      email: "marie.bon@fr.bosch.com",
+      email: "marie.bon@u-paris.fr",
       family_name: "Bon",
       given_name: "Marie",
       job: "Gestionnaire données sociales",

@@ -11,19 +11,19 @@ import { insert_email_deliverability_whitelist } from "./email_deliverability_wh
 import { insert_annuaire_entreprises } from "./oidc_clients/annuaire_entreprises";
 import { insert_resana } from "./oidc_clients/resana";
 import { insert_tchap } from "./oidc_clients/tchap";
-import { insert_abracadabra } from "./organizations/abracadabra";
+import { insert_interieur } from "./organizations/interieur";
 import { insert_aldp } from "./organizations/aldp";
-import { insert_bosch_france } from "./organizations/bosch_france";
-import { insert_bosch_rexroth } from "./organizations/bosch_rexroth";
+import { insert_cnrs } from "./organizations/cnrs";
+import { insert_universite_paris_cite } from "./organizations/universite_paris_cite";
 import { insert_commune_de_pompierre } from "./organizations/commune_de_pompierre";
-import { insert_dengi } from "./organizations/dengi";
+import { insert_meae } from "./organizations/meae";
 import { insert_dinum } from "./organizations/dinum";
 import { insert_insee_nantes } from "./organizations/insee_nantes";
 import { insert_sak } from "./organizations/sak";
-import { insert_yes_we_hack } from "./organizations/yes_we_hack";
+import { insert_anct } from "./organizations/anct";
 import { insert_jeanbon } from "./users/jeanbon";
 import { insert_jeandre } from "./users/jeandre";
-import { insert_jeanyeshack } from "./users/jeanyeshack";
+import { insert_jeandupont } from "./users/jeandupont";
 import { insert_mariebon } from "./users/mariebon";
 import { insert_pierrebon } from "./users/pierrebon";
 import { insert_raphael } from "./users/raphael";
@@ -44,9 +44,9 @@ export async function insert_database(db: IdentiteProconnectPgDatabase) {
     consola.verbose(
       `🌱 INSERT user ${raphael_alpha.given_name} ${raphael_alpha.family_name}`,
     );
-    const jean_yeshack = await insert_jeanyeshack(db);
+    const jean_dupont = await insert_jeandupont(db);
     consola.verbose(
-      `🌱 INSERT user ${jean_yeshack.given_name} ${jean_yeshack.family_name}`,
+      `🌱 INSERT user ${jean_dupont.given_name} ${jean_dupont.family_name}`,
     );
     const jean_bon = await insert_jeanbon(db);
     consola.verbose(
@@ -80,19 +80,19 @@ export async function insert_database(db: IdentiteProconnectPgDatabase) {
     consola.verbose(`🌱 INSERT organization ${insee_nantes.cached_libelle}`);
     const aldp = await insert_aldp(db);
     consola.verbose(`🌱 INSERT organization ${aldp.cached_nom_complet}`);
-    const abracadabra = await insert_abracadabra(db);
-    consola.verbose(`🌱 INSERT organization ${abracadabra.cached_nom_complet}`);
-    const dengi = await insert_dengi(db);
-    consola.verbose(`🌱 INSERT organization ${dengi.cached_nom_complet}`);
-    const bosch_france = await insert_bosch_france(db);
-    consola.verbose(`🌱 INSERT organization (id: ${bosch_france})`);
-    const bosch_rexroth = await insert_bosch_rexroth(db);
-    consola.verbose(`🌱 INSERT organization (id: ${bosch_rexroth})`);
+    const interieur = await insert_interieur(db);
+    consola.verbose(`🌱 INSERT organization ${interieur.cached_nom_complet}`);
+    const meae = await insert_meae(db);
+    consola.verbose(`🌱 INSERT organization ${meae.cached_nom_complet}`);
+    const cnrs = await insert_cnrs(db);
+    consola.verbose(`🌱 INSERT organization (id: ${cnrs})`);
+    const universite_paris_cite = await insert_universite_paris_cite(db);
+    consola.verbose(`🌱 INSERT organization (id: ${universite_paris_cite})`);
 
     const sak = await insert_sak(db);
     consola.verbose(`🌱 INSERT organization ${sak.cached_nom_complet}`);
-    const yes_we_hack = await insert_yes_we_hack(db);
-    consola.verbose(`🌱 INSERT organization yes_we_hack (id: ${yes_we_hack})`);
+    const anct = await insert_anct(db);
+    consola.verbose(`🌱 INSERT organization anct (id: ${anct})`);
     const commune_de_pompierre = await insert_commune_de_pompierre(db);
     consola.verbose(
       `🌱 INSERT organization commune_de_pompierre (id: ${commune_de_pompierre})`,
@@ -110,11 +110,11 @@ export async function insert_database(db: IdentiteProconnectPgDatabase) {
     );
 
     await insert_users_organizations(db, {
-      organization_id: bosch_rexroth,
+      organization_id: universite_paris_cite,
       user_id: marie_bon,
       verification_type: "domain_not_verified_yet",
     });
-    consola.verbose(`🌱 INSERT ${marie_bon} join ${bosch_rexroth}`);
+    consola.verbose(`🌱 INSERT ${marie_bon} join ${universite_paris_cite}`);
 
     //
 
@@ -134,28 +134,28 @@ export async function insert_database(db: IdentiteProconnectPgDatabase) {
 
     await insert_moderation(db, {
       created_at: "2011-11-11T01:02:59+02:00",
-      organization_id: abracadabra.id,
+      organization_id: interieur.id,
       sp_name: "data.gouv.fr",
       status: "pending",
-      ticket_id: "session_jean_abracadabra",
+      ticket_id: "session_jean_interieur",
       type: MODERATION_TYPES.enum.organization_join_block,
       user_id: jean_bon.id,
     });
     consola.verbose(
-      `🌱 INSERT ${jean_bon.given_name} wants to join ${abracadabra.cached_libelle}`,
+      `🌱 INSERT ${jean_bon.given_name} wants to join ${interieur.cached_libelle}`,
     );
 
     await insert_moderation(db, {
       created_at: "2011-11-11T01:03:15+02:00",
-      organization_id: abracadabra.id,
+      organization_id: interieur.id,
       sp_name: "Tchap",
       status: "pending",
-      ticket_id: "session_jean_dre_abracadabra",
+      ticket_id: "session_jean_dre_interieur",
       type: MODERATION_TYPES.enum.organization_join_block,
       user_id: jean_dre.id,
     });
     consola.verbose(
-      `🌱 INSERT ${jean_dre.given_name} wants to join ${abracadabra.cached_libelle}`,
+      `🌱 INSERT ${jean_dre.given_name} wants to join ${interieur.cached_libelle}`,
     );
 
     await insert_moderation(db, {
@@ -174,40 +174,38 @@ export async function insert_database(db: IdentiteProconnectPgDatabase) {
       ].join("\n"),
       moderated_at: "2023-06-22T16:34:34+02:00",
       moderated_by: "moderateur@beta.gouv.fr",
-      organization_id: dengi.id,
+      organization_id: meae.id,
       sp_name: "Resana",
       status: "accepted",
-      ticket_id: "session_richard_dengi_accepted",
+      ticket_id: "session_richard_meae_accepted",
       type: MODERATION_TYPES.enum.organization_join_block,
       user_id: richard_bon.id,
     });
     consola.verbose(
-      `🌱 INSERT ${richard_bon.given_name} wants to join ${dengi.cached_nom_complet}`,
+      `🌱 INSERT ${richard_bon.given_name} wants to join ${meae.cached_nom_complet}`,
     );
 
     await insert_moderation(db, {
-      organization_id: dengi.id,
+      organization_id: meae.id,
       sp_name: "Resana",
       status: "pending",
-      ticket_id: "session_richard_dengi",
+      ticket_id: "session_richard_meae",
       type: MODERATION_TYPES.enum.organization_join_block,
       user_id: richard_bon.id,
     });
     consola.verbose(
-      `🌱 INSERT ${richard_bon.given_name} wants to join ${dengi.cached_nom_complet} again...`,
+      `🌱 INSERT ${richard_bon.given_name} wants to join ${meae.cached_nom_complet} again...`,
     );
 
     await insert_moderation(db, {
-      organization_id: bosch_france,
+      organization_id: cnrs,
       sp_name: "RDV Service Public",
       status: "pending",
-      ticket_id: "session_marie_bosch_france",
+      ticket_id: "session_marie_cnrs",
       type: MODERATION_TYPES.enum.non_verified_domain,
       user_id: marie_bon,
     });
-    consola.verbose(
-      `🌱 INSERT ${marie_bon} wants to join ${bosch_france} again...`,
-    );
+    consola.verbose(`🌱 INSERT ${marie_bon} wants to join ${cnrs} again...`);
 
     await insert_moderation(db, {
       comment: [
@@ -218,45 +216,43 @@ export async function insert_database(db: IdentiteProconnectPgDatabase) {
       created_at: "2011-11-12T12:11:12+02:00",
       moderated_at: "2023-06-22T16:34:34+02:00",
       moderated_by: "moderateur@beta.gouv.fr",
-      organization_id: bosch_rexroth,
+      organization_id: universite_paris_cite,
       sp_name: "Portail RSE",
       status: "accepted",
-      ticket_id: "session_marie_bosch_rexroth",
+      ticket_id: "session_marie_universite_paris_cite",
       type: MODERATION_TYPES.enum.non_verified_domain,
       user_id: marie_bon,
     });
     consola.verbose(
-      `🌱 INSERT ${marie_bon} wants to join ${bosch_rexroth} again...`,
+      `🌱 INSERT ${marie_bon} wants to join ${universite_paris_cite} again...`,
     );
 
     await insert_users_organizations(db, {
-      organization_id: yes_we_hack,
+      organization_id: anct,
       user_id: raphael.id,
       verification_type: "domain_not_verified_yet",
     });
-    consola.verbose(
-      `🌱 INSERT ${raphael.given_name} join yes_we_hack (id: ${yes_we_hack})`,
-    );
+    consola.verbose(`🌱 INSERT ${raphael.given_name} join anct (id: ${anct})`);
 
     await insert_users_organizations(db, {
-      organization_id: yes_we_hack,
-      user_id: jean_yeshack.id,
+      organization_id: anct,
+      user_id: jean_dupont.id,
       verification_type: "domain_not_verified_yet",
     });
     consola.verbose(
-      `🌱 INSERT ${jean_yeshack.given_name} join yes_we_hack (id: ${yes_we_hack})`,
+      `🌱 INSERT ${jean_dupont.given_name} join anct (id: ${anct})`,
     );
 
     await insert_moderation(db, {
       created_at: "2011-11-13T12:11:12+02:00",
-      organization_id: yes_we_hack,
+      organization_id: anct,
       status: "pending",
-      ticket_id: "session_raphael_yes_we_hack",
+      ticket_id: "session_raphael_anct",
       type: MODERATION_TYPES.enum.non_verified_domain,
       user_id: raphael.id,
     });
     consola.verbose(
-      `🌱 INSERT ${raphael.given_name} wants to join yes_we_hack (already linked)...`,
+      `🌱 INSERT ${raphael.given_name} wants to join anct (already linked)...`,
     );
     await insert_moderation(db, {
       comment:
@@ -346,16 +342,16 @@ export async function insert_database(db: IdentiteProconnectPgDatabase) {
     );
 
     const activities_count = await insert_activities(db, {
-      abracadabra_id: abracadabra.id,
-      bosch_france_id: bosch_france,
-      bosch_rexroth_id: bosch_rexroth,
-      dengi_id: dengi.id,
+      cnrs_id: cnrs,
       dinum_id: dinum.id,
+      interieur_id: interieur.id,
       jean_bon_dinum_moderation_id,
       jean_bon_id: jean_bon.id,
       marie_bon_id: marie_bon,
+      meae_id: meae.id,
       raphael_alpha_id: raphael_alpha.id,
       raphael_id: raphael.id,
+      universite_paris_cite_id: universite_paris_cite,
     });
     consola.verbose(`🌱 INSERT ${activities_count} activities`);
   } catch (err) {

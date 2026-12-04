@@ -6,7 +6,7 @@ export async function insert_richardbon(db: IdentiteProconnectPgDatabase) {
     .insert(schema.users)
     .values({
       created_at: "2022-02-03T12:23:48.375+02:00",
-      email: "richardbon@leclerc.fr",
+      email: "richardbon@diplomatie.gouv.fr",
       family_name: "Bon",
       given_name: "Richard",
       job: "Dirigeant",

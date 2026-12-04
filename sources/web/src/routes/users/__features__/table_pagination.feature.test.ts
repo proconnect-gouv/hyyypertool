@@ -21,9 +21,9 @@ afterAll(stop_app);
 Scenario("Navigation avant et arrière dans la liste", ({ I }) => {
   I.amOnPage("/users?page_size=1&page=7");
   I.click("Suivant");
-  I.see("marie.bon@fr.bosch.com");
+  I.see("marie.bon@u-paris.fr");
   I.seeInCurrentUrl("page=8");
   I.click("Précédent");
-  I.dontSee("marie.bon@fr.bosch.com");
+  I.dontSee("marie.bon@u-paris.fr");
   I.seeInCurrentUrl("page=7");
 });

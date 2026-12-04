@@ -32,8 +32,8 @@ Scenario(
     I.see("Utilisateurs");
 
     I.see("Domaine beta.gouv.fr vérifié (verified)");
-    I.see("Domaine abracadabra.com refusé");
-    I.see("Domaine scapartois.fr supprimé (verified)");
+    I.see("Domaine interieur.com refusé");
+    I.see("Domaine diplomatie.fr supprimé (verified)");
     I.see("Membre ajouté (domain_not_verified_yet, interne)");
     I.see("Membre promu (domain_not_verified_yet → domain)");
     I.see("Membre supprimé (domain_not_verified_yet, interne)");
@@ -49,17 +49,17 @@ Scenario(
     I.amOnPage("/organizations/domains");
     I.click({
       role: "link",
-      name: "Domaine non vérifié yeswehack.com pour Yes we hack",
+      name: "Domaine non vérifié anct.gouv.fr pour Agence nationale de la cohesion des territoires (ANCT)",
     });
     I.click("Menu");
     I.click("✅ Domaine autorisé");
 
     I.amOnPage("/activity");
-    I.see("Domaine yeswehack.com vérifié (verified)");
+    I.see("Domaine anct.gouv.fr vérifié (verified)");
     I.see("Membre promu (domain_not_verified_yet → domain)");
 
     I.checkOption("Domaines");
-    I.see("Domaine yeswehack.com vérifié (verified)");
+    I.see("Domaine anct.gouv.fr vérifié (verified)");
     I.see("Domaine beta.gouv.fr vérifié (verified)");
     I.dontSee("Membre modifié (domain_not_verified_yet → domain)");
     I.dontSee("FranceConnect lié");
@@ -68,7 +68,7 @@ Scenario(
     I.checkOption("FranceConnect");
     I.see("FranceConnect lié");
     I.see("FranceConnect délié");
-    I.dontSee("Domaine yeswehack.com vérifié (verified)");
+    I.dontSee("Domaine anct.gouv.fr vérifié (verified)");
 
     I.click({ role: "checkbox", name: "FranceConnect" });
     I.checkOption("Membres");

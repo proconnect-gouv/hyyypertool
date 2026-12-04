@@ -22,15 +22,15 @@ Scenario("Le nom de domaine est vérifié", ({ I }) => {
   I.amOnPage("/moderations");
   I.see("Liste des moderations");
   I.click("Voir les 🔓 Non vérifié");
-  I.click("Modération non vérifié de Marie Bon pour 57206768400017");
-  I.seeTitleEquals("Modération non vérifié de Marie Bon pour 57206768400017");
+  I.click("Modération non vérifié de Marie Bon pour 18008901303720");
+  I.seeTitleEquals("Modération non vérifié de Marie Bon pour 18008901303720");
 
   I.click("🌐 0 domaine connu dans l’organisation");
 
   I.click("✅ Accepter");
   I.within("la modale de validation", () => {
     I.checkOption(
-      "J'autorise le domaine fr.bosch.com en interne à l'organisation",
+      "J'autorise le domaine u-paris.fr en interne à l'organisation",
     );
     I.click("Terminer");
   });
@@ -39,10 +39,10 @@ Scenario("Le nom de domaine est vérifié", ({ I }) => {
   I.seeTitleEquals("Liste des moderations");
   I.fillField("Filtrer les modérations…", "is:processed");
   I.pressKey("Enter");
-  I.click("Modération non vérifié de Marie Bon pour 57206768400017");
+  I.click("Modération non vérifié de Marie Bon pour 18008901303720");
 
   I.click("🌐 1 domaine connu dans l’organisation");
-  I.within({ row: "fr.bosch.com" }, () => {
+  I.within({ row: "u-paris.fr" }, () => {
     I.see("verified");
   });
 });

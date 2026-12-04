@@ -21,23 +21,23 @@ afterAll(stop_app);
 Scenario("Domaine interne", ({ I }) => {
   I.amOnPage("/moderations");
   I.see("Liste des moderations");
-  I.click("Modération a traiter de Jean Bon pour 51935970700022");
-  I.seeTitleEquals("Modération a traiter de Jean Bon pour 51935970700022");
+  I.click("Modération a traiter de Jean Bon pour 11001401600015");
+  I.seeTitleEquals("Modération a traiter de Jean Bon pour 11001401600015");
   I.click("🌐 1 domaine connu dans l’organisation");
 
-  I.within("~Domaine yopmail.com (not_verified_yet)", () => {
+  I.within("~Domaine interieur.gouv.fr (not_verified_yet)", () => {
     I.see("❓");
     I.click("Menu");
     I.click("✅ Domaine autorisé");
   });
 
-  I.within("~Domaine yopmail.com (verified)", () => {
+  I.within("~Domaine interieur.gouv.fr (verified)", () => {
     I.see("✅");
     I.click("Menu");
     I.click("🚫 Domaine refusé");
   });
 
-  I.within("~Domaine yopmail.com (refused)", () => {
+  I.within("~Domaine interieur.gouv.fr (refused)", () => {
     I.see("🚫");
   });
 

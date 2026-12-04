@@ -16,12 +16,12 @@ afterAll(stop_app);
 for (const { add_member, add_domain, cause } of [
   {
     add_member: "EN TANT QU'INTERNE",
-    add_domain: "yopmail.com en interne à l'organisation",
+    add_domain: "interieur.gouv.fr en interne à l'organisation",
     cause: "domaine vérifié",
   },
   {
     add_member: "EN TANT QU'EXTERNE",
-    add_domain: "yopmail.com en externe à l'organisation",
+    add_domain: "interieur.gouv.fr en externe à l'organisation",
     cause: "domaine externe vérifié",
   },
 ]) {
@@ -37,12 +37,12 @@ for (const { add_member, add_domain, cause } of [
       I.amOnPage("/moderations");
       I.seeTitleEquals("Liste des moderations");
       I.see("Liste des moderations");
-      I.click("Modération a traiter de Jean Bon pour 51935970700022");
-      I.seeTitleEquals("Modération a traiter de Jean Bon pour 51935970700022");
+      I.click("Modération a traiter de Jean Bon pour 11001401600015");
+      I.seeTitleEquals("Modération a traiter de Jean Bon pour 11001401600015");
 
       I.click("✅ Accepter");
       I.see(
-        "A propos de jeanbon@yopmail.com pour l'organisation Abracadabra (ABRACADABRA), je valide :",
+        "A propos de jeanbon@interieur.gouv.fr pour l'organisation Ministere de l'interieur, je valide :",
       );
 
       I.within("la modale de validation", () => {
@@ -65,11 +65,11 @@ for (const { add_member, add_domain, cause } of [
 
       I.fillField(
         "Filtrer les modérations…",
-        "is:processed siret:51935970700022",
+        "is:processed siret:11001401600015",
       );
       I.pressKey("Enter");
-      I.click("Modération a traiter de Jean Dré pour 51935970700022");
-      I.seeTitleEquals("Modération a traiter de Jean Dré pour 51935970700022");
+      I.click("Modération a traiter de Jean Dré pour 11001401600015");
+      I.seeTitleEquals("Modération a traiter de Jean Dré pour 11001401600015");
       I.see(`Validation automatique - ${cause}`);
     },
   );
