@@ -1,5 +1,20 @@
 # Changelog
 
+## [2026.12.3](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.2...2026.12.3) (2026-12-04)
+
+### Changements
+
+- 💄 Les filtres de la liste des modérations suivent tous la même règle : en bleu avec un œil quand les demandes sont affichées, en gris avec un œil barré quand elles sont cachées
+- 💄 Les filtres de la liste des modérations affichent de nouveau « Voir les … » ou « Cacher les … » dans leur libellé
+- 💄 La liste des modérations affiche d'abord les filtres rapides ; la recherche avancée, l'email, le SIRET, la date et le modérateur passent sous « Plus de filtres »
+
+### Modifié
+
+- 💄 move Journal d’activité to the end of the main nav ([#2134](https://github.com/proconnect-gouv/hyyypertool/issues/2134)) ([e6f443d](https://github.com/proconnect-gouv/hyyypertool/commit/e6f443dd76ce785b33cb0358fdd522213ab0e4b3))
+- 💄 fold rarely used moderation filters under Plus de filtres ([#2133](https://github.com/proconnect-gouv/hyyypertool/issues/2133)) ([cf9f034](https://github.com/proconnect-gouv/hyyypertool/commit/cf9f03411021b885db8997489c94cf9fb04a5861))
+- 💄 show Cacher and Voir in moderation filter tags ([#2132](https://github.com/proconnect-gouv/hyyypertool/issues/2132)) ([233b0dc](https://github.com/proconnect-gouv/hyyypertool/commit/233b0dc9942b80a98c7dd2bb6314b0b7307b0b53))
+- 💄 show every moderation filter tag's state the same way ([#2130](https://github.com/proconnect-gouv/hyyypertool/issues/2130)) ([fd69070](https://github.com/proconnect-gouv/hyyypertool/commit/fd6907068ee02299f5083253a6458587ebb510e2))
+
 ## [2026.12.2](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.1...2026.12.2) (2026-12-04)
 
 ### Changements
