@@ -57,6 +57,7 @@ for (const { add_member, add_domain, cause } of [
 
       I.click("Moderations");
       I.seeTitleEquals("Liste des moderations");
+      I.click("Plus de filtres");
       I.fillField("Filtrer les modérations…", "is:processed");
       I.pressKey("Enter");
 

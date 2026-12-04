@@ -64,6 +64,7 @@ for (const { type_verification, verification_enum } of [
       I.click("Moderations");
       I.seeTitleEquals("Liste des moderations");
       I.see("Liste des moderations");
+      I.click("Plus de filtres");
       I.fillField("Filtrer les modérations…", "is:processed");
       I.pressKey("Enter");
       I.click("Modération a traiter de Jean Bon pour 11001401600015");

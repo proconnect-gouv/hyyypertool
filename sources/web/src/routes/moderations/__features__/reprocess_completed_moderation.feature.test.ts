@@ -23,6 +23,7 @@ Scenario(
   ({ I }) => {
     I.amOnPage("/moderations");
     I.see("Liste des moderations");
+    I.click("Plus de filtres");
     I.fillField("Filtrer les modérations…", "is:processed date:2011-11-12");
     I.pressKey("Enter");
     I.click("Modération non vérifié de Marie Bon pour 13002573700011");

@@ -31,6 +31,7 @@ Fonctionnalité: Un visiteur ne peut pas modifier les données
 
   Scénario: Le visiteur ne voit pas le bouton "Retraiter" sur une modération traitée
     Etant donné que je suis sur la page "/moderations"
+    Quand je clique sur "Plus de filtres"
     Quand je saisie le mot "{selectAll}is:processed{enter}" dans la boîte à texte nommée "Filtrer les modérations…"
     Quand je clique sur le lien nommé "Modération a traiter de Richard Bon pour 11000601200014"
     Alors je vois "Modération acceptée"

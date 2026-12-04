@@ -132,78 +132,90 @@ function Filter({
         `popstate from:window throttle:1s`,
       ].join(", ")}
     >
-      <SearchBarIsland
-        nonce={nonce}
-        initial_q={serialize_q(search)}
-        moderators_list={moderators_list}
-        sp_names_list={sp_names_list}
-      />
-      <div class="mt-4 grid grid-cols-2 gap-6">
-        <div class={input_group()}>
-          <label class={label()} for="filter-email">
-            Email
-          </label>
-          <SearchEmailIsland nonce={nonce} placeholder="Recherche par Email" />
-        </div>
-        <div class={input_group()}>
-          <label class={label()} for="filter-siret">
-            Siret
-          </label>
-          <SearchSiretIsland nonce={nonce} placeholder="Recherche par SIRET" />
-        </div>
-      </div>
-      <ul class={tags_group()}>
-        <li>
-          <ProcessedCheckboxIsland nonce={nonce} />
-        </li>
-        <li>
-          <PublicOrganizationsCheckboxIsland nonce={nonce} />
-        </li>
-        <li>
-          <FreeEmailCheckboxIsland nonce={nonce} />
-        </li>
-        <li>
-          <HideTypeCheckboxIsland
-            nonce={nonce}
-            label={`${moderation_type_to_emoji("non_verified_domain")}${moderation_type_to_title("non_verified_domain")}`}
-            qualifier="non_verified_domain"
-          />
-        </li>
-        <li>
-          <HideTypeCheckboxIsland
-            nonce={nonce}
-            label={`${moderation_type_to_emoji("organization_join_block")}${moderation_type_to_title("organization_join_block")}`}
-            qualifier="organization_join_block"
-          />
-        </li>
-      </ul>
-
-      <div class={fieldset().element()}>
-        <div class={input_group()}>
-          <label class={label()} for="filter-moderated-by">
-            Filtrer par jours
-          </label>
-          <SearchDateIsland nonce={nonce} />
-        </div>
-      </div>
-
-      <div class={fieldset().element()}>
-        <div class={input_group()}>
-          <label class={label()} for="filter-moderated-by">
-            Filtrer par modérateur
-          </label>
-          <SearchModeratedByIsland
-            nonce={nonce}
-            moderators_list={moderators_list}
-          />
-        </div>
-      </div>
-
-      <div class={fieldset().element()}>
-        <a class={button()} href={urls.moderations.$url().pathname}>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <ul class={tags_group()}>
+          <li>
+            <ProcessedCheckboxIsland nonce={nonce} />
+          </li>
+          <li>
+            <PublicOrganizationsCheckboxIsland nonce={nonce} />
+          </li>
+          <li>
+            <FreeEmailCheckboxIsland nonce={nonce} />
+          </li>
+          <li>
+            <HideTypeCheckboxIsland
+              nonce={nonce}
+              label={`${moderation_type_to_emoji("non_verified_domain")}${moderation_type_to_title("non_verified_domain")}`}
+              qualifier="non_verified_domain"
+            />
+          </li>
+          <li>
+            <HideTypeCheckboxIsland
+              nonce={nonce}
+              label={`${moderation_type_to_emoji("organization_join_block")}${moderation_type_to_title("organization_join_block")}`}
+              qualifier="organization_join_block"
+            />
+          </li>
+        </ul>
+        <a
+          class={button({ size: "sm", type: "tertiary-no-outline" })}
+          href={urls.moderations.$url().pathname}
+        >
           Réinitialiser la recherche, les filtres et les tris
         </a>
       </div>
+
+      <details
+        open={search.some(
+          (term) =>
+            term.kind === "text" ||
+            ["by", "date", "email", "service", "siret"].includes(term.key),
+        )}
+      >
+        <summary class="my-2 w-fit cursor-pointer">Plus de filtres</summary>
+        <SearchBarIsland
+          nonce={nonce}
+          initial_q={serialize_q(search)}
+          moderators_list={moderators_list}
+          sp_names_list={sp_names_list}
+        />
+        <div class="mt-4 mb-6 grid grid-cols-2 gap-6">
+          <div class={input_group()}>
+            <label class={label()} for="filter-email">
+              Email
+            </label>
+            <SearchEmailIsland
+              nonce={nonce}
+              placeholder="Recherche par Email"
+            />
+          </div>
+          <div class={input_group()}>
+            <label class={label()} for="filter-siret">
+              Siret
+            </label>
+            <SearchSiretIsland
+              nonce={nonce}
+              placeholder="Recherche par SIRET"
+            />
+          </div>
+          <div class={input_group()}>
+            <label class={label()} for="filter-moderated-by">
+              Filtrer par jours
+            </label>
+            <SearchDateIsland nonce={nonce} />
+          </div>
+          <div class={input_group()}>
+            <label class={label()} for="filter-moderated-by">
+              Filtrer par modérateur
+            </label>
+            <SearchModeratedByIsland
+              nonce={nonce}
+              moderators_list={moderators_list}
+            />
+          </div>
+        </div>
+      </details>
     </form>
   );
 }
