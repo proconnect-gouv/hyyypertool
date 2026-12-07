@@ -25,6 +25,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: 🌳 Prune release branches
-        uses: proconnect-gouv/release-action/prune-branches@aabbb2ed4d87456c578f17118a0621a4145cdfee # v1.3.0
+        uses: proconnect-gouv/release-action/prune-branches@ffe474135b937f37bae43a37dfba6c999b1f544a # v1.3.2
         with:
           dry-run: ${{ inputs.dry_run || 'false' }}
