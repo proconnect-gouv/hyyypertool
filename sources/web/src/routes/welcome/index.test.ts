@@ -1,5 +1,6 @@
 //
 
+import { set_userinfo } from "#src/middleware/auth";
 import { set_config } from "#src/middleware/config";
 import { set_nonce } from "#src/middleware/nonce";
 import { list_hyyyperdays } from "#src/ui/hyyyperdays";
@@ -40,4 +41,23 @@ test("GET / greets Hyyypertool whatever the HyyyperDay", async () => {
       hyyyperday: html.includes(`data-hyyyperday="${entry}"`),
     }).toEqual({ entry, greets: true, hyyyperday: true });
   }
+});
+
+test("GET / logs in back to the asked page", async () => {
+  const anonymous = await new Hono()
+    .use(set_config({ PUBLIC_ASSETS_PATH: "/assets/v/public/built" }))
+    .use(set_nonce("nonce"))
+    .route("/", app)
+    .request("/?redirect_to=%2Fu%2Fjean.bon%40yopmail.com");
+  const logged_in = await new Hono()
+    .use(set_userinfo({ email: "jean.bon@yopmail.com", sub: "jean.bon" }))
+    .route("/", app)
+    .request("/?redirect_to=%2Fu%2Fjean.bon%40yopmail.com");
+
+  expect({
+    anonymous: (await anonymous.text()).includes(
+      `<input name="redirect_to" type="hidden" value="/u/jean.bon@yopmail.com"/>`,
+    ),
+    logged_in: logged_in.headers.get("location"),
+  }).toEqual({ anonymous: true, logged_in: "/u/jean.bon@yopmail.com" });
 });
