@@ -3,6 +3,7 @@
 import { z } from "zod";
 export { z_email_domain } from "./z_email_domain";
 export { z_empty_string_to_undefined } from "./z_empty_string_to_undefined";
+export { z_same_origin_path } from "./z_same_origin_path";
 export { z_username } from "./z_username";
 
 //

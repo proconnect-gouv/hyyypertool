@@ -8,6 +8,7 @@ interface SessionKeyMapping {
   userinfo?: AgentConnectUserInfo;
   idtoken: string;
   nonce: string;
+  redirect_to?: string;
   state: string;
 }
 
