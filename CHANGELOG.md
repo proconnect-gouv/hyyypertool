@@ -1,5 +1,26 @@
 # Changelog
 
+## [2026.12.4](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.3...2026.12.4) (2026-12-08)
+
+### Changements
+
+- 💄 Le « Journal d’activité » passe en dernière position du menu principal
+- ✨ Après connexion, Hyyypertool ouvre la page demandée au lieu de la liste des modérations
+- ✨ L’adresse `/u/` suivie d’un email ouvre directement la fiche de l’utilisateur, ou la recherche si l’email est inconnu
+
+### Ajouté
+
+- ✨ return to the asked page after login ([#2142](https://github.com/proconnect-gouv/hyyypertool/issues/2142)) ([f18872a](https://github.com/proconnect-gouv/hyyypertool/commit/f18872a6d2eb48a9d712b086d07b4159771de92e))
+- ✨ open a user from their email at /u/:email ([#2143](https://github.com/proconnect-gouv/hyyypertool/issues/2143)) ([8e43f57](https://github.com/proconnect-gouv/hyyypertool/commit/8e43f5794bf043e2fc7e60dc7e8f27f6a50bf81f))
+
+### Dépendances
+
+- ⬆️ Lock file maintenance ([#2114](https://github.com/proconnect-gouv/hyyypertool/issues/2114)) ([505382b](https://github.com/proconnect-gouv/hyyypertool/commit/505382b4c8b61a8b3efa38a8970de0d978b09344))
+- ⬆️ Bump actions/setup-node from v7.1.0 to v7.2.0 ([#2137](https://github.com/proconnect-gouv/hyyypertool/issues/2137)) ([f7eb454](https://github.com/proconnect-gouv/hyyypertool/commit/f7eb454b4dc17681ff3f6ae98848d23c794ffb51))
+- ⬆️ Bump proconnect-gouv/release-action from v1.3.0 to v1.3.2 ([#2136](https://github.com/proconnect-gouv/hyyypertool/issues/2136)) ([2aa34d5](https://github.com/proconnect-gouv/hyyypertool/commit/2aa34d5798e94b7ed4ca0a208effdfe6fde187ca))
+- ⬆️ Bump cypress from 16.3.0 to 16.4.0 ([#2138](https://github.com/proconnect-gouv/hyyypertool/issues/2138)) ([057181e](https://github.com/proconnect-gouv/hyyypertool/commit/057181e54b489cee497026db1d5eff373648b6b9))
+- ⬆️ Bump node from v26.13.1 to v26.14.0 ([#2139](https://github.com/proconnect-gouv/hyyypertool/issues/2139)) ([67167d0](https://github.com/proconnect-gouv/hyyypertool/commit/67167d04afdda0204f1594b608392f758a076fb6))
+
 ## [2026.12.3](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.2...2026.12.3) (2026-12-04)
 
 ### Changements
