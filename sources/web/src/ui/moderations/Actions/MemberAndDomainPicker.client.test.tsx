@@ -1,6 +1,6 @@
-/* @jsxImportSource preact */
+import { cleanup, flush, render } from "#src/testing/island";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import { cleanup, fireEvent, render } from "@testing-library/preact";
+import { fireEvent } from "@testing-library/dom";
 import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
 import { MemberAndDomainPicker } from "./MemberAndDomainPicker.client";
 
@@ -39,7 +39,7 @@ test("defaults to AS_INTERNAL with domain label 'interne'", () => {
   expect(container.textContent).toContain("interne");
 });
 
-test("switching to AS_EXTERNAL updates domain label to 'externe'", () => {
+test("switching to AS_EXTERNAL updates domain label to 'externe'", async () => {
   const { container } = render(
     <MemberAndDomainPicker domain="example.com" given_name="Adora" />,
   );
@@ -48,12 +48,13 @@ test("switching to AS_EXTERNAL updates domain label to 'externe'", () => {
     "input[value='AS_EXTERNAL']",
   ) as HTMLInputElement;
   fireEvent.click(externalRadio);
+  await flush();
 
   expect(externalRadio.checked).toBe(true);
   expect(container.textContent).toContain("externe");
 });
 
-test("switching radio unchecks the add_domain checkbox", () => {
+test("switching radio unchecks the add_domain checkbox", async () => {
   const { container } = render(
     <MemberAndDomainPicker domain="example.com" given_name="Adora" />,
   );
@@ -63,20 +64,24 @@ test("switching radio unchecks the add_domain checkbox", () => {
 
   // Check domain, switch to external, domain should be unchecked
   fireEvent.click(query_checkbox());
+  await flush();
   expect(query_checkbox().checked).toBe(true);
 
   fireEvent.click(
     container.querySelector("input[value='AS_EXTERNAL']") as HTMLInputElement,
   );
+  await flush();
   expect(query_checkbox().checked).toBe(false);
 
   // Check again, switch back, should be unchecked again
   fireEvent.click(query_checkbox());
+  await flush();
   expect(query_checkbox().checked).toBe(true);
 
   fireEvent.click(
     container.querySelector("input[value='AS_INTERNAL']") as HTMLInputElement,
   );
+  await flush();
   expect(query_checkbox().checked).toBe(false);
 });
 

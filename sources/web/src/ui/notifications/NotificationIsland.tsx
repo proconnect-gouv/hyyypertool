@@ -2,7 +2,7 @@
  * Notification Island Component (Server-side)
  *
  * Renders a placeholder div and an inline script that imports and mounts
- * the Preact NotificationContainer component.
+ * the NotificationContainer component.
  *
  * Usage:
  * @example

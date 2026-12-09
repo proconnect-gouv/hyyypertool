@@ -1,5 +1,3 @@
-/* @jsxImportSource preact */
-
 import { values_of, without } from "../../../routes/moderations/parse_q";
 import { parsed, update_q } from "./q-signal.client";
 

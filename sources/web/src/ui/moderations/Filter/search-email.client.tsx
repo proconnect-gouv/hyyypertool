@@ -1,5 +1,3 @@
-/* @jsxImportSource preact */
-
 import { input } from "#src/ui/form";
 import { values_of } from "../../../routes/moderations/parse_q";
 import { parsed, search_for, update_q } from "./q-signal.client";
@@ -18,7 +16,7 @@ export function SearchEmail({
       type="text"
       value={values_of(parsed.value, "email").include[0] ?? ""}
       onInput={(e) => {
-        const value = e.currentTarget.value;
+        const value = (e.currentTarget as HTMLInputElement).value;
         update_q((terms) => search_for(terms, { key: "email", value }));
       }}
     />

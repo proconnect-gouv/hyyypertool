@@ -1,10 +1,8 @@
-/* @jsxImportSource preact */
-
 import { button } from "#src/ui/button";
 import { dropdown } from "#src/ui/dropdown";
 import { input, input_group, label } from "#src/ui/form";
-import { effect, signal } from "@preact/signals";
-import { useEffect, useRef } from "preact/hooks";
+import { useEffect, useRef } from "hono/jsx";
+import { effect, signal } from "hono/jsx/signal";
 import {
   dirty,
   flush_change,
@@ -41,14 +39,16 @@ export function SearchBar({
   sp_names_list,
 }: SearchBarProps) {
   const input_ref = useRef<HTMLInputElement>(null);
+  const seeded = useRef(false);
 
   useEffect(() => {
     text.value = initial_q;
     submitted.value = initial_q;
+    seeded.current = true;
 
     // Sync text signal → #q DOM value imperatively.
-    // Runs synchronously on every signal change, so the DOM value
-    // is always up-to-date before HTMX reads it via hx-include.
+    // hono runs this in a microtask; dispatch_change syncs again
+    // right before HTMX reads the value via hx-include.
     const dispose = effect(() => {
       if (input_ref.current) input_ref.current.value = text.value;
     });
@@ -161,7 +161,7 @@ export function SearchBar({
           placeholder="Filtrer les modérations…"
           ref={input_ref}
           type="search"
-          value={text.value}
+          value={seeded.current ? text.value : initial_q}
           onInput={(e) => {
             const el = e.target;
             if (!(el && el instanceof HTMLInputElement)) return;

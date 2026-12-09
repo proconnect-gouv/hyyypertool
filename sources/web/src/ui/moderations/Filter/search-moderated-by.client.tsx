@@ -1,5 +1,3 @@
-/* @jsxImportSource preact */
-
 import { select } from "#src/ui/form";
 import { values_of } from "../../../routes/moderations/parse_q";
 import { parsed, search_for, update_q } from "./q-signal.client";
@@ -13,8 +11,8 @@ export function SearchModeratedBy({ moderators_list }: SearchModeratedByProps) {
     <select
       class={select()}
       value={values_of(parsed.value, "by").include[0] ?? ""}
-      onChange={(e) => {
-        const value = e.currentTarget.value;
+      onInput={(e) => {
+        const value = (e.currentTarget as HTMLSelectElement).value;
         update_q((terms) => search_for(terms, { key: "by", value }), true);
       }}
     >

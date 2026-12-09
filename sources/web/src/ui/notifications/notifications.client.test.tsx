@@ -1,6 +1,6 @@
-/* @jsxImportSource preact */
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import { cleanup, render, waitFor } from "@testing-library/preact";
+import { cleanup, flush, render } from "#src/testing/island";
+import { waitFor } from "@testing-library/dom";
 import {
   afterAll,
   afterEach,
@@ -152,6 +152,7 @@ test("notify: limits to MAX_NOTIFICATIONS (20)", async () => {
 
 test("window notify event: triggers notification", async () => {
   const { container } = render(<NotificationContainer />);
+  await flush();
 
   window.dispatchEvent(
     new CustomEvent("notify", {

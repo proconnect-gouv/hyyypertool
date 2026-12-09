@@ -1,12 +1,11 @@
-/* @jsxImportSource preact */
 /**
- * Preact notification system (client-side)
+ * Notification system (client-side)
  *
  * Usage:
  * @example
  * ```tsx
  * // Mount the component
- * import { render } from "preact";
+ * import { render } from "hono/jsx/dom";
  * import { NotificationContainer, notify } from "./notifications.client";
  *
  * render(<NotificationContainer />, document.getElementById("notifications")!);
@@ -29,8 +28,8 @@
  */
 
 import { notice } from "#src/ui/notice";
-import { signal } from "@preact/signals";
-import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { useCallback, useEffect, useRef, useState } from "hono/jsx";
+import { signal } from "hono/jsx/signal";
 
 //
 

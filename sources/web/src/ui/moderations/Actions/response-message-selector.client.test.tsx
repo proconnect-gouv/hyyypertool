@@ -1,6 +1,6 @@
-/* @jsxImportSource preact */
+import { cleanup, render } from "#src/testing/island";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/preact";
+import { fireEvent, waitFor } from "@testing-library/dom";
 import { afterAll, afterEach, beforeAll, expect, mock, test } from "bun:test";
 import { ResponseMessageSelectorClient } from "./response-message-selector.client";
 
@@ -131,7 +131,7 @@ test("selecting a value not in the list does not fetch", async () => {
     "input[type=search]",
   ) as HTMLInputElement;
 
-  fireEvent.change(input, { target: { value: "Organisation" } });
+  fireEvent.input(input, { target: { value: "Organisation" } });
 
   expect(mock_fetch).not.toHaveBeenCalled();
 });
@@ -154,7 +154,7 @@ test("clearing the input does not fetch", async () => {
     "input[type=search]",
   ) as HTMLInputElement;
 
-  fireEvent.change(input, { target: { value: "" } });
+  fireEvent.input(input, { target: { value: "" } });
 
   expect(mock_fetch).not.toHaveBeenCalled();
 });
