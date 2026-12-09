@@ -42,7 +42,7 @@
     "await-to-js": "3.0.0",
     "consola": "3.4.2",
     "drizzle-orm": "0.45.4",
-    "hono": "4.13.20",
+    "hono": "5.0.0",
     "hono-sessions": "0.8.1",
     "is-disposable-email-domain": "1.0.7",
     "jose": "6.2.18",
