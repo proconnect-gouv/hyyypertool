@@ -33,7 +33,6 @@ function LogoutPage({ redirect_url }: { redirect_url: string }) {
   </head>
   <body>
     <p>Déconnexion en cours...</p>
-    <script>setTimeout(() => location.replace(${JSON.stringify(redirect_url)}), 1111)</script>
   </body>
 </html>`;
 }
