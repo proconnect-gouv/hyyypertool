@@ -19,6 +19,9 @@ Fonctionnalité: Connexion d'un utilisateur
     Et je vois "Gestion de l'équipe"
     Et je vois "Se deconnecter"
 
+    Quand je clique sur "Se deconnecter"
+    Alors je vois "Bonjour Hyyypertool !"
+
   Scénario: Connexion de moderateur@beta.gouv.fr
     Etant donné que je suis sur la page "/"
     Alors je vois "Bonjour Hyyypertool !"
