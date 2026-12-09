@@ -383,11 +383,12 @@ export async function get_moderations_list(
 
 ```typescript
 // sources/web/src/routes/moderations/search-email.client.tsx
+import { island } from "#src/lib/island";
 import { signal } from "hono/jsx/signal";
 
 const searchEmail = signal("");
 
-export function SearchEmail() {
+export const SearchEmail = island(import.meta.url, function SearchEmail() {
   return (
     <input
       value={searchEmail}
@@ -402,8 +403,12 @@ export function SearchEmail() {
       placeholder="Rechercher par email..."
     />
   );
-}
+});
 ```
+
+Pages import `SearchEmail` and render it like any component. `island()` renders it on the server inside `<x-island>`, and the boot script (`lib/island/boot.client.ts`) mounts it in the browser, after `htmx:load` too. Pass `{ mode: "render" }` for browser-only UI. The export name must equal the function name, and props must be JSON with text-only `children`.
+
+Mounting replaces the island's server markup after htmx has processed the page, so htmx must not bind to an element inside an island: `from:#q` would keep listening to the discarded node. Listen on a stable ancestor and filter, as the moderation list does with `change[target.id==='q'] from:body`.
 
 Hooks come from `hono/jsx`. Inside a component, `signal()`/`computed()`/`effect()` persist by call order: never call them in a condition or loop. DOM updates flush on a microtask: tests render with `#src/testing/island` and `await flush()` or `waitFor` before asserting.
 

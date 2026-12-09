@@ -205,6 +205,12 @@ export function RootLayout({ children }: PropsWithChildren) {
         src="${config.PUBLIC_ASSETS_PATH}/lib/htmx.client.js"
         type="module"
       ></script>
+      <script
+        defer
+        nonce="${nonce}"
+        src="${config.PUBLIC_ASSETS_PATH}/lib/island/boot.client.js"
+        type="module"
+      ></script>
 
       <!--  -->
 

@@ -1,3 +1,4 @@
+import { island } from "#src/lib/island";
 /**
  * Notification system (client-side)
  *
@@ -209,24 +210,28 @@ function NotificationItem({ notification }: NotificationItemProps) {
 /**
  * Container component that displays all notifications
  */
-export function NotificationContainer() {
-  // Listen for window 'notify' events for compatibility
-  useEffect(() => {
-    const handleNotify = (event: CustomEvent<NotificationDetail>) => {
-      notify(event.detail);
-    };
+export const NotificationContainer = island(
+  import.meta.url,
+  function NotificationContainer() {
+    // Listen for window 'notify' events for compatibility
+    useEffect(() => {
+      const handleNotify = (event: CustomEvent<NotificationDetail>) => {
+        notify(event.detail);
+      };
 
-    window.addEventListener("notify", handleNotify as EventListener);
-    return () => {
-      window.removeEventListener("notify", handleNotify as EventListener);
-    };
-  }, []);
+      window.addEventListener("notify", handleNotify as EventListener);
+      return () => {
+        window.removeEventListener("notify", handleNotify as EventListener);
+      };
+    }, []);
 
-  return (
-    <div class="pointer-events-none fixed bottom-4 left-4 z-50 flex max-w-full flex-col gap-2 md:max-w-md">
-      {notifications.value.map((notification) => (
-        <NotificationItem key={notification.id} notification={notification} />
-      ))}
-    </div>
-  );
-}
+    return (
+      <div class="pointer-events-none fixed bottom-4 left-4 z-50 flex max-w-full flex-col gap-2 md:max-w-md">
+        {notifications.value.map((notification) => (
+          <NotificationItem key={notification.id} notification={notification} />
+        ))}
+      </div>
+    );
+  },
+  { mode: "render" },
+);

@@ -1,3 +1,4 @@
+import { island } from "#src/lib/island";
 import type { CrispOutgoingMessageType } from "#src/lib/crisp";
 import { MODERATION_EVENTS } from "#src/lib/moderations/event";
 import { button } from "#src/ui/button";
@@ -56,105 +57,113 @@ export interface ReplyFormProps extends Record<string, unknown> {
   state_action: string;
 }
 
-export function ReplyForm({
-  action,
-  moderation_id,
-  state_action,
-}: ReplyFormProps) {
-  const draft_key = `crisp-reply-draft:${moderation_id}`;
-  const [content, set_content] = useState(
-    () => sessionStorage.getItem(draft_key) ?? "",
-  );
-  const [submitting, set_submitting] = useState(false);
-  const [type, set_type] = useState<CrispOutgoingMessageType>("text");
-  const textarea_ref = useRef<HTMLTextAreaElement>(null);
-  const view = REPLY_VIEWS[type];
+export const ReplyForm = island(
+  import.meta.url,
+  function ReplyForm({ action, moderation_id, state_action }: ReplyFormProps) {
+    const draft_key = `crisp-reply-draft:${moderation_id}`;
+    const [content, set_content] = useState(
+      () => sessionStorage.getItem(draft_key) ?? "",
+    );
+    const [submitting, set_submitting] = useState(false);
+    const [type, set_type] = useState<CrispOutgoingMessageType>("text");
+    const textarea_ref = useRef<HTMLTextAreaElement>(null);
+    const view = REPLY_VIEWS[type];
 
-  useEffect(() => {
-    const textarea = textarea_ref.current;
-    if (!textarea) return;
-    textarea.style.height = "auto";
-    textarea.style.height = `${textarea.scrollHeight}px`;
-  }, [content]);
+    useEffect(() => {
+      const textarea = textarea_ref.current;
+      if (!textarea) return;
+      textarea.style.height = "auto";
+      textarea.style.height = `${textarea.scrollHeight}px`;
+    }, [content]);
 
-  const update_content = (value: string) => {
-    set_content(value);
-    if (value) sessionStorage.setItem(draft_key, value);
-    else sessionStorage.removeItem(draft_key);
-  };
+    const update_content = (value: string) => {
+      set_content(value);
+      if (value) sessionStorage.setItem(draft_key, value);
+      else sessionStorage.removeItem(draft_key);
+    };
 
-  const change_type = (value: CrispOutgoingMessageType) => {
-    set_type(value);
-    textarea_ref.current?.focus();
-  };
+    const change_type = (value: CrispOutgoingMessageType) => {
+      set_type(value);
+      textarea_ref.current?.focus();
+    };
 
-  const resolve = async () => {
-    const response = await fetch(state_action, {
-      body: new URLSearchParams({ state: "resolved" }),
-      method: "PATCH",
-    });
-    if (!response.ok)
-      notify("danger", "Erreur", `Échec de la résolution (${response.status})`);
-  };
-
-  const run = async (task: () => Promise<void>) => {
-    if (submitting) return;
-    set_submitting(true);
-    try {
-      await task();
-      document.body.dispatchEvent(
-        new CustomEvent(MODERATION_EVENTS.enum.MODERATION_EMAIL_UPDATED),
-      );
-    } catch {
-      notify("danger", "Erreur", "Une erreur inattendue est survenue.");
-    } finally {
-      set_submitting(false);
-    }
-  };
-
-  const submit = ({ and_resolve }: { and_resolve: boolean }) => {
-    if (!content.trim()) return;
-    return run(async () => {
-      const response = await fetch(action, {
-        body: new URLSearchParams({ content, type }),
-        method: "POST",
+    const resolve = async () => {
+      const response = await fetch(state_action, {
+        body: new URLSearchParams({ state: "resolved" }),
+        method: "PATCH",
       });
-      if (!response.ok) {
-        notify("danger", "Erreur", `Échec de l'envoi (${response.status})`);
-        return;
-      }
-      update_content("");
-      if (and_resolve) await resolve();
-    });
-  };
+      if (!response.ok)
+        notify(
+          "danger",
+          "Erreur",
+          `Échec de la résolution (${response.status})`,
+        );
+    };
 
-  return (
-    <form
-      class={`border-border flex flex-col gap-2 border-t p-3 transition-colors ${view.form_class}`}
-      onSubmit={(event) => {
-        event.preventDefault();
-        void submit({ and_resolve: false });
-      }}
-    >
-      <ReplyTypeSelector hint={view.hint} on_change={change_type} type={type} />
-      <ReplyEditor
-        content={content}
-        disabled={submitting}
-        id={`crisp-reply-${moderation_id}`}
-        input_class={view.input_class}
-        on_input={update_content}
-        on_shortcut={(and_resolve) => void submit({ and_resolve })}
-        placeholder={view.placeholder}
-        textarea_ref={textarea_ref}
-      />
-      <ReplyActions
-        disabled={submitting || !content.trim()}
-        on_submit_and_resolve={() => void submit({ and_resolve: true })}
-        submit_label={submitting ? "Envoi…" : view.submit}
-      />
-    </form>
-  );
-}
+    const run = async (task: () => Promise<void>) => {
+      if (submitting) return;
+      set_submitting(true);
+      try {
+        await task();
+        document.body.dispatchEvent(
+          new CustomEvent(MODERATION_EVENTS.enum.MODERATION_EMAIL_UPDATED),
+        );
+      } catch {
+        notify("danger", "Erreur", "Une erreur inattendue est survenue.");
+      } finally {
+        set_submitting(false);
+      }
+    };
+
+    const submit = ({ and_resolve }: { and_resolve: boolean }) => {
+      if (!content.trim()) return;
+      return run(async () => {
+        const response = await fetch(action, {
+          body: new URLSearchParams({ content, type }),
+          method: "POST",
+        });
+        if (!response.ok) {
+          notify("danger", "Erreur", `Échec de l'envoi (${response.status})`);
+          return;
+        }
+        update_content("");
+        if (and_resolve) await resolve();
+      });
+    };
+
+    return (
+      <form
+        class={`border-border flex flex-col gap-2 border-t p-3 transition-colors ${view.form_class}`}
+        onSubmit={(event) => {
+          event.preventDefault();
+          void submit({ and_resolve: false });
+        }}
+      >
+        <ReplyTypeSelector
+          hint={view.hint}
+          on_change={change_type}
+          type={type}
+        />
+        <ReplyEditor
+          content={content}
+          disabled={submitting}
+          id={`crisp-reply-${moderation_id}`}
+          input_class={view.input_class}
+          on_input={update_content}
+          on_shortcut={(and_resolve) => void submit({ and_resolve })}
+          placeholder={view.placeholder}
+          textarea_ref={textarea_ref}
+        />
+        <ReplyActions
+          disabled={submitting || !content.trim()}
+          on_submit_and_resolve={() => void submit({ and_resolve: true })}
+          submit_label={submitting ? "Envoi…" : view.submit}
+        />
+      </form>
+    );
+  },
+  { mode: "render" },
+);
 
 function ReplyTypeSelector({
   hint,

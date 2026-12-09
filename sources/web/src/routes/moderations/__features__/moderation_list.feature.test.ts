@@ -54,3 +54,13 @@ Scenario("Moderator can explore a moderation from the list", ({ I }) => {
   I.seeTitleEquals("Modération a traiter de Jean Bon pour 13002526500013");
   I.see("jeanbon@interieur.gouv.fr");
 });
+
+Scenario("Moderator can sort the moderations by name", ({ I }) => {
+  I.amOnPage("/moderations");
+  I.see("Liste des moderations");
+  I.dontSeeElement({ css: 'th:nth-child(4) [aria-sort="ascending"]' });
+
+  I.click({ role: "button", name: "Nom" });
+
+  I.seeElement({ css: 'th:nth-child(4) [aria-sort="ascending"]' });
+});

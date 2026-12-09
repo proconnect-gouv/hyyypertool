@@ -1,3 +1,3 @@
 //
 
-export { TemplateEditorIsland } from "./TemplateEditorIsland";
+export { TemplateEditor } from "./template-editor.client";

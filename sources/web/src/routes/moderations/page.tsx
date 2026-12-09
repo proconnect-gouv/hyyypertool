@@ -13,16 +13,16 @@ import { fieldset, input_group, label, tags_group } from "#src/ui/form";
 import { Foot } from "#src/ui/hx_table";
 import { Svg } from "#src/ui/icons/components";
 import {
-  FreeEmailCheckboxIsland,
-  HideTypeCheckboxIsland,
-  ProcessedCheckboxIsland,
-  PublicOrganizationsCheckboxIsland,
-  SearchBarIsland,
-  SearchDateIsland,
-  SearchEmailIsland,
-  SearchModeratedByIsland,
-  SearchSiretIsland,
-  SortHeaderIsland,
+  FreeEmailCheckbox,
+  HideTypeCheckbox,
+  ProcessedCheckbox,
+  PublicOrganizationsCheckbox,
+  SearchBar,
+  SearchDate,
+  SearchEmail,
+  SearchModeratedBy,
+  SearchSiret,
+  SortHeader,
 } from "#src/ui/moderations/Filter";
 import { row, table } from "#src/ui/table";
 import { urls } from "#src/urls";
@@ -65,7 +65,6 @@ export function ModerationsPage({
   search,
   sp_names_list,
   query_result,
-  nonce,
 }: {
   moderators_list: string[];
   pagination: Pagination;
@@ -73,7 +72,6 @@ export function ModerationsPage({
   search: Term[];
   sp_names_list: string[];
   query_result: QueryResult;
-  nonce?: string;
 }) {
   return (
     <Moderations_Context.Provider
@@ -85,7 +83,7 @@ export function ModerationsPage({
         query_result,
       }}
     >
-      <Main search={search} nonce={nonce} poll_interval={poll_interval} />
+      <Main search={search} poll_interval={poll_interval} />
     </Moderations_Context.Provider>
   );
 }
@@ -94,17 +92,15 @@ export function ModerationsPage({
 
 function Main({
   search,
-  nonce,
   poll_interval,
 }: {
   search: Term[];
-  nonce?: string;
   poll_interval: number;
 }) {
   return (
     <main class="container mx-auto my-12 px-4">
       <h1>Liste des moderations</h1>
-      <Filter search={search} nonce={nonce} poll_interval={poll_interval} />
+      <Filter search={search} poll_interval={poll_interval} />
       <Table />
     </main>
   );
@@ -112,11 +108,9 @@ function Main({
 
 function Filter({
   search,
-  nonce,
   poll_interval,
 }: {
   search: Term[];
-  nonce?: string;
   poll_interval: number;
 }) {
   const { moderators_list, sp_names_list } = useContext(Moderations_Context);
@@ -126,7 +120,7 @@ function Filter({
       hx-replace-url="true"
       hx-sync="this:abort"
       hx-trigger={[
-        "change from:#q",
+        "change[target.id==='q'] from:body",
         `every ${poll_interval}s [document.visibilityState === 'visible'] throttle:1s`,
         `visibilitychange[document.visibilityState === 'visible'] from:document throttle:1s`,
         `popstate from:window throttle:1s`,
@@ -135,24 +129,22 @@ function Filter({
       <div class="flex flex-wrap items-center justify-between gap-2">
         <ul class={tags_group()}>
           <li>
-            <ProcessedCheckboxIsland nonce={nonce} />
+            <ProcessedCheckbox />
           </li>
           <li>
-            <PublicOrganizationsCheckboxIsland nonce={nonce} />
+            <PublicOrganizationsCheckbox />
           </li>
           <li>
-            <FreeEmailCheckboxIsland nonce={nonce} />
+            <FreeEmailCheckbox />
           </li>
           <li>
-            <HideTypeCheckboxIsland
-              nonce={nonce}
+            <HideTypeCheckbox
               label={`${moderation_type_to_emoji("non_verified_domain")}${moderation_type_to_title("non_verified_domain")}`}
               qualifier="non_verified_domain"
             />
           </li>
           <li>
-            <HideTypeCheckboxIsland
-              nonce={nonce}
+            <HideTypeCheckbox
               label={`${moderation_type_to_emoji("organization_join_block")}${moderation_type_to_title("organization_join_block")}`}
               qualifier="organization_join_block"
             />
@@ -174,8 +166,7 @@ function Filter({
         )}
       >
         <summary class="my-2 w-fit cursor-pointer">Plus de filtres</summary>
-        <SearchBarIsland
-          nonce={nonce}
+        <SearchBar
           initial_q={serialize_q(search)}
           moderators_list={moderators_list}
           sp_names_list={sp_names_list}
@@ -185,34 +176,25 @@ function Filter({
             <label class={label()} for="filter-email">
               Email
             </label>
-            <SearchEmailIsland
-              nonce={nonce}
-              placeholder="Recherche par Email"
-            />
+            <SearchEmail placeholder="Recherche par Email" />
           </div>
           <div class={input_group()}>
             <label class={label()} for="filter-siret">
               Siret
             </label>
-            <SearchSiretIsland
-              nonce={nonce}
-              placeholder="Recherche par SIRET"
-            />
+            <SearchSiret placeholder="Recherche par SIRET" />
           </div>
           <div class={input_group()}>
             <label class={label()} for="filter-moderated-by">
               Filtrer par jours
             </label>
-            <SearchDateIsland nonce={nonce} />
+            <SearchDate />
           </div>
           <div class={input_group()}>
             <label class={label()} for="filter-moderated-by">
               Filtrer par modérateur
             </label>
-            <SearchModeratedByIsland
-              nonce={nonce}
-              moderators_list={moderators_list}
-            />
+            <SearchModeratedBy moderators_list={moderators_list} />
           </div>
         </div>
       </details>
@@ -239,76 +221,73 @@ async function Table() {
         <thead>
           <tr>
             <th>
-              <SortHeaderIsland
+              <SortHeader
                 name="status"
                 aria-sort={aria_sort("status", search_sort)}
               >
                 Statut
-              </SortHeaderIsland>
+              </SortHeader>
             </th>
             <th>
-              <SortHeaderIsland
+              <SortHeader
                 name="created"
                 aria-sort={aria_sort("created", search_sort)}
               >
                 Date de création
-              </SortHeaderIsland>
+              </SortHeader>
             </th>
             <th>
-              <SortHeaderIsland
+              <SortHeader
                 name="updated"
                 aria-sort={aria_sort("updated", search_sort)}
               >
                 Traité le
-              </SortHeaderIsland>
+              </SortHeader>
             </th>
             <th>
-              <SortHeaderIsland
+              <SortHeader
                 name="family-name"
                 aria-sort={aria_sort("family-name", search_sort)}
               >
                 Nom
-              </SortHeaderIsland>
+              </SortHeader>
             </th>
             <th>
-              <SortHeaderIsland
+              <SortHeader
                 name="given-name"
                 aria-sort={aria_sort("given-name", search_sort)}
               >
                 Prénom
-              </SortHeaderIsland>
+              </SortHeader>
             </th>
             <th>
-              <SortHeaderIsland
+              <SortHeader
                 name="email"
                 aria-sort={aria_sort("email", search_sort)}
               >
                 Email
-              </SortHeaderIsland>
+              </SortHeader>
             </th>
             <th>
-              <SortHeaderIsland
+              <SortHeader
                 name="organization"
                 aria-sort={aria_sort("organization", search_sort)}
               >
                 Organisation cible
-              </SortHeaderIsland>
+              </SortHeader>
             </th>
             <th>
-              <SortHeaderIsland
+              <SortHeader
                 name="service"
                 aria-sort={aria_sort("service", search_sort)}
               >
                 Service
-              </SortHeaderIsland>
+              </SortHeader>
             </th>
             <th>
-              <SortHeaderIsland
-                name="id"
-                aria-sort={aria_sort("id", search_sort)}
-              >
+              <SortHeader name="id" aria-sort={aria_sort("id", search_sort)}>
                 ID
-              </SortHeaderIsland>
+              </SortHeader>
             </th>
           </tr>
         </thead>

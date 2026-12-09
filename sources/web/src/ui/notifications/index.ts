@@ -1,1 +1,1 @@
-export { NotificationIsland } from "./NotificationIsland";
+export { NotificationContainer } from "./notifications.client";

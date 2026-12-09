@@ -61,31 +61,11 @@ test("render about section", async () => {
         <dt>Dénomination</dt>
         <dd>
           <abbr title="cached_nom_complet">cached_libelle</abbr>
-          <x-copy-button-island
-            ><x-copy-button-root id="test-uuid-1"></x-copy-button-root>
-            <script defer="" nonce="" type="module">
-              import { jsx, render } from "hono/jsx/dom";
-              import { CopyButtonClient } from "/src/ui/button/components/copy.client.js";
-              const props = {
-                className:
-                  "disabled:bg-grey-200 disabled:text-grey-425 dark:disabled:bg-grey-850 dark:disabled:text-grey-625 inline-flex w-fit items-center font-medium no-underline disabled:cursor-not-allowed min-h-8 gap-1 text-sm leading-6 text-blue-france dark:text-blue-france-925 hover:bg-surface-hover dark:hover:bg-surface-hover bg-transparent shadow-[inset_0_0_0_1px_var(--color-border)] dark:bg-transparent aspect-square justify-center p-0 ml-2",
-                text: "cached_libelle",
-                children: "",
-              };
-              let mounted = false;
-              const mount_island = () => {
-                if (mounted) return;
-                const el = document.getElementById("test-uuid-1");
-                if (el) {
-                  render(jsx(CopyButtonClient, props), el);
-                  mounted = true;
-                }
-              };
-              document.addEventListener("DOMContentLoaded", mount_island);
-              document.addEventListener("htmx:load", mount_island);
-              mount_island();
-            </script></x-copy-button-island
-          >
+          <x-island
+            data-export="CopyButtonClient"
+            data-props='{"children":"","className":"disabled:bg-grey-200 disabled:text-grey-425 dark:disabled:bg-grey-850 dark:disabled:text-grey-625 inline-flex w-fit items-center font-medium no-underline disabled:cursor-not-allowed min-h-8 gap-1 text-sm leading-6 text-blue-france dark:text-blue-france-925 hover:bg-surface-hover dark:hover:bg-surface-hover bg-transparent shadow-[inset_0_0_0_1px_var(--color-border)] dark:bg-transparent aspect-square justify-center p-0 ml-2","text":"cached_libelle"}'
+            data-src="/src/ui/button/components/copy.client.js"
+          ></x-island>
         </dd>
         <dt>Siret</dt>
         <dd>
@@ -97,32 +77,12 @@ test("render about section", async () => {
               rel="noopener noreferrer"
               target="_blank"
               >Fiche annuaire</a
-            ><x-copy-button-island
-              ><x-copy-button-root id="test-uuid-2"></x-copy-button-root>
-              <script defer="" nonce="" type="module">
-                import { jsx, render } from "hono/jsx/dom";
-                import { CopyButtonClient } from "/src/ui/button/components/copy.client.js";
-                const props = {
-                  className:
-                    "disabled:bg-grey-200 disabled:text-grey-425 dark:disabled:bg-grey-850 dark:disabled:text-grey-625 inline-flex w-fit items-center font-medium no-underline disabled:cursor-not-allowed min-h-8 gap-1 text-sm leading-6 text-blue-france dark:text-blue-france-925 hover:bg-surface-hover dark:hover:bg-surface-hover bg-transparent shadow-[inset_0_0_0_1px_var(--color-border)] dark:bg-transparent aspect-square justify-center p-0",
-                  text: "siret",
-                  children: "",
-                };
-                let mounted = false;
-                const mount_island = () => {
-                  if (mounted) return;
-                  const el = document.getElementById("test-uuid-2");
-                  if (el) {
-                    render(jsx(CopyButtonClient, props), el);
-                    mounted = true;
-                  }
-                };
-                document.addEventListener("DOMContentLoaded", mount_island);
-                document.addEventListener("htmx:load", mount_island);
-                mount_island();
-              </script></x-copy-button-island
-            ></span
-          >
+            ><x-island
+              data-export="CopyButtonClient"
+              data-props='{"children":"","className":"disabled:bg-grey-200 disabled:text-grey-425 dark:disabled:bg-grey-850 dark:disabled:text-grey-625 inline-flex w-fit items-center font-medium no-underline disabled:cursor-not-allowed min-h-8 gap-1 text-sm leading-6 text-blue-france dark:text-blue-france-925 hover:bg-surface-hover dark:hover:bg-surface-hover bg-transparent shadow-[inset_0_0_0_1px_var(--color-border)] dark:bg-transparent aspect-square justify-center p-0","text":"siret"}'
+              data-src="/src/ui/button/components/copy.client.js"
+            ></x-island
+          ></span>
         </dd>
         <dt>NAF/APE</dt>
         <dd>cached_libelle_activite_principale</dd>

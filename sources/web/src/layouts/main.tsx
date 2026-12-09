@@ -7,7 +7,7 @@ import { badge } from "#src/ui/badge";
 import { button } from "#src/ui/button";
 import { header, MARIANNE_LOGO_URL, MOTTO_LOGO_URL, nav } from "#src/ui/header";
 import { Svg } from "#src/ui/icons/components";
-import { NotificationIsland } from "#src/ui/notifications";
+import { NotificationContainer } from "#src/ui/notifications";
 import { urls } from "#src/urls";
 import { roles } from "@~/hyyyperbase";
 import type { PropsWithChildren } from "hono/jsx";
@@ -38,7 +38,7 @@ export function MainLayout({ children }: PropsWithChildren) {
       <div id="main-content" tabindex={-1}>
         {children}
       </div>
-      <NotificationIsland />
+      <NotificationContainer />
     </RootLayout>
   );
 }

@@ -1,3 +1,4 @@
+import { island } from "#src/lib/island";
 import { decodeHtmlEntities, render } from "#src/lib/response-templates";
 import { callout } from "#src/ui/callout";
 import { input } from "#src/ui/form";
@@ -34,172 +35,179 @@ export interface TemplateEditorProps extends Record<string, unknown> {
 
 //
 
-export function TemplateEditor({
-  initialTemplate = "",
-  initialLabel = "",
-  initialEndUserReason = "",
-  initialAllowEditing = false,
-}: TemplateEditorProps) {
-  const template = signal(decodeHtmlEntities(initialTemplate));
-  const labelSignal = signal(initialLabel);
-  const sampleData = signal({ ...SAMPLE_DATA });
-  const showSampleEditor = signal(false);
-  const activeTab = signal<"editor" | "preview">("editor");
-  const labelError = signal("");
-  const contentError = signal("");
-  const labelInputRef = useRef<HTMLInputElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const formRef = useRef<HTMLFormElement>(null);
-  const endUserReasonSignal = signal(initialEndUserReason);
-  const endUserReasonError = signal("");
-  const endUserReasonInputRef = useRef<HTMLInputElement>(null);
-  const allowEditingSignal = signal(initialAllowEditing ?? false);
+export const TemplateEditor = island(
+  import.meta.url,
+  function TemplateEditor({
+    initialTemplate = "",
+    initialLabel = "",
+    initialEndUserReason = "",
+    initialAllowEditing = false,
+  }: TemplateEditorProps) {
+    const template = signal(decodeHtmlEntities(initialTemplate));
+    const labelSignal = signal(initialLabel);
+    const sampleData = signal({ ...SAMPLE_DATA });
+    const showSampleEditor = signal(false);
+    const activeTab = signal<"editor" | "preview">("editor");
+    const labelError = signal("");
+    const contentError = signal("");
+    const labelInputRef = useRef<HTMLInputElement>(null);
+    const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const formRef = useRef<HTMLFormElement>(null);
+    const endUserReasonSignal = signal(initialEndUserReason);
+    const endUserReasonError = signal("");
+    const endUserReasonInputRef = useRef<HTMLInputElement>(null);
+    const allowEditingSignal = signal(initialAllowEditing ?? false);
 
-  const renderResult = computed(() => render(template.value, sampleData.value));
+    const renderResult = computed(() =>
+      render(template.value, sampleData.value),
+    );
 
-  useEffect(() => {
-    const form = textareaRef.current?.closest("form") as HTMLFormElement | null;
-    if (!form) return;
-    formRef.current = form;
+    useEffect(() => {
+      const form = textareaRef.current?.closest(
+        "form",
+      ) as HTMLFormElement | null;
+      if (!form) return;
+      formRef.current = form;
 
-    const validate = (e: Event) => {
-      const labelEmpty = !labelSignal.peek().trim();
-      const contentEmpty = !template.peek().trim();
-      const motifEmpty = !endUserReasonSignal.peek().trim();
-      endUserReasonError.value = motifEmpty
-        ? "Le motif de refus ne peut pas être vide"
-        : "";
-      labelError.value = labelEmpty ? "Le titre ne peut pas être vide" : "";
-      contentError.value = contentEmpty
-        ? "Le contenu ne peut pas être vide"
-        : "";
-      if (labelEmpty || contentEmpty || motifEmpty) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        if (labelEmpty) {
-          labelInputRef.current?.focus();
-        } else if (motifEmpty) {
-          endUserReasonInputRef.current?.focus();
-        } else {
-          activeTab.value = "editor";
-          textareaRef.current?.focus();
+      const validate = (e: Event) => {
+        const labelEmpty = !labelSignal.peek().trim();
+        const contentEmpty = !template.peek().trim();
+        const motifEmpty = !endUserReasonSignal.peek().trim();
+        endUserReasonError.value = motifEmpty
+          ? "Le motif de refus ne peut pas être vide"
+          : "";
+        labelError.value = labelEmpty ? "Le titre ne peut pas être vide" : "";
+        contentError.value = contentEmpty
+          ? "Le contenu ne peut pas être vide"
+          : "";
+        if (labelEmpty || contentEmpty || motifEmpty) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          if (labelEmpty) {
+            labelInputRef.current?.focus();
+          } else if (motifEmpty) {
+            endUserReasonInputRef.current?.focus();
+          } else {
+            activeTab.value = "editor";
+            textareaRef.current?.focus();
+          }
         }
-      }
-    };
+      };
 
-    form.addEventListener("submit", validate);
-    form.addEventListener("htmx:before-request", validate);
-    return () => {
-      form.removeEventListener("submit", validate);
-      form.removeEventListener("htmx:before-request", validate);
-    };
-  }, []);
+      form.addEventListener("submit", validate);
+      form.addEventListener("htmx:before-request", validate);
+      return () => {
+        form.removeEventListener("submit", validate);
+        form.removeEventListener("htmx:before-request", validate);
+      };
+    }, []);
 
-  const { base, list, tab, panel } = tabs();
+    const { base, list, tab, panel } = tabs();
 
-  return (
-    <>
-      <input type="hidden" name="label" value={labelSignal.value} />
-      <input type="hidden" name="content" value={template.value} />
-      <input
-        type="hidden"
-        name="end_user_reason"
-        value={endUserReasonSignal.value}
-      />
-      <input
-        type="hidden"
-        name="allow_editing"
-        value={String(allowEditingSignal.value)}
-      />
-      <div class="mb-6">
-        <TitleInput
-          label={labelSignal}
-          error={labelError}
-          inputRef={labelInputRef}
+    return (
+      <>
+        <input type="hidden" name="label" value={labelSignal.value} />
+        <input type="hidden" name="content" value={template.value} />
+        <input
+          type="hidden"
+          name="end_user_reason"
+          value={endUserReasonSignal.value}
         />
-      </div>
-
-      <div class="mb-6">
-        <EndUserReasonInput
-          value={endUserReasonSignal}
-          error={endUserReasonError}
-          inputRef={endUserReasonInputRef}
+        <input
+          type="hidden"
+          name="allow_editing"
+          value={String(allowEditingSignal.value)}
         />
-      </div>
-
-      <div class="mb-6">
-        <AllowEditingToggle value={allowEditingSignal} />
-      </div>
-
-      <div class={base()}>
-        <ul class={list()} role="tablist" aria-label="Modele">
-          <li role="presentation">
-            <button
-              type="button"
-              class={tab({ selected: activeTab.value === "editor" })}
-              role="tab"
-              aria-selected={activeTab.value === "editor" ? "true" : "false"}
-              aria-controls="tab-editor-panel"
-              id="tab-editor"
-              tabIndex={activeTab.value === "editor" ? 0 : -1}
-              onClick={() => (activeTab.value = "editor")}
-            >
-              Modifier
-            </button>
-          </li>
-          <li role="presentation">
-            <button
-              type="button"
-              class={tab({ selected: activeTab.value === "preview" })}
-              role="tab"
-              aria-selected={activeTab.value === "preview" ? "true" : "false"}
-              aria-controls="tab-preview-panel"
-              id="tab-preview"
-              tabIndex={activeTab.value === "preview" ? 0 : -1}
-              onClick={() => (activeTab.value = "preview")}
-            >
-              Apercu
-            </button>
-          </li>
-        </ul>
-        <div
-          class={panel({ selected: activeTab.value === "editor" })}
-          role="tabpanel"
-          aria-labelledby="tab-editor"
-          id="tab-editor-panel"
-          tabIndex={0}
-        >
-          <TemplateEditorPanel
-            template={template}
-            textareaRef={textareaRef}
-            error={contentError}
+        <div class="mb-6">
+          <TitleInput
+            label={labelSignal}
+            error={labelError}
+            inputRef={labelInputRef}
           />
         </div>
-        <div
-          class={panel({ selected: activeTab.value === "preview" })}
-          role="tabpanel"
-          aria-labelledby="tab-preview"
-          id="tab-preview-panel"
-          tabIndex={0}
-        >
-          <TemplatePreviewPanel renderResult={renderResult} />
-        </div>
-      </div>
 
-      <details
-        open={showSampleEditor.value}
-        onToggle={(e: Event) =>
-          (showSampleEditor.value = (e.target as HTMLDetailsElement).open)
-        }
-      >
-        <summary class="cursor-pointer p-2 text-sm">
-          <span class="ml-2">Modifier les données d&apos;exemple</span>
-        </summary>
-        <SampleDataEditor sampleData={sampleData} />
-      </details>
-    </>
-  );
-}
+        <div class="mb-6">
+          <EndUserReasonInput
+            value={endUserReasonSignal}
+            error={endUserReasonError}
+            inputRef={endUserReasonInputRef}
+          />
+        </div>
+
+        <div class="mb-6">
+          <AllowEditingToggle value={allowEditingSignal} />
+        </div>
+
+        <div class={base()}>
+          <ul class={list()} role="tablist" aria-label="Modele">
+            <li role="presentation">
+              <button
+                type="button"
+                class={tab({ selected: activeTab.value === "editor" })}
+                role="tab"
+                aria-selected={activeTab.value === "editor" ? "true" : "false"}
+                aria-controls="tab-editor-panel"
+                id="tab-editor"
+                tabIndex={activeTab.value === "editor" ? 0 : -1}
+                onClick={() => (activeTab.value = "editor")}
+              >
+                Modifier
+              </button>
+            </li>
+            <li role="presentation">
+              <button
+                type="button"
+                class={tab({ selected: activeTab.value === "preview" })}
+                role="tab"
+                aria-selected={activeTab.value === "preview" ? "true" : "false"}
+                aria-controls="tab-preview-panel"
+                id="tab-preview"
+                tabIndex={activeTab.value === "preview" ? 0 : -1}
+                onClick={() => (activeTab.value = "preview")}
+              >
+                Apercu
+              </button>
+            </li>
+          </ul>
+          <div
+            class={panel({ selected: activeTab.value === "editor" })}
+            role="tabpanel"
+            aria-labelledby="tab-editor"
+            id="tab-editor-panel"
+            tabIndex={0}
+          >
+            <TemplateEditorPanel
+              template={template}
+              textareaRef={textareaRef}
+              error={contentError}
+            />
+          </div>
+          <div
+            class={panel({ selected: activeTab.value === "preview" })}
+            role="tabpanel"
+            aria-labelledby="tab-preview"
+            id="tab-preview-panel"
+            tabIndex={0}
+          >
+            <TemplatePreviewPanel renderResult={renderResult} />
+          </div>
+        </div>
+
+        <details
+          open={showSampleEditor.value}
+          onToggle={(e: Event) =>
+            (showSampleEditor.value = (e.target as HTMLDetailsElement).open)
+          }
+        >
+          <summary class="cursor-pointer p-2 text-sm">
+            <span class="ml-2">Modifier les données d&apos;exemple</span>
+          </summary>
+          <SampleDataEditor sampleData={sampleData} />
+        </details>
+      </>
+    );
+  },
+);
 
 //
 
