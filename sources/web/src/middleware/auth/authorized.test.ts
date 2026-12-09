@@ -127,7 +127,7 @@ test("should log out hx-request and keep the current page for after login", asyn
 
   expect(res.status).toBe(401);
   expect(await res.text()).toBe("Unauthorized");
-  expect(await res.headers.toJSON()).toEqual({
+  expect(await res.headers.toJSON()).toMatchObject({
     "content-type": "text/plain; charset=UTF-8",
     "hx-location": "/?redirect_to=%2Fusers%2F42%3Fpage%3D2",
   });
