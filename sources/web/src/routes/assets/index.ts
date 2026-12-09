@@ -7,7 +7,7 @@ import { Hono } from "hono";
 //
 
 const serveStatic = globalThis.Bun
-  ? (await import("hono/bun")).serveStatic
+  ? (await import("@hono/bun")).serveStatic
   : (await import("@hono/node-server/serve-static")).serveStatic;
 
 // bun runs from bin/ (node_modules ../), node runs from workspace root (node_modules ./)
