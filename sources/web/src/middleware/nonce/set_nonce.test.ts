@@ -22,3 +22,13 @@ test("should set nonce variable", async () => {
   expect(typeof nonce).toBe("string");
   expect(nonce.length).toBeGreaterThan(11);
 });
+
+test("the content security policy allows only scripts carrying the nonce", async () => {
+  const app = new Hono().get("/", set_nonce("abc"), ({ html }) => html("<p>"));
+
+  const res = await app.request("/");
+
+  expect(res.headers.get("Content-Security-Policy")).toBe(
+    "base-uri 'self'; object-src 'none'; script-src 'self' 'nonce-abc' 'unsafe-eval'; script-src-attr 'none'",
+  );
+});

@@ -21,7 +21,7 @@ export function error_handler(error: Error, c: Context) {
     req,
     status,
     text,
-    var: { sentry },
+    var: { nonce, sentry },
   } = c as Context<AppContext>;
 
   return (
@@ -50,13 +50,14 @@ export function error_handler(error: Error, c: Context) {
           .with({ NODE_ENV: "development" }, async () => {
             const youch = new Youch();
             const youchHTML = await youch.toHTML(error, {
+              cspNonce: nonce,
               request: {
                 url: req.raw.url,
                 method: req.raw.method,
                 headers: Object.fromEntries(req.raw.headers as any),
               },
             });
-            const liveReloadScript = `<script defer type="module" src="${config.PUBLIC_ASSETS_PATH}/routes/___dev___/live-reload.client.js"></script>`;
+            const liveReloadScript = `<script defer nonce="${nonce}" type="module" src="${config.PUBLIC_ASSETS_PATH}/routes/___dev___/live-reload.client.js"></script>`;
             return html(
               youchHTML.replace("</body>", `${liveReloadScript}</body>`),
             );
