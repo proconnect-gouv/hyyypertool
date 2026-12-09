@@ -2,6 +2,7 @@
   "compilerOptions": {
     "jsx": "react-jsx",
     "jsxImportSource": "hono/jsx",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "outDir": "./node_modules/.cache/tsc",
     "paths": {
       "#src/*": ["./src/*/index.ts"]

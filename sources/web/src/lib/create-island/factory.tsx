@@ -1,10 +1,10 @@
 /**
- * Preact Island Factory
+ * Island Factory
  *
- * Creates server-side Island wrapper components that hydrate Preact components on the client.
+ * Creates server-side Island wrapper components that mount hono/jsx/dom components on the client.
  *
  * Supports two rendering modes:
- * - `hydrate`: Pre-renders HTML on server, then hydrates on client (no flash, SEO-friendly)
+ * - `hydrate`: Pre-renders HTML on server, then re-renders it on client (hono/jsx/dom replaces the server markup)
  * - `render`: Client-only rendering (lighter server load, accepts flash/layout shift)
  *
  * @example
@@ -26,19 +26,17 @@
  */
 
 import type { NonceVariablesContext } from "#src/middleware/nonce";
+import type { Child, FC } from "hono/jsx";
 import { useRequestContext } from "hono/jsx-renderer";
 import { randomUUID } from "node:crypto";
-import type { ComponentChildren, ComponentType } from "preact";
-import { h } from "preact";
-import { renderToString } from "preact-render-to-string";
 
 //
 
 export type IslandMode = "hydrate" | "render";
 
 export interface CreateIslandOptions<P = Record<string, unknown>> {
-  /** The Preact component to wrap (must be imported from .client.tsx file) */
-  component: ComponentType<P>;
+  /** The component to wrap (must be imported from .client.tsx file) */
+  component: FC<P>;
   /** The client-side bundle path using import map (e.g., '/src/ui/demo/counter.client.js') */
   clientPath: string;
   /** Rendering mode: 'hydrate' for SSR+hydration, 'render' for client-only */
@@ -54,11 +52,11 @@ export interface CreateIslandOptions<P = Record<string, unknown>> {
 }
 
 export interface IslandProps {
-  children?: ComponentChildren;
+  children?: Child;
 }
 
 /**
- * Creates a Preact Island wrapper component
+ * Creates an Island wrapper component
  *
  * @param options Island configuration
  * @returns Server-side Island component
@@ -89,19 +87,18 @@ export function createIsland<P extends Record<string, unknown>>(
   /**
    * Island wrapper component
    *
-   * Renders the Preact component on server (if mode='hydrate') and generates
-   * client-side hydration/render script
+   * Renders the component on server (if mode='hydrate') and generates
+   * the client-side render script
    */
   return function Island(props: P & IslandProps) {
     const {
       var: { nonce },
     } = useRequestContext<NonceVariablesContext>();
-    const { children, ...rest } = props as P &
-      IslandProps & { children?: ComponentChildren };
+    const { children, ...rest } = props;
     const root_id = randomUUID();
 
-    // VNode children (objects) can't be JSON-serialized or passed cross-renderer
-    // to Preact's SSR; primitive children (strings/numbers) serialize normally.
+    // VNode children (objects) can't be JSON-serialized for the client render;
+    // primitive children (strings/numbers) serialize normally.
     const isVNodeChildren =
       children !== null &&
       children !== undefined &&
@@ -111,13 +108,7 @@ export function createIsland<P extends Record<string, unknown>>(
       ? rest
       : { ...rest, ...(children !== undefined ? { children } : {}) };
 
-    // Server-side rendering: only primitive children can pass through Preact's renderer
-    const ssrProps = isVNodeChildren ? (rest as P) : (serializableProps as P);
-    const serverRenderedHTML =
-      mode === "hydrate" ? renderToString(h(Component, ssrProps)) : "";
-
     const islandScript = generateIslandScript(
-      mode,
       clientPath,
       exportName,
       root_id,
@@ -130,14 +121,11 @@ export function createIsland<P extends Record<string, unknown>>(
 
     return (
       <IslandTag>
-        {mode === "hydrate" ? (
-          <RootTag
-            id={root_id}
-            dangerouslySetInnerHTML={{ __html: serverRenderedHTML }}
-          />
-        ) : (
-          <RootTag id={root_id} />
-        )}
+        <RootTag id={root_id}>
+          {mode === "hydrate" && (
+            <Component {...(serializableProps as P)} />
+          )}
+        </RootTag>
         {isVNodeChildren && children}
         <script
           dangerouslySetInnerHTML={{ __html: islandScript }}
@@ -153,10 +141,9 @@ export function createIsland<P extends Record<string, unknown>>(
 //
 
 /**
- * Generates island script for client-side hydration or rendering
+ * Generates island script for client-side rendering
  */
 function generateIslandScript<P>(
-  mode: "hydrate" | "render",
   clientPath: string,
   exportName: string,
   rootId: string,
@@ -164,17 +151,16 @@ function generateIslandScript<P>(
   serializeProps: (props: Partial<P>) => string,
 ): string {
   const serializedProps = serializeProps(props);
-  const preactMethod = mode === "hydrate" ? "hydrate" : "render";
 
   return `
-import { ${preactMethod}, h } from "preact";
+import { jsx, render } from "hono/jsx/dom";
 import { ${exportName} } from "${clientPath}";
 const props = ${serializedProps};
 let mounted = false;
 const mount_island = () => {
   if (mounted) return;
   const el = document.getElementById("${rootId}");
-  if (el) { ${preactMethod}(h(${exportName}, props), el); mounted = true; }
+  if (el) { render(jsx(${exportName}, props), el); mounted = true; }
 };
 document.addEventListener("DOMContentLoaded", mount_island);
 document.addEventListener("htmx:load", mount_island);

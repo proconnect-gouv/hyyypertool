@@ -1,6 +1,6 @@
-/* @jsxImportSource preact */
+import { cleanup, render } from "#src/testing/island";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import { cleanup, fireEvent, render } from "@testing-library/preact";
+import { fireEvent } from "@testing-library/dom";
 import {
   afterAll,
   afterEach,
@@ -43,6 +43,6 @@ test("replaces domain:free with -domain:free when hidden", () => {
     "input[type='checkbox']",
   ) as HTMLInputElement;
 
-  fireEvent.change(checkbox, { target: { checked: false } });
+  fireEvent.input(checkbox, { target: { checked: false } });
   expect(text.value).toBe("is:pending -domain:free");
 });

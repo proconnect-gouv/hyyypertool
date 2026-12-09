@@ -1,5 +1,3 @@
-/* @jsxImportSource preact */
-
 import { MODERATION_EVENTS } from "#src/lib/moderations/event";
 import {
   validate_form_fields,
@@ -8,8 +6,8 @@ import {
 import { button } from "#src/ui/button";
 import { checkbox_group, input, input_group } from "#src/ui/form";
 import { Svg } from "#src/ui/icons/components";
+import { useState } from "hono/jsx";
 import { AUTO_GO_BACK_EVENT } from "../AutoGoBack/auto-go-back.client";
-import { useState } from "preact/hooks";
 import { MemberAndDomainPicker } from "./MemberAndDomainPicker.client";
 import { TagInput } from "./TagInput";
 import { toolbar_open } from "./toolbar-modal.signal";
@@ -137,7 +135,7 @@ export function AcceptForm({
               name={validate_form_fields.send_notification}
               type="checkbox"
               value="true"
-              defaultChecked={send_notification_default}
+              checked={send_notification_default}
               disabled={submitting}
             />
             <label

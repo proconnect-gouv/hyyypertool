@@ -1,12 +1,9 @@
-/* @jsxImportSource preact */
-
 import type { CrispOutgoingMessageType } from "#src/lib/crisp";
 import { MODERATION_EVENTS } from "#src/lib/moderations/event";
 import { button } from "#src/ui/button";
 import { Menu } from "#src/ui/menu/components";
 import { tag } from "#src/ui/tag";
-import type { RefObject } from "preact";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState, type RefObject } from "hono/jsx";
 
 //
 
@@ -225,7 +222,9 @@ function ReplyEditor({
         disabled={disabled}
         id={id}
         name="content"
-        onInput={(event) => on_input(event.currentTarget.value)}
+        onInput={(event) =>
+          on_input((event.currentTarget as HTMLTextAreaElement).value)
+        }
         onKeyDown={(event) => {
           if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey))
             return;

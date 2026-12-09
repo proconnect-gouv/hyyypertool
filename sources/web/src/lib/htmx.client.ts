@@ -2,7 +2,7 @@
  * HTMX Event Handlers for Notification System
  *
  * This module sets up event listeners for HTMX errors and dispatches
- * notifications to the Preact NotificationContainer.
+ * notifications to the NotificationContainer island.
  *
  * The NotificationContainer listens for 'notify' custom events on the window.
  */
@@ -10,7 +10,7 @@
 import { button } from "#src/ui/button";
 
 /**
- * Dispatch a notification event that the Preact NotificationContainer will handle
+ * Dispatch a notification event that the NotificationContainer island will handle
  */
 function dispatchNotification({
   detail,

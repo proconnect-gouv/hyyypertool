@@ -1,5 +1,3 @@
-/* @jsxImportSource preact */
-
 import { select } from "#src/ui/form";
 
 //

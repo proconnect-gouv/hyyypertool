@@ -1,15 +1,14 @@
-/* @jsxImportSource preact */
 /**
- * Preact CopyButton client-side component
+ * CopyButton client-side component
  */
 
 import { icon } from "#src/ui/icons";
-import { useCallback, useState } from "preact/hooks";
+import { type Child, useCallback, useState } from "hono/jsx";
 
 //
 
 interface CopyButtonClientProps {
-  children: preact.ComponentChildren;
+  children: Child;
   className: string;
   text: string;
   title?: string;

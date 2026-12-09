@@ -1,5 +1,3 @@
-/* @jsxImportSource preact */
-
 import { date_to_dom_string } from "#src/time";
 import { input } from "#src/ui/form";
 import { values_of, without } from "../../../routes/moderations/parse_q";
@@ -15,7 +13,7 @@ export function SearchDate({}: SearchDateProps) {
       type="date"
       value={values_of(parsed.value, "date").include[0] ?? ""}
       onInput={(e) => {
-        const value = e.currentTarget.value;
+        const value = (e.currentTarget as HTMLInputElement).value;
         update_q(
           (terms) => [
             ...without(terms, { key: "date", negated: false }),

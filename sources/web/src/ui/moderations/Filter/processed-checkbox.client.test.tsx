@@ -1,6 +1,6 @@
-/* @jsxImportSource preact */
+import { cleanup, render } from "#src/testing/island";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import { cleanup, fireEvent, render } from "@testing-library/preact";
+import { fireEvent } from "@testing-library/dom";
 import {
   afterAll,
   afterEach,
@@ -90,7 +90,7 @@ describe("ProcessedCheckbox", () => {
       "input[type='checkbox']",
     ) as HTMLInputElement;
 
-    fireEvent.change(checkbox, { target: { checked: true } });
+    fireEvent.input(checkbox, { target: { checked: true } });
     expect(text.value).toBe("service:App1 -type:organization_join_block");
   });
 
@@ -101,7 +101,7 @@ describe("ProcessedCheckbox", () => {
       "input[type='checkbox']",
     ) as HTMLInputElement;
 
-    fireEvent.change(checkbox, { target: { checked: false } });
+    fireEvent.input(checkbox, { target: { checked: false } });
     expect(text.value).toContain("is:pending");
   });
 });

@@ -1,16 +1,16 @@
-/* @jsxImportSource preact */
+import { cleanup, flush, render } from "#src/testing/island";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import { act, cleanup, render } from "@testing-library/preact";
+import { within } from "@testing-library/dom";
 import {
   afterAll,
   afterEach,
   beforeAll,
-  beforeEach,
   expect,
   spyOn,
   test,
   vi,
 } from "bun:test";
+import { flushSync } from "hono/jsx/dom";
 import { AUTO_GO_BACK_EVENT, AutoGoBack } from "./auto-go-back.client";
 
 //
@@ -19,10 +19,6 @@ const { advanceTimersByTime, useFakeTimers, useRealTimers } = vi;
 
 beforeAll(() => {
   GlobalRegistrator.register();
-});
-
-beforeEach(() => {
-  useFakeTimers();
 });
 
 afterEach(() => {
@@ -36,12 +32,14 @@ afterAll(() => {
 
 //
 
-test("goes back 2 seconds after the event", () => {
+test("goes back 2 seconds after the event", async () => {
   const back = spyOn(history, "back").mockImplementation(() => {});
-  const { getByText, queryByText } = render(<AutoGoBack />);
+  const { getByText, queryByText } = within(render(<AutoGoBack />).container);
+  await flush();
+  useFakeTimers();
   expect(queryByText("Retour immédiat")).toBeNull();
 
-  act(() => {
+  flushSync(() => {
     document.body.dispatchEvent(new CustomEvent(AUTO_GO_BACK_EVENT));
   });
   getByText("Retour immédiat");
@@ -53,14 +51,16 @@ test("goes back 2 seconds after the event", () => {
   back.mockRestore();
 });
 
-test("« Annuler » hides the callout and stays on the page", () => {
+test("« Annuler » hides the callout and stays on the page", async () => {
   const back = spyOn(history, "back").mockImplementation(() => {});
-  const { getByText, queryByText } = render(<AutoGoBack />);
+  const { getByText, queryByText } = within(render(<AutoGoBack />).container);
+  await flush();
+  useFakeTimers();
 
-  act(() => {
+  flushSync(() => {
     document.body.dispatchEvent(new CustomEvent(AUTO_GO_BACK_EVENT));
   });
-  act(() => {
+  flushSync(() => {
     getByText("Annuler").click();
   });
 

@@ -1,5 +1,3 @@
-/* @jsxImportSource preact */
-
 import { button } from "#src/ui/button";
 import type { ResponseTemplateDto } from "../../../routes/response-templates/get_response_templates.query";
 import { AcceptForm } from "./AcceptForm.client";

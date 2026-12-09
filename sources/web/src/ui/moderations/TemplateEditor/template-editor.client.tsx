@@ -1,5 +1,3 @@
-/* @jsxImportSource preact */
-
 import { decodeHtmlEntities, render } from "#src/lib/response-templates";
 import { callout } from "#src/ui/callout";
 import { input } from "#src/ui/form";
@@ -7,14 +5,14 @@ import { alert } from "#src/ui/notice";
 import { table } from "#src/ui/table";
 import { tabs } from "#src/ui/tabs";
 import { tag } from "#src/ui/tag";
+import { useEffect, useRef, type RefObject } from "hono/jsx";
 import {
   batch,
+  computed,
   type ReadonlySignal,
   type Signal,
-  useComputed,
-  useSignal,
-} from "@preact/signals";
-import { useEffect, useRef } from "preact/hooks";
+  signal,
+} from "hono/jsx/signal";
 import { AVAILABLE_VARIABLES, SAMPLE_DATA } from "./render";
 
 //
@@ -42,22 +40,22 @@ export function TemplateEditor({
   initialEndUserReason = "",
   initialAllowEditing = false,
 }: TemplateEditorProps) {
-  const template = useSignal(decodeHtmlEntities(initialTemplate));
-  const labelSignal = useSignal(initialLabel);
-  const sampleData = useSignal({ ...SAMPLE_DATA });
-  const showSampleEditor = useSignal(false);
-  const activeTab = useSignal<"editor" | "preview">("editor");
-  const labelError = useSignal("");
-  const contentError = useSignal("");
+  const template = signal(decodeHtmlEntities(initialTemplate));
+  const labelSignal = signal(initialLabel);
+  const sampleData = signal({ ...SAMPLE_DATA });
+  const showSampleEditor = signal(false);
+  const activeTab = signal<"editor" | "preview">("editor");
+  const labelError = signal("");
+  const contentError = signal("");
   const labelInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  const endUserReasonSignal = useSignal(initialEndUserReason);
-  const endUserReasonError = useSignal("");
+  const endUserReasonSignal = signal(initialEndUserReason);
+  const endUserReasonError = signal("");
   const endUserReasonInputRef = useRef<HTMLInputElement>(null);
-  const allowEditingSignal = useSignal(initialAllowEditing ?? false);
+  const allowEditingSignal = signal(initialAllowEditing ?? false);
 
-  const renderResult = useComputed(() =>
+  const renderResult = computed(() =>
     render(template.value, sampleData.value),
   );
 
@@ -192,7 +190,7 @@ export function TemplateEditor({
 
       <details
         open={showSampleEditor.value}
-        onToggle={(e) =>
+        onToggle={(e: Event) =>
           (showSampleEditor.value = (e.target as HTMLDetailsElement).open)
         }
       >
@@ -210,7 +208,7 @@ export function TemplateEditor({
 function TitleInput(props: {
   label: Signal<string>;
   error: Signal<string>;
-  inputRef: preact.RefObject<HTMLInputElement | null>;
+  inputRef: RefObject<HTMLInputElement | null>;
 }) {
   const { label: labelSignal, error, inputRef } = props;
   return (
@@ -230,8 +228,9 @@ function TitleInput(props: {
         placeholder={"Titre du template"}
         id="template-label"
         onInput={(e) => {
-          labelSignal.value = e.currentTarget.value;
-          if (e.currentTarget.value.trim()) error.value = "";
+          const { value } = e.currentTarget as HTMLInputElement;
+          labelSignal.value = value;
+          if (value.trim()) error.value = "";
         }}
         ref={inputRef}
         type="text"
@@ -249,7 +248,7 @@ function TitleInput(props: {
 function EndUserReasonInput(props: {
   value: Signal<string>;
   error: Signal<string>;
-  inputRef: preact.RefObject<HTMLInputElement | null>;
+  inputRef: RefObject<HTMLInputElement | null>;
 }) {
   const { value: valueSignal, error, inputRef } = props;
   return (
@@ -261,8 +260,9 @@ function EndUserReasonInput(props: {
         })}
         id="template-refusal-reason"
         onInput={(e) => {
-          valueSignal.value = e.currentTarget.value;
-          if (e.currentTarget.value.trim()) error.value = "";
+          const { value } = e.currentTarget as HTMLInputElement;
+          valueSignal.value = value;
+          if (value.trim()) error.value = "";
         }}
         type="text"
         value={valueSignal.value}
@@ -280,7 +280,7 @@ function EndUserReasonInput(props: {
 
 interface TemplateEditorPanelProps {
   template: Signal<string>;
-  textareaRef: preact.RefObject<HTMLTextAreaElement | null>;
+  textareaRef: RefObject<HTMLTextAreaElement | null>;
   error: Signal<string>;
 }
 
@@ -331,9 +331,10 @@ function TemplateEditorPanel({
       <textarea
         class={input({ intent: error.value ? "error" : undefined })}
         id="template-input"
-        onChange={(e) => {
-          template.value = e.currentTarget.value;
-          if (e.currentTarget.value.trim()) error.value = "";
+        onInput={(e) => {
+          const { value } = e.currentTarget as HTMLTextAreaElement;
+          template.value = value;
+          if (value.trim()) error.value = "";
         }}
         placeholder="Bonjour ${ given_name } ${ family_name },&#10;&#10;Votre demande pour ${ organization_name } a été traitée."
         ref={textareaRef}
@@ -411,7 +412,12 @@ function SampleDataEditor({ sampleData }: SampleDataEditorProps) {
                   type="text"
                   class={input()}
                   value={sampleData.value[v.key]}
-                  onInput={(e) => handleInput(v.key, e.currentTarget.value)}
+                  onInput={(e) =>
+                    handleInput(
+                      v.key,
+                      (e.currentTarget as HTMLInputElement).value,
+                    )
+                  }
                 />
               </td>
             </tr>
@@ -431,7 +437,7 @@ function AllowEditingToggle({ value }: { value: Signal<boolean> }) {
       <button
         type="button"
         role="switch"
-        aria-checked={value.value}
+        aria-checked={value.value ? "true" : "false"}
         id="allow-editing"
         onClick={() => (value.value = !value.value)}
         class={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${

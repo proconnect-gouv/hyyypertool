@@ -324,7 +324,7 @@ Our codebase uses file suffixes to indicate the **purpose** of code. This makes 
 | ---------------------------- | ----------------------- | ------------------------------------ | -------------------------- |
 | `index.ts` / `index.tsx`     | Route handler (Hono)    | `routes/users/:id/index.tsx`         | Route tests, HTTP + DB     |
 | `.query.ts`                  | SQL query (Drizzle)     | `get_moderations_list.query.ts`      | Integration tests, real DB |
-| `.client.ts` / `.client.tsx` | Preact island (browser) | `search-email.client.tsx`            | DOM tests                  |
+| `.client.ts` / `.client.tsx` | Island (browser)        | `search-email.client.tsx`            | DOM tests                  |
 | `.mapper.ts`                 | Data transformation     | `moderation_type.mapper.ts`          | Unit tests, colocated      |
 | `.test.ts`                   | Test file               | `get_moderations_list.query.test.ts` | Colocated with source      |
 
@@ -379,12 +379,11 @@ export async function get_moderations_list(
 }
 ```
 
-**Preact Island** (`.client.tsx`):
+**Island** (`.client.tsx`, no JSX pragma: the server renders it with `hono/jsx`, the browser with `hono/jsx/dom`):
 
 ```typescript
 // sources/web/src/routes/moderations/search-email.client.tsx
-/* @jsxImportSource preact */
-import { signal } from "@preact/signals";
+import { signal } from "hono/jsx/signal";
 
 const searchEmail = signal("");
 
@@ -393,7 +392,7 @@ export function SearchEmail() {
     <input
       value={searchEmail}
       onInput={(e) => {
-        searchEmail.value = e.currentTarget.value;
+        searchEmail.value = (e.currentTarget as HTMLInputElement).value;
         // Trigger HTMX search
         htmx.ajax("GET", "/moderations", {
           target: "#moderations-table",
@@ -405,6 +404,8 @@ export function SearchEmail() {
   );
 }
 ```
+
+Hooks come from `hono/jsx`. Inside a component, `signal()`/`computed()`/`effect()` persist by call order: never call them in a condition or loop. DOM updates flush on a microtask: tests render with `#src/testing/island` and `await flush()` or `waitFor` before asserting.
 
 **Pure mapper** (`.mapper.ts`):
 
@@ -427,7 +428,7 @@ export function moderation_type_to_label(type: ModerationType): string {
 
 - Use `index.ts` / `index.tsx` when: Exporting a Hono router as the feature entry point
 - Use `.query.ts` when: Writing SQL queries with Drizzle (prefer colocated with route)
-- Use `.client.tsx` when: Creating Preact components that run in the browser
+- Use `.client.tsx` when: Creating `hono/jsx` components that run in the browser
 - Use `.mapper.ts` when: Transforming data between formats (pure function)
 - Use `.test.ts` when: Writing tests (colocate next to source file)
 
@@ -499,7 +500,7 @@ Tests live **next to source files**, not in separate `/tests/` tree:
 
 - **Route handler**: `index.ts` with `new Hono()` - loads data, renders page
 - **Feature query**: Colocated `.query.ts` file - direct async function
-- **Client interaction**: Colocated `.client.tsx` file - Preact island
+- **Client interaction**: Colocated `.client.tsx` file - island
 
 **When shared across 3+ routes**: Move to `#src/lib/{domain}/` or `#src/queries/{domain}/` (legacy pattern).
 
@@ -536,7 +537,7 @@ import { OrganizationsRepo } from "#src/shared/db/organizations.repo";
    - Colocate `.query.ts` file in route folder
 
 3. **Is it a client interaction?**
-   - Use `.client.tsx` Preact island
+   - Use `.client.tsx` island
 
 4. **Is it data transformation?**
    - Use `.mapper.ts` - colocated with feature
