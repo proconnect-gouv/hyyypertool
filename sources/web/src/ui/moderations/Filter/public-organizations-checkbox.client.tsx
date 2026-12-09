@@ -1,5 +1,3 @@
-/* @jsxImportSource preact */
-
 import { VisibilityTag } from "./visibility-tag";
 import {
   type Qualifier,

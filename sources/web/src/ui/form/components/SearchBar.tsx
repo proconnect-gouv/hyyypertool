@@ -1,4 +1,3 @@
-/* @jsxImportSource preact */
 import { icon } from "#src/ui/icons";
 import { search_bar } from "../index";
 

@@ -3,6 +3,7 @@
  */
 
 import { describe, expect, test } from "bun:test";
+import type { Child } from "hono/jsx";
 import { RequestContext } from "hono/jsx-renderer";
 import { renderToString } from "hono/jsx/dom/server";
 import { createIsland } from "./factory";
@@ -12,7 +13,7 @@ const withContext = (node: any) => (
   <RequestContext.Provider value={fakeContext}>{node}</RequestContext.Provider>
 );
 
-// Mock Preact components for testing
+// Components for testing
 function TestComponent({
   message = "Hello",
   count = 0,
@@ -33,7 +34,7 @@ function WithChildrenComponent({
   children,
 }: {
   label?: string;
-  children?: import("preact").ComponentChildren;
+  children?: Child;
 }) {
   return (
     <div>
@@ -49,19 +50,6 @@ function NoPropsComponent() {
 
 describe("createIsland", () => {
   describe("hydrate mode", () => {
-    test("uses hydrate() in client script", () => {
-      const Island = createIsland({
-        component: TestComponent,
-        clientPath: "/assets/test.client.js",
-        mode: "hydrate",
-      });
-
-      const html = renderToString(withContext(<Island />));
-
-      expect(html).toContain('import { hydrate, h } from "preact"');
-      expect(html).toContain("hydrate(");
-    });
-
     test("pre-renders component with props", () => {
       const Island = createIsland({
         component: TestComponent,
@@ -103,9 +91,8 @@ describe("createIsland", () => {
 
       const html = renderToString(withContext(<Island />));
 
-      expect(html).toContain('import { render, h } from "preact"');
+      expect(html).toContain('import { jsx, render } from "hono/jsx/dom"');
       expect(html).toContain("render(");
-      expect(html).not.toContain("hydrate(");
     });
   });
 
@@ -121,7 +108,7 @@ describe("createIsland", () => {
       const html = renderToString(withContext(<Island />));
 
       expect(html).toContain("import { CustomExportName } from");
-      expect(html).toContain("h(CustomExportName, props)");
+      expect(html).toContain("jsx(CustomExportName, props)");
     });
 
     test("uses custom tag names", () => {
@@ -389,7 +376,7 @@ describe("createIsland", () => {
         ),
       );
 
-      // server: inner island SSR-renders its Preact component — text is in the HTML
+      // server: inner island SSR-renders its component — text is in the HTML
       expect(html).toContain("inner-label");
       expect(html).toContain("leaf text");
 

@@ -1,7 +1,7 @@
 /**
  * CopyButton Island Component (Server-side)
  *
- * Renders a Preact-powered copy button that hydrates on the client
+ * Renders a copy button that hydrates on the client
  */
 
 import { createIsland } from "#src/lib/create-island";

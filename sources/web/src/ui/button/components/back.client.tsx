@@ -1,4 +1,4 @@
-/* @jsxImportSource preact */
+//
 
 import { button } from "#src/ui/button";
 import { Svg } from "#src/ui/icons/components";

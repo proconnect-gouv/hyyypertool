@@ -51,8 +51,6 @@
   },
   "dependencies": {
     "@gouvfr/dsfr": "1.15.4",
-    "@preact/signals": "2.11.4",
-    "@preact/signals-core": "1.14.5",
     "@tsconfig/bun": "1.0.12",
     "@~/bin": "workspace:*",
     "animate.css": "4.1.1",
@@ -61,16 +59,15 @@
     "htmx-ext-sse": "2.2.4",
     "htmx.org": "2.0.11",
     "nprogress": "0.2.0",
-    "preact": "11.2.0",
     "tsx": "4.23.15",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@testing-library/preact": "3.2.6",
+    "@testing-library/dom": "10.4.2",
     "@types/bun": "1.4.5",
     "@~/hyyyperbase": "workspace:*",
     "@~/identite-proconnect": "workspace:*",
-    "hono": "4.13.20",
+    "hono": "5.0.0",
     "htmx-ext-debug": "2.0.2",
     "prettier": "3.9.10",
     "prettier-plugin-gherkin": "4.0.0",

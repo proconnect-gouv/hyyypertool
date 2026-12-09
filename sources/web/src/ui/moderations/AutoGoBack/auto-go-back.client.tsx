@@ -1,8 +1,6 @@
-/* @jsxImportSource preact */
-
 import { button } from "#src/ui/button";
 import { callout } from "#src/ui/callout";
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "hono/jsx";
 
 //
 

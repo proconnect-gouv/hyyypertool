@@ -1,8 +1,10 @@
 //
 
+import { zValidator } from "@hono/zod-validator";
 import { CrispMessageSchema, type CrispMessageWire } from "#src/lib/crisp";
 import type { AppContext } from "#src/middleware/context";
 import { Hono } from "hono";
+import { z } from "zod";
 import {
   crisp_messages_batch,
   seeded_crisp_messages,
@@ -103,19 +105,27 @@ export default new Hono<AppContext>()
 
   .post(
     "/v1/website/:website_id/conversation/:session_id/message",
+    zValidator(
+      "json",
+      z.object({
+        content: z.string(),
+        type: z.enum(["note", "text"]),
+        user: z.object({ nickname: z.string() }),
+      }),
+    ),
     async (c) => {
       const { website_id, session_id } = c.req.param();
-      const body = await c.req.json().catch(() => ({}));
+      const { content, type, user } = c.req.valid("json");
       const conversation = get_conversation(website_id, session_id);
       const fingerprint = Date.now();
       conversation.messages.push({
-        content: String(body.content ?? ""),
+        content,
         fingerprint,
         from: "operator",
         session_id,
         timestamp: fingerprint,
-        type: body.type === "note" ? "note" : "text",
-        user: { nickname: String(body.user?.nickname ?? "") },
+        type,
+        user: { nickname: user.nickname },
         website_id,
       });
       return c.json({ data: { fingerprint } });

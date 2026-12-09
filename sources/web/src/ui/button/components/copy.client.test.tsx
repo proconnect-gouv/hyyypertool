@@ -1,6 +1,6 @@
-/* @jsxImportSource preact */
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import { cleanup, render, waitFor } from "@testing-library/preact";
+import { cleanup, render } from "#src/testing/island";
+import { waitFor } from "@testing-library/dom";
 import {
   afterAll,
   afterEach,

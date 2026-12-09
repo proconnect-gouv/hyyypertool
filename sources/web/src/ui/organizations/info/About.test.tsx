@@ -64,7 +64,7 @@ test("render about section", async () => {
           <x-copy-button-island
             ><x-copy-button-root id="test-uuid-1"></x-copy-button-root>
             <script defer="" nonce="" type="module">
-              import { render, h } from "preact";
+              import { jsx, render } from "hono/jsx/dom";
               import { CopyButtonClient } from "/src/ui/button/components/copy.client.js";
               const props = {
                 className:
@@ -77,7 +77,7 @@ test("render about section", async () => {
                 if (mounted) return;
                 const el = document.getElementById("test-uuid-1");
                 if (el) {
-                  render(h(CopyButtonClient, props), el);
+                  render(jsx(CopyButtonClient, props), el);
                   mounted = true;
                 }
               };
@@ -100,7 +100,7 @@ test("render about section", async () => {
             ><x-copy-button-island
               ><x-copy-button-root id="test-uuid-2"></x-copy-button-root>
               <script defer="" nonce="" type="module">
-                import { render, h } from "preact";
+                import { jsx, render } from "hono/jsx/dom";
                 import { CopyButtonClient } from "/src/ui/button/components/copy.client.js";
                 const props = {
                   className:
@@ -113,7 +113,7 @@ test("render about section", async () => {
                   if (mounted) return;
                   const el = document.getElementById("test-uuid-2");
                   if (el) {
-                    render(h(CopyButtonClient, props), el);
+                    render(jsx(CopyButtonClient, props), el);
                     mounted = true;
                   }
                 };

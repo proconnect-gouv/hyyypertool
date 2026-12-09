@@ -1,5 +1,3 @@
-/* @jsxImportSource preact */
-
 import { icon } from "#src/ui/icons";
 import { tag } from "#src/ui/tag";
 
@@ -24,7 +22,9 @@ export function VisibilityTag({
         checked={visible}
         class="sr-only"
         type="checkbox"
-        onChange={(e) => on_change(e.currentTarget.checked)}
+        onInput={(e) =>
+          on_change((e.currentTarget as HTMLInputElement).checked)
+        }
       />
       <svg
         aria-hidden="true"
