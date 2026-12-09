@@ -122,9 +122,7 @@ export function createIsland<P extends Record<string, unknown>>(
     return (
       <IslandTag>
         <RootTag id={root_id}>
-          {mode === "hydrate" && (
-            <Component {...(serializableProps as P)} />
-          )}
+          {mode === "hydrate" && <Component {...(serializableProps as P)} />}
         </RootTag>
         {isVNodeChildren && children}
         <script

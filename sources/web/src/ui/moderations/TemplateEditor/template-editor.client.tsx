@@ -55,9 +55,7 @@ export function TemplateEditor({
   const endUserReasonInputRef = useRef<HTMLInputElement>(null);
   const allowEditingSignal = signal(initialAllowEditing ?? false);
 
-  const renderResult = computed(() =>
-    render(template.value, sampleData.value),
-  );
+  const renderResult = computed(() => render(template.value, sampleData.value));
 
   useEffect(() => {
     const form = textareaRef.current?.closest("form") as HTMLFormElement | null;

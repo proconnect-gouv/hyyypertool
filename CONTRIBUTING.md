@@ -320,13 +320,13 @@ Our codebase uses file suffixes to indicate the **purpose** of code. This makes 
 
 ### File Suffixes That Actually Exist
 
-| Suffix                       | Contains                | Example                              | Testing Strategy           |
-| ---------------------------- | ----------------------- | ------------------------------------ | -------------------------- |
-| `index.ts` / `index.tsx`     | Route handler (Hono)    | `routes/users/:id/index.tsx`         | Route tests, HTTP + DB     |
-| `.query.ts`                  | SQL query (Drizzle)     | `get_moderations_list.query.ts`      | Integration tests, real DB |
-| `.client.ts` / `.client.tsx` | Island (browser)        | `search-email.client.tsx`            | DOM tests                  |
-| `.mapper.ts`                 | Data transformation     | `moderation_type.mapper.ts`          | Unit tests, colocated      |
-| `.test.ts`                   | Test file               | `get_moderations_list.query.test.ts` | Colocated with source      |
+| Suffix                       | Contains             | Example                              | Testing Strategy           |
+| ---------------------------- | -------------------- | ------------------------------------ | -------------------------- |
+| `index.ts` / `index.tsx`     | Route handler (Hono) | `routes/users/:id/index.tsx`         | Route tests, HTTP + DB     |
+| `.query.ts`                  | SQL query (Drizzle)  | `get_moderations_list.query.ts`      | Integration tests, real DB |
+| `.client.ts` / `.client.tsx` | Island (browser)     | `search-email.client.tsx`            | DOM tests                  |
+| `.mapper.ts`                 | Data transformation  | `moderation_type.mapper.ts`          | Unit tests, colocated      |
+| `.test.ts`                   | Test file            | `get_moderations_list.query.test.ts` | Colocated with source      |
 
 **Note**: `.rules.ts`, `.workflow.ts`, `.validation.ts`, `.router.ts` are NOT currently used in the codebase. Avoid creating them.
 
