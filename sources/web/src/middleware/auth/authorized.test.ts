@@ -75,14 +75,14 @@ test("should stop disabled database users", async () => {
   expect(await res.text()).toContain("Accès Non Autorisé");
 });
 
-test("should log out and redirect any anonymous user", async () => {
+test("should log out any anonymous user and keep the asked page for after login", async () => {
   const session = { deleteSession: mock() };
   const app = new Hono()
     .onError((e) => {
       throw e;
     })
-    .get(
-      "/",
+    .all(
+      "/users/42",
       jsxRenderer(),
       set_nonce("nonce"),
       set_session(session),
@@ -90,21 +90,27 @@ test("should log out and redirect any anonymous user", async () => {
       async ({ text }) => text("✅"),
     );
 
-  const res = await app.request("/");
+  const get = await app.request("/users/42?page=2");
+  const post = await app.request("/users/42", { method: "POST" });
 
-  expect(res.status).toBe(302);
-  expect(await res.text()).toBe("");
+  expect({
+    get: { location: get.headers.get("location"), status: get.status },
+    post: { location: post.headers.get("location"), status: post.status },
+  }).toEqual({
+    get: { location: "/?redirect_to=%2Fusers%2F42%3Fpage%3D2", status: 302 },
+    post: { location: "/", status: 302 },
+  });
   expect(session.deleteSession).toHaveBeenCalled();
 });
 
-test("should log out and redirect hx-request", async () => {
+test("should log out hx-request and keep the current page for after login", async () => {
   const session = { deleteSession: mock() };
   const app = new Hono()
     .onError((e) => {
       throw e;
     })
     .get(
-      "/",
+      "/users/42/moderations",
       jsxRenderer(),
       set_nonce("nonce"),
       set_session(session),
@@ -112,15 +118,18 @@ test("should log out and redirect hx-request", async () => {
       async ({ text }) => text("✅"),
     );
 
-  const res = await app.request("/", {
-    headers: new Headers({ "hx-request": "true" }),
+  const res = await app.request("/users/42/moderations", {
+    headers: new Headers({
+      "hx-current-url": "http://localhost/users/42?page=2",
+      "hx-request": "true",
+    }),
   });
 
   expect(res.status).toBe(401);
   expect(await res.text()).toBe("Unauthorized");
-  expect(await res.headers.toJSON()).toEqual({
+  expect(await res.headers.toJSON()).toMatchObject({
     "content-type": "text/plain; charset=UTF-8",
-    "hx-location": "/",
+    "hx-location": "/?redirect_to=%2Fusers%2F42%3Fpage%3D2",
   });
   expect(session.deleteSession).toHaveBeenCalled();
 });

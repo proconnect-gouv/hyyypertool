@@ -8,11 +8,10 @@ import {
   count_siren_siblings,
   type GetOrganizationMemberDto,
 } from "#src/queries/organizations";
-import { button } from "#src/ui/button";
 import { Actions } from "#src/ui/moderations/Actions";
 
-import { Svg } from "#src/ui/icons/components";
-import { AutoGoBackIsland } from "#src/ui/moderations/AutoGoBack";
+import { BackButton } from "#src/ui/button/components";
+import { AutoGoBack } from "#src/ui/moderations/AutoGoBack";
 import { DomainsByOrganization } from "#src/ui/moderations/DomainsByOrganization";
 import { Header } from "#src/ui/moderations/Header";
 import { OrganizationsByUser } from "#src/ui/moderations/OrganizationsByUser";
@@ -75,19 +74,9 @@ async function ModerationPageContent() {
 
   return (
     <main class="container mx-auto my-12 px-4">
-      <button
-        onclick="history.back()"
-        class={button({
-          icon: "left",
-          type: "tertiary",
-          size: "sm",
-        })}
-      >
-        <Svg name="arrow-go-back" />
-        retour
-      </button>
+      <BackButton />
 
-      <AutoGoBackIsland />
+      <AutoGoBack />
 
       <hr class="border-none py-3" />
 

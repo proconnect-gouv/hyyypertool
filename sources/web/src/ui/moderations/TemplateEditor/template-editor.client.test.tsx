@@ -1,14 +1,16 @@
-/* @jsxImportSource preact */
+import { cleanup, flush, render as render_island } from "#src/testing/island";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import {
-  cleanup,
-  fireEvent,
-  render,
-  waitFor,
-  within,
-} from "@testing-library/preact";
+import { fireEvent, waitFor, within } from "@testing-library/dom";
 import { afterAll, afterEach, beforeAll, expect, test } from "bun:test";
+import type { Child } from "hono/jsx";
 import { TemplateEditor } from "./template-editor.client";
+
+//
+
+const render = (node: Child) => {
+  const { container } = render_island(node);
+  return { container, ...within(container) };
+};
 
 //
 
@@ -129,6 +131,7 @@ test("shows content error when submitting with empty content", async () => {
       <TemplateEditor initialLabel="My Template" />
     </form>,
   );
+  await flush();
 
   container
     .querySelector("form")!
@@ -143,6 +146,7 @@ test("shows label error when submitting with empty label", async () => {
       <TemplateEditor initialTemplate="Some content" />
     </form>,
   );
+  await flush();
 
   container
     .querySelector("form")!
@@ -157,6 +161,7 @@ test("shows both errors when submitting with empty label and content", async () 
       <TemplateEditor />
     </form>,
   );
+  await flush();
 
   container
     .querySelector("form")!
@@ -172,6 +177,7 @@ test("clears content error when user types in textarea", async () => {
       <TemplateEditor initialLabel="My Template" />
     </form>,
   );
+  await flush();
 
   container
     .querySelector("form")!
@@ -182,7 +188,8 @@ test("clears content error when user types in textarea", async () => {
   const textarea = within(
     getByRole("tabpanel", { name: "Modifier" }),
   ).getByRole("textbox") as HTMLTextAreaElement;
-  fireEvent.change(textarea, { target: { value: "Some content" } });
+  fireEvent.input(textarea, { target: { value: "Some content" } });
+  await flush();
 
   await waitFor(
     () => {
@@ -198,6 +205,7 @@ test("clears label error when user types in title input", async () => {
       <TemplateEditor initialTemplate="Some content" />
     </form>,
   );
+  await flush();
 
   container
     .querySelector("form")!
@@ -207,6 +215,7 @@ test("clears label error when user types in title input", async () => {
 
   const titleInput = getByLabelText("Titre du template") as HTMLInputElement;
   fireEvent.input(titleInput, { target: { value: "My Title" } });
+  await flush();
 
   await waitFor(
     () => {

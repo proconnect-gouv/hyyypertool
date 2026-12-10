@@ -1,7 +1,7 @@
-/* @jsxImportSource preact */
 import { MODERATION_EVENTS } from "#src/lib/moderations/event";
+import { cleanup, render } from "#src/testing/island";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import { cleanup, fireEvent, render, waitFor } from "@testing-library/preact";
+import { fireEvent, waitFor } from "@testing-library/dom";
 import { afterAll, afterEach, beforeAll, expect, mock, test } from "bun:test";
 import { AcceptForm } from "./AcceptForm.client";
 import { toolbar_open } from "./toolbar-modal.signal";

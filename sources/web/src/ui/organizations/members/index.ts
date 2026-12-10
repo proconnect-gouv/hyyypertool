@@ -45,4 +45,4 @@ export function hx_get_members_table_props(organization_id: number) {
   };
 }
 
-export { SelectAllMembersIsland } from "./SelectAllMembersIsland";
+export { SelectAllMembers } from "./select-all-members.client";

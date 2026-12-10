@@ -51,10 +51,12 @@ export function authorized() {
         c.var.session.deleteSession();
         if (is_htmx_request(c.req.raw)) {
           return c.text("Unauthorized", 401, {
-            "HX-Location": "/",
+            "HX-Location": login_page(c.req.header("HX-Current-URL")),
           } as HtmxHeader);
         }
-        return c.redirect("/");
+        return c.redirect(
+          login_page(c.req.method === "GET" ? c.req.url : undefined),
+        );
       }
 
       const { sub, email } = userinfo;
@@ -105,6 +107,13 @@ export function editor_guard() {
 }
 
 //
+
+function login_page(asked_url: string | undefined) {
+  const asked = URL.parse(asked_url ?? "");
+  if (!asked) return "/";
+  const { pathname, search } = asked;
+  return `/?${new URLSearchParams({ redirect_to: `${pathname}${search}` })}`;
+}
 
 async function find_by_sub_email_pair(
   db: HyyyperPgDatabase,

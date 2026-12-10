@@ -1,11 +1,9 @@
-/* @jsxImportSource preact */
-
 import {
   validate_add_member,
   validate_form_fields,
 } from "#src/lib/moderations/schema";
 import { checkbox_group, input, radio_group } from "#src/ui/form";
-import { useCallback, useState } from "preact/hooks";
+import { useCallback, useState } from "hono/jsx";
 
 //
 
@@ -52,7 +50,7 @@ export function MemberAndDomainPicker({
 
   return (
     <>
-      <div class="mb-5">
+      <div class="mb-5" key="add_member_internal">
         <div class={radio_group().base()}>
           <input
             class={input()}
@@ -73,7 +71,7 @@ export function MemberAndDomainPicker({
 
       {is_internal && domain_checkbox}
 
-      <div class="mb-5">
+      <div class="mb-5" key="add_member_external">
         <div class={radio_group().base()}>
           <input
             class={input()}

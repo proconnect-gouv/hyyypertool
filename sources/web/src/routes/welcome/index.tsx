@@ -2,6 +2,7 @@
 
 import { RootLayout, ThemeToggle } from "#src/layouts";
 import type { AppContext } from "#src/middleware/context";
+import { z_same_origin_path } from "#src/schema";
 import { connect, connect_group, CONNECT_LOGO_URL } from "#src/ui/connect";
 import { hyyyperdate, load_hyyyperday, paris_date } from "#src/ui/hyyyperdays";
 import { visually_hidden } from "#src/ui/visually_hidden";
@@ -15,6 +16,7 @@ import { z } from "zod";
 
 const query_schema = z.object({
   hyyyperdate: hyyyperdate.optional().catch(undefined),
+  redirect_to: z_same_origin_path.optional().catch(undefined),
 });
 
 //
@@ -24,11 +26,13 @@ export default new Hono<AppContext>().get(
   jsxRenderer(RootLayout),
   zValidator("query", query_schema),
   async function GET({ env, redirect, render, req, var: { nonce, userinfo } }) {
+    const { hyyyperdate: date = paris_date(new Date()), redirect_to } =
+      req.valid("query");
+
     if (userinfo) {
-      return redirect(urls.moderations.$url().pathname);
+      return redirect(redirect_to ?? urls.moderations.$url().pathname);
     }
 
-    const { hyyyperdate: date = paris_date(new Date()) } = req.valid("query");
     const { entry, HyyyperDay } = await load_hyyyperday(date);
 
     return render(
@@ -45,6 +49,9 @@ export default new Hono<AppContext>().get(
           <div class="animated delay-2s fadeInLeftBig flex flex-col items-center">
             <button class="agentconnect-button"></button>
             <form method="post" action={urls.auth.login.$url().pathname}>
+              {redirect_to && (
+                <input name="redirect_to" type="hidden" value={redirect_to} />
+              )}
               <div class={connect_group()}>
                 <button
                   class={connect().base()}

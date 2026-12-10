@@ -96,14 +96,13 @@ export function RootLayout({ children }: PropsWithChildren) {
         <script nonce="${nonce}" type="importmap">
           {
             "imports": {
-              "@preact/signals-core": "${config.ASSETS_PATH}/node_modules/@preact/signals-core/dist/signals-core.module.js",
-              "@preact/signals": "${config.ASSETS_PATH}/node_modules/@preact/signals/dist/signals.module.js",
               "/src/": "${config.PUBLIC_ASSETS_PATH}/",
               "#src/config": "${config.ASSETS_PATH}/bundle/config.js",
-              "preact": "${config.ASSETS_PATH}/node_modules/preact/dist/preact.mjs",
-              "preact/hooks": "${config.ASSETS_PATH}/node_modules/preact/hooks/dist/hooks.mjs",
-              "preact/jsx-runtime": "${config.ASSETS_PATH}/node_modules/preact/jsx-runtime/dist/jsxRuntime.mjs",
-              "preact/jsx-dev-runtime": "${config.ASSETS_PATH}/node_modules/preact/jsx-runtime/dist/jsxRuntime.mjs"
+              "hono/jsx": "${config.ASSETS_PATH}/node_modules/hono/dist/jsx/dom/index.js",
+              "hono/jsx/dom": "${config.ASSETS_PATH}/node_modules/hono/dist/jsx/dom/index.js",
+              "hono/jsx/jsx-dev-runtime": "${config.ASSETS_PATH}/node_modules/hono/dist/jsx/dom/jsx-dev-runtime.js",
+              "hono/jsx/jsx-runtime": "${config.ASSETS_PATH}/node_modules/hono/dist/jsx/dom/jsx-runtime.js",
+              "hono/jsx/signal": "${config.ASSETS_PATH}/node_modules/hono/dist/jsx/signal/index.js"
             }
           }
         </script>
@@ -204,6 +203,12 @@ export function RootLayout({ children }: PropsWithChildren) {
         defer
         nonce="${nonce}"
         src="${config.PUBLIC_ASSETS_PATH}/lib/htmx.client.js"
+        type="module"
+      ></script>
+      <script
+        defer
+        nonce="${nonce}"
+        src="${config.PUBLIC_ASSETS_PATH}/lib/island/boot.client.js"
         type="module"
       ></script>
 

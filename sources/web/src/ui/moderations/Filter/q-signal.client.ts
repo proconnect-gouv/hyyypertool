@@ -1,4 +1,4 @@
-import { computed, signal } from "@preact/signals";
+import { computed, signal } from "hono/jsx/signal";
 import {
   parse_q,
   serialize_q,

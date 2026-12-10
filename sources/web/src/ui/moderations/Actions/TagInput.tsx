@@ -1,5 +1,3 @@
-/* @jsxImportSource preact */
-
 import { validate_form_fields } from "#src/lib/moderations/schema";
 import { tags_group } from "#src/ui/form";
 import { tag } from "#src/ui/tag";

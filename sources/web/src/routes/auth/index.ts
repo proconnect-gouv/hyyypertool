@@ -7,7 +7,7 @@ import type {
   UserInfoVariablesContext,
 } from "#src/middleware/auth";
 import type { SessionContext } from "#src/middleware/session";
-import { MfaAcrValueSchema } from "#src/schema";
+import { MfaAcrValueSchema, z_same_origin_path } from "#src/schema";
 import { urls } from "#src/urls";
 import { zValidator } from "@hono/zod-validator";
 import { Hono } from "hono";
@@ -46,47 +46,56 @@ export default new Hono<
   //
 
   .use("*", agentconnect())
-  .post("/login", async function POST(c) {
-    const session = c.get("session");
-    const { req, redirect, get } = c;
+  .post(
+    "/login",
+    zValidator(
+      "form",
+      z.object({ redirect_to: z_same_origin_path.optional().catch(undefined) }),
+    ),
+    async function POST(c) {
+      const session = c.get("session");
+      const { req, redirect, get } = c;
+      const { redirect_to } = req.valid("form");
 
-    const config = get("oidc_config");
-    const state = randomState();
-    const nonce = randomNonce();
+      const config = get("oidc_config");
+      const state = randomState();
+      const nonce = randomNonce();
 
-    const redirect_uri = get_redirect_uri(req.url, c.env.HOST);
+      const redirect_uri = get_redirect_uri(req.url, c.env.HOST);
 
-    session.set("state", state);
-    session.set("nonce", nonce);
+      session.set("state", state);
+      session.set("nonce", nonce);
+      session.set("redirect_to", redirect_to);
 
-    const redirectUrl = buildAuthorizationUrl(config, {
-      claims: JSON.stringify({
-        id_token: {
-          acr: {
-            essential: true,
-            values: [
-              MfaAcrValueSchema.enum["eidas0-mfa"],
-              MfaAcrValueSchema.enum["eidas1-mfa"],
-              MfaAcrValueSchema.enum.eidas2,
-              MfaAcrValueSchema.enum.eidas3,
-              MfaAcrValueSchema.enum[
-                "https://proconnect.gouv.fr/assurance/consistency-checked-2fa"
+      const redirectUrl = buildAuthorizationUrl(config, {
+        claims: JSON.stringify({
+          id_token: {
+            acr: {
+              essential: true,
+              values: [
+                MfaAcrValueSchema.enum["eidas0-mfa"],
+                MfaAcrValueSchema.enum["eidas1-mfa"],
+                MfaAcrValueSchema.enum.eidas2,
+                MfaAcrValueSchema.enum.eidas3,
+                MfaAcrValueSchema.enum[
+                  "https://proconnect.gouv.fr/assurance/consistency-checked-2fa"
+                ],
+                MfaAcrValueSchema.enum[
+                  "https://proconnect.gouv.fr/assurance/self-asserted-2fa"
+                ],
               ],
-              MfaAcrValueSchema.enum[
-                "https://proconnect.gouv.fr/assurance/self-asserted-2fa"
-              ],
-            ],
+            },
           },
-        },
-      }),
-      nonce,
-      redirect_uri,
-      scope: c.env.AGENTCONNECT_OIDC_SCOPE,
-      state,
-    });
+        }),
+        nonce,
+        redirect_uri,
+        scope: c.env.AGENTCONNECT_OIDC_SCOPE,
+        state,
+      });
 
-    return redirect(redirectUrl);
-  })
+      return redirect(redirectUrl);
+    },
+  )
   .get(
     `/login/callback`,
     zValidator(
@@ -132,7 +141,10 @@ export default new Hono<
       session.set("userinfo", userinfo as AgentConnectUserInfo);
       session.set("idtoken", tokens.id_token ?? "");
 
-      return redirect(urls.moderations.$url().pathname);
+      const redirect_to = session.get("redirect_to");
+      session.forget("redirect_to");
+
+      return redirect(redirect_to ?? urls.moderations.$url().pathname);
     },
   )
   .get("/logout", (c) => {

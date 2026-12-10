@@ -1,4 +1,3 @@
-/* @jsxImportSource preact */
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import {
   afterAll,

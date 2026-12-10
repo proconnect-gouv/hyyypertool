@@ -1,5 +1,3 @@
-/* @jsxImportSource preact */
-
 import { MODERATION_EVENTS } from "#src/lib/moderations/event";
 import {
   reject_form_fields,
@@ -8,8 +6,8 @@ import {
 import { button } from "#src/ui/button";
 import { input, input_group, label } from "#src/ui/form";
 import { Svg } from "#src/ui/icons/components";
+import { useRef, useState } from "hono/jsx";
 import { AUTO_GO_BACK_EVENT } from "../AutoGoBack/auto-go-back.client";
-import { useRef, useState } from "preact/hooks";
 import type { ResponseTemplateDto } from "../../../routes/response-templates/get_response_templates.query";
 import { ResponseMessageSelectorClient } from "./response-message-selector.client";
 import { toolbar_open } from "./toolbar-modal.signal";

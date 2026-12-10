@@ -1,12 +1,12 @@
-/* @jsxImportSource preact */
+import { island } from "#src/lib/island";
 /**
- * Preact notification system (client-side)
+ * Notification system (client-side)
  *
  * Usage:
  * @example
  * ```tsx
  * // Mount the component
- * import { render } from "preact";
+ * import { render } from "hono/jsx/dom";
  * import { NotificationContainer, notify } from "./notifications.client";
  *
  * render(<NotificationContainer />, document.getElementById("notifications")!);
@@ -29,8 +29,8 @@
  */
 
 import { notice } from "#src/ui/notice";
-import { signal } from "@preact/signals";
-import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { useCallback, useEffect, useRef, useState } from "hono/jsx";
+import { signal } from "hono/jsx/signal";
 
 //
 
@@ -210,24 +210,28 @@ function NotificationItem({ notification }: NotificationItemProps) {
 /**
  * Container component that displays all notifications
  */
-export function NotificationContainer() {
-  // Listen for window 'notify' events for compatibility
-  useEffect(() => {
-    const handleNotify = (event: CustomEvent<NotificationDetail>) => {
-      notify(event.detail);
-    };
+export const NotificationContainer = island(
+  import.meta.url,
+  function NotificationContainer() {
+    // Listen for window 'notify' events for compatibility
+    useEffect(() => {
+      const handleNotify = (event: CustomEvent<NotificationDetail>) => {
+        notify(event.detail);
+      };
 
-    window.addEventListener("notify", handleNotify as EventListener);
-    return () => {
-      window.removeEventListener("notify", handleNotify as EventListener);
-    };
-  }, []);
+      window.addEventListener("notify", handleNotify as EventListener);
+      return () => {
+        window.removeEventListener("notify", handleNotify as EventListener);
+      };
+    }, []);
 
-  return (
-    <div class="pointer-events-none fixed bottom-4 left-4 z-50 flex max-w-full flex-col gap-2 md:max-w-md">
-      {notifications.value.map((notification) => (
-        <NotificationItem key={notification.id} notification={notification} />
-      ))}
-    </div>
-  );
-}
+    return (
+      <div class="pointer-events-none fixed bottom-4 left-4 z-50 flex max-w-full flex-col gap-2 md:max-w-md">
+        {notifications.value.map((notification) => (
+          <NotificationItem key={notification.id} notification={notification} />
+        ))}
+      </div>
+    );
+  },
+  { mode: "render" },
+);
