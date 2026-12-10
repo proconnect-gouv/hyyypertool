@@ -1,5 +1,28 @@
 # Changelog
 
+## [2026.12.5](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.4...2026.12.5) (2026-12-10)
+
+### Changements
+
+- ✨ Le formulaire de réponse Crisp d'une modération propose un bouton « ⚡ Raccourci » pour insérer l'un des trois messages types les plus utilisés (2FA, précision du besoin)
+
+### Ajouté
+
+- ✨ Add shortcuts to Crisp email templates in Hyyypertool ([#2141](https://github.com/proconnect-gouv/hyyypertool/issues/2141)) ([c884e80](https://github.com/proconnect-gouv/hyyypertool/commit/c884e80a863dad7b6d23ea7914f87e1769e12e5b))
+
+### Modifié
+
+- ♻️ mount every island from its own file ([#2147](https://github.com/proconnect-gouv/hyyypertool/issues/2147)) ([0d9c8e0](https://github.com/proconnect-gouv/hyyypertool/commit/0d9c8e0b9f873ac910b52864fa2abaa3535e8ed8))
+
+### Corrigé
+
+- 🐛 serve hono to the browser in production ([#2151](https://github.com/proconnect-gouv/hyyypertool/issues/2151)) ([b2590cd](https://github.com/proconnect-gouv/hyyypertool/commit/b2590cd78de29e6464eac218fb2db530c7d6a044))
+- 🔒️ enforce a script content security policy ([#2148](https://github.com/proconnect-gouv/hyyypertool/issues/2148)) ([5b57361](https://github.com/proconnect-gouv/hyyypertool/commit/5b57361f0dd490e7d78452e537bc1f1df4b6acfb))
+
+### Dépendances
+
+- ⬆️ Bump hono from 4.13.20 to 5.0.0 ([#2144](https://github.com/proconnect-gouv/hyyypertool/issues/2144)) ([316911a](https://github.com/proconnect-gouv/hyyypertool/commit/316911ade29ae7a68a5633c2c2ff4b04fa76d453))
+
 ## [2026.12.4](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.3...2026.12.4) (2026-12-08)
 
 ### Changements
