@@ -58,14 +58,6 @@
         "pino-pretty": "13.2.0",
       },
     },
-    "packages/buncept": {
-      "name": "buncept",
-      "version": "1.0.0",
-      "devDependencies": {
-        "@types/bun": "1.4.5",
-        "@~/config.typescript": "workspace:*",
-      },
-    },
     "packages/tailwind-dsfr": {
       "name": "tailwind-dsfr",
       "version": "1.0.0",
@@ -195,7 +187,7 @@
         "@types/nprogress": "0.2.3",
         "@types/pg": "8.23.1",
         "@~/config.typescript": "workspace:*",
-        "buncept": "workspace:*",
+        "buncept": "1.0.2",
         "happy-dom": "21.0.4",
         "prettier": "3.9.10",
       },
@@ -606,7 +598,7 @@
 
     "bun-types": ["bun-types@1.4.5", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-ECHn+9dhL3wv0G6u0+7dQvrnaimXiRDxxerYBmhTaLyJEEuvTPWk2Fye3XIf5Y++JIIiHKfQw4Z7V5D8KuiXbg=="],
 
-    "buncept": ["buncept@workspace:packages/buncept"],
+    "buncept": ["buncept@1.0.2", "", {}, "sha512-BHLJAdZsxXf8B/K2My4+fbDrsO2kK8LI7u4jwX0pz+Cqw6/YgIxkpzAeG5uLIak4yNFFKl6//VfonephAPs0NQ=="],
 
     "ccount": ["ccount@2.0.1", "", {}, "sha512-eyrF0jiFpY+3drT6383f1qhkbGsLSifNAjA61IUjZjmLCWjItY6LB9ft9YhoDgwfmclB2zhu51Lc7+95b8NRAg=="],
 
