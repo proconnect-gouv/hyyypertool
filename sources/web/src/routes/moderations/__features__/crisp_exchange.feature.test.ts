@@ -70,6 +70,24 @@ Scenario("Le modérateur répond dans les échanges Crisp", ({ I }) => {
   I.see("Réponse envoyée depuis la modération");
 });
 
+Scenario("Le modérateur répond avec un raccourci Crisp", ({ I }) => {
+  beforeAll(async () => {
+    await empty_databases();
+    await insert_database(pg);
+    await insert_moderateur(hyyyper_pglite);
+  });
+
+  I.amOnPage("/moderations");
+  I.click("Modération a traiter de Jean Bon pour 13002526500013");
+  I.click("Échanges entre Jean et nous");
+  I.click("Note privée");
+
+  I.click("Raccourci");
+  I.click("Demander de préciser le besoin");
+  I.click({ role: "button", name: "Envoyer" });
+  I.see("pourriez-vous préciser votre besoin et son lien avec ProConnect ?");
+});
+
 Scenario("Le modérateur résout puis rouvre la conversation Crisp", ({ I }) => {
   beforeAll(async () => {
     await empty_databases();

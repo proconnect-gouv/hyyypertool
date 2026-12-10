@@ -5,6 +5,7 @@ import { button } from "#src/ui/button";
 import { Menu } from "#src/ui/menu/components";
 import { tag } from "#src/ui/tag";
 import { useEffect, useRef, useState, type RefObject } from "hono/jsx";
+import { REPLY_SHORTCUTS, type ReplyShortcut } from "../Shortcuts";
 
 //
 
@@ -87,6 +88,12 @@ export const ReplyForm = island(
       textarea_ref.current?.focus();
     };
 
+    const apply_shortcut = (shortcut: ReplyShortcut) => {
+      set_type("text");
+      update_content(shortcut.content);
+      textarea_ref.current?.focus();
+    };
+
     const resolve = async () => {
       const response = await fetch(state_action, {
         body: new URLSearchParams({ state: "resolved" }),
@@ -142,6 +149,7 @@ export const ReplyForm = island(
         <ReplyTypeSelector
           hint={view.hint}
           on_change={change_type}
+          on_shortcut={apply_shortcut}
           type={type}
         />
         <ReplyEditor
@@ -168,10 +176,12 @@ export const ReplyForm = island(
 function ReplyTypeSelector({
   hint,
   on_change,
+  on_shortcut,
   type,
 }: {
   hint: string;
   on_change: (type: CrispOutgoingMessageType) => void;
+  on_shortcut: (shortcut: ReplyShortcut) => void;
   type: CrispOutgoingMessageType;
 }) {
   return (
@@ -197,6 +207,7 @@ function ReplyTypeSelector({
           {REPLY_VIEWS[value].label}
         </label>
       ))}
+      <ReplyShortcutMenu on_select={on_shortcut} />
       <span class="text-text-muted ml-auto text-xs">{hint}</span>
     </fieldset>
   );
@@ -246,6 +257,34 @@ function ReplyEditor({
         value={content}
       />
     </>
+  );
+}
+
+function ReplyShortcutMenu({
+  on_select,
+}: {
+  on_select: (shortcut: ReplyShortcut) => void;
+}) {
+  return (
+    <Menu placement="bottom_start">
+      <Menu.Trigger
+        class={tag({
+          class:
+            "focus-visible:outline-blue-france gap-1 focus-visible:outline-2 focus-visible:outline-offset-2",
+          size: "sm",
+        })}
+      >
+        <span aria-hidden="true">⚡</span> Raccourci
+        <Menu.Chevron />
+      </Menu.Trigger>
+      <Menu.Popover>
+        {REPLY_SHORTCUTS.map((shortcut) => (
+          <Menu.Item key={shortcut.id} onClick={() => on_select(shortcut)}>
+            {shortcut.label}
+          </Menu.Item>
+        ))}
+      </Menu.Popover>
+    </Menu>
   );
 }
 
