@@ -4,7 +4,6 @@
  * Renders a copy button that hydrates on the client
  */
 
-import { createIsland } from "#src/lib/create-island";
 import type { JSX, PropsWithChildren } from "hono/jsx";
 import type { VariantProps } from "tailwind-variants";
 import { tv } from "tailwind-variants";
@@ -24,16 +23,6 @@ type CopyButtonIslandProps = PropsWithChildren<{
 const copy_button_style = tv({
   base: "text-blue-france",
   extend: button,
-});
-
-// Base Island with import map path (resolves via importmap to versioned path)
-const BaseCopyButtonIsland = createIsland({
-  component: CopyButtonClient,
-  clientPath: "/src/ui/button/components/copy.client.js",
-  mode: "render",
-  exportName: "CopyButtonClient",
-  tagName: "x-copy-button-island",
-  rootTagName: "x-copy-button-root",
 });
 
 /**
@@ -65,5 +54,5 @@ export function CopyButtonIsland(props: CopyButtonIslandProps) {
     ...buttonProps,
   };
 
-  return <BaseCopyButtonIsland {...clientProps} />;
+  return <CopyButtonClient {...clientProps} />;
 }

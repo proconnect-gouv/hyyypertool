@@ -166,6 +166,12 @@ exports[`development 1`] = `
         src="/assets/PUBLIC_ASSETS_PATH/public/built/lib/htmx.client.js"
         type="module"
       ></script>
+      <script
+        defer
+        nonce="nonce"
+        src="/assets/PUBLIC_ASSETS_PATH/public/built/lib/island/boot.client.js"
+        type="module"
+      ></script>
 
       <!--  -->
 
@@ -340,6 +346,12 @@ exports[`production 1`] = `
         defer
         nonce="nonce"
         src="/assets/PUBLIC_ASSETS_PATH/public/built/lib/htmx.client.js"
+        type="module"
+      ></script>
+      <script
+        defer
+        nonce="nonce"
+        src="/assets/PUBLIC_ASSETS_PATH/public/built/lib/island/boot.client.js"
         type="module"
       ></script>
 

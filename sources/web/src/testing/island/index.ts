@@ -1,6 +1,7 @@
 //
 
-import type { Child } from "hono/jsx";
+import { InIsland } from "#src/lib/island";
+import { jsx, type Child } from "hono/jsx";
 import { createRoot, type Root } from "hono/jsx/dom/client";
 
 //
@@ -10,7 +11,7 @@ const mounted = new Map<HTMLElement, Root>();
 export function render(node: Child) {
   const container = document.body.appendChild(document.createElement("div"));
   const root = createRoot(container);
-  root.render(node);
+  root.render(jsx(InIsland.Provider, { value: true }, node));
   mounted.set(container, root);
   return {
     container,

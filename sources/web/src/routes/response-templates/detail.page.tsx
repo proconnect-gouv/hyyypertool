@@ -2,7 +2,7 @@
 
 import { button } from "#src/ui";
 import { Svg } from "#src/ui/icons/components";
-import { TemplateEditorIsland } from "#src/ui/moderations/TemplateEditor";
+import { TemplateEditor } from "#src/ui/moderations/TemplateEditor";
 import { alert } from "#src/ui/notice";
 import { urls } from "#src/urls";
 import type { get_response_template } from "./get_response_template.query";
@@ -86,7 +86,7 @@ function TemplateForm({
         ? { method: "post", action: form_action }
         : { "hx-patch": form_action })}
     >
-      <TemplateEditorIsland
+      <TemplateEditor
         initialTemplate={template?.content ?? ""}
         initialLabel={template?.label ?? ""}
         initialEndUserReason={template?.end_user_reason ?? ""}

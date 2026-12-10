@@ -10,8 +10,8 @@ import {
 } from "#src/queries/organizations";
 import { Actions } from "#src/ui/moderations/Actions";
 
-import { BackButtonIsland } from "#src/ui/button/components";
-import { AutoGoBackIsland } from "#src/ui/moderations/AutoGoBack";
+import { BackButton } from "#src/ui/button/components";
+import { AutoGoBack } from "#src/ui/moderations/AutoGoBack";
 import { DomainsByOrganization } from "#src/ui/moderations/DomainsByOrganization";
 import { Header } from "#src/ui/moderations/Header";
 import { OrganizationsByUser } from "#src/ui/moderations/OrganizationsByUser";
@@ -74,9 +74,9 @@ async function ModerationPageContent() {
 
   return (
     <main class="container mx-auto my-12 px-4">
-      <BackButtonIsland />
+      <BackButton />
 
-      <AutoGoBackIsland />
+      <AutoGoBack />
 
       <hr class="border-none py-3" />
 

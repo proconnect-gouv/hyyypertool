@@ -1,6 +1,6 @@
 //
 
-export { BackButtonIsland } from "./BackButtonIsland";
+export { BackButton } from "./back.client";
 export {
   CopyButtonIsland as CopyButton,
   CopyButtonIsland,

@@ -10,8 +10,7 @@ import { Svg } from "#src/ui/icons/components";
 import { OpenInCrisp, short_session_id } from "#src/ui/links";
 import { Time } from "#src/ui/time";
 import { Message } from "../../crisp";
-import type { ReplyFormProps } from "./ReplyForm.client";
-import { ReplyFormIsland } from "./ReplyFormIsland";
+import { ReplyForm, type ReplyFormProps } from "./ReplyForm.client";
 
 //
 
@@ -62,7 +61,7 @@ export function Crisp({
             />
           </ul>
         </div>
-        <ReplyFormIsland {...reply} />
+        <ReplyForm {...reply} />
       </div>
     </section>
   );

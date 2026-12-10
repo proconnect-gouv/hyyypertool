@@ -8,7 +8,7 @@ import { Menu } from "#src/ui/menu/components";
 import {
   hx_get_members_table_props,
   MEMBERS_TABLE_IDS,
-  SelectAllMembersIsland,
+  SelectAllMembers,
   VERIFICATION_TYPE_LABELS,
 } from "#src/ui/organizations/members";
 import { row, table } from "#src/ui/table";
@@ -70,7 +70,7 @@ export async function Table({
         <tr>
           {has_selection && (
             <th>
-              <SelectAllMembersIsland />
+              <SelectAllMembers />
             </th>
           )}
           <SortHeader {...sort_props} name="given-name">

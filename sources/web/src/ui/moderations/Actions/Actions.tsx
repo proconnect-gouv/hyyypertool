@@ -3,7 +3,7 @@
 import type { GetModerationWithDetailsDto } from "#src/queries/moderations";
 import { z_email_domain } from "#src/schema";
 import type { ResponseTemplateDto } from "../../../routes/response-templates/get_response_templates.query";
-import { ActionsIsland } from "./ActionsIsland";
+import { ActionsClient } from "./Actions.client";
 
 //
 
@@ -21,7 +21,7 @@ export async function Actions({
   const domain = z_email_domain.parse(moderation.user.email);
 
   return (
-    <ActionsIsland
+    <ActionsClient
       moderation_id={moderation.id}
       moderated_at={moderation.moderated_at}
       domain={domain}
