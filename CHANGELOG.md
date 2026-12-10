@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.12.6](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.5...2026.12.6) (2026-12-10)
+
+### Modifié
+
+- ♻️ use buncept from npm ([#2152](https://github.com/proconnect-gouv/hyyypertool/issues/2152)) ([16060fd](https://github.com/proconnect-gouv/hyyypertool/commit/16060fdbb66bcbe3f2f66d00ba513f866848a801))
+
 ## [2026.12.5](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.4...2026.12.5) (2026-12-10)
 
 ### Changements
