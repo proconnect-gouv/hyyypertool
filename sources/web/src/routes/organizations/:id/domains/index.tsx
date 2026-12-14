@@ -3,6 +3,7 @@
 import { BadRequestError, NotFoundError } from "#src/errors";
 import { hyper_ref } from "#src/html";
 import type { HtmxHeader } from "#src/htmx";
+import { identite_runtime } from "#src/lib/activities";
 import { ORGANISATION_EVENTS } from "#src/lib/organizations";
 import {
   change_email_domain_verification,
@@ -17,9 +18,15 @@ import {
 import { DescribedBySchema, EntitySchema, IdSchema } from "#src/schema";
 import { zValidator } from "@hono/zod-validator";
 import { roles } from "@~/hyyyperbase";
+import {
+  schema,
+  type IdentiteProconnectPgDatabase,
+} from "@~/identite-proconnect/database";
 import { EmailDomainVerificationEnum } from "@~/identite-proconnect/types";
+import { eq, sql } from "drizzle-orm";
 import { Hono } from "hono";
 import { jsxRenderer } from "hono/jsx-renderer";
+import { match } from "ts-pattern";
 import { z } from "zod";
 import { add_params, patch_query } from "./context";
 import { get_organization_domains } from "./get_organization_domains.query";
@@ -82,23 +89,64 @@ export default new Hono<AppContext>()
     "/",
     zValidator("param", EntitySchema),
     zValidator("form", add_params),
-    async function PUT({ text, req, var: { identite_pg, identite_runtime } }) {
+    async function PUT({
+      text,
+      req,
+      var: { identite_pg, identite_runtime, userinfo },
+    }) {
       const { id: organization_id } = req.valid("param");
-      const { domain } = req.valid("form");
+      const { cause_activity_id, domain } = req.valid("form");
 
       if (domain.includes("@"))
         throw new BadRequestError(
           "Domain should not contain the '@' character",
         );
 
-      await change_email_domain_verification(
-        { runtime: identite_runtime },
-        {
-          domain,
-          organization_id,
-          verification_type: EmailDomainVerificationEnum.enum.verified,
-        },
-      );
+      if (cause_activity_id === undefined)
+        await change_email_domain_verification(
+          { runtime: identite_runtime },
+          {
+            domain,
+            organization_id,
+            verification_type: EmailDomainVerificationEnum.enum.verified,
+          },
+        );
+      else {
+        const outcome = await verify_domain_from_cause(
+          { pg: identite_pg, sub: userinfo.sub },
+          { cause_activity_id, domain, organization_id },
+        );
+        const refusal = match(outcome)
+          .with({ kind: "cause_not_domain_verified" }, () => ({
+            message:
+              "L'activité d'origine n'est pas une vérification de domaine.",
+            status: 400 as const,
+          }))
+          .with({ kind: "cause_on_same_organization" }, () => ({
+            message: "L'activité d'origine concerne cette même organisation.",
+            status: 400 as const,
+          }))
+          .with({ kind: "cause_other_domain" }, () => ({
+            message: "L'activité d'origine vérifie un autre domaine.",
+            status: 400 as const,
+          }))
+          .with({ kind: "cause_not_found" }, () => ({
+            message: "L'activité d'origine est introuvable.",
+            status: 400 as const,
+          }))
+          .with({ kind: "cause_outside_siren" }, () => ({
+            message:
+              "L'activité d'origine concerne une organisation d'un autre SIREN.",
+            status: 400 as const,
+          }))
+          .with({ kind: "domain_verified" }, () => null)
+          .with({ kind: "organization_not_found" }, () => ({
+            message: "L'organisation est introuvable.",
+            status: 404 as const,
+          }))
+          .exhaustive();
+        if (refusal !== null) return text(refusal.message, refusal.status);
+      }
 
       return text("OK", 200, {
         "HX-Trigger": [
@@ -167,3 +215,81 @@ export default new Hono<AppContext>()
       } as HtmxHeader);
     },
   );
+
+//
+
+function verify_domain_from_cause(
+  { pg, sub }: { pg: IdentiteProconnectPgDatabase; sub: string },
+  {
+    cause_activity_id,
+    domain,
+    organization_id,
+  }: { cause_activity_id: number; domain: string; organization_id: number },
+) {
+  return pg.transaction(async (tx) => {
+    const cause = await check_cause(tx, {
+      cause_activity_id,
+      domain,
+      organization_id,
+    });
+    if (cause.kind !== "cause_ok") return cause;
+
+    const { activity_id } = await change_email_domain_verification(
+      { runtime: identite_runtime(tx).as({ sub, type: "moderator" }) },
+      {
+        domain,
+        organization_id,
+        verification_type: EmailDomainVerificationEnum.enum.verified,
+      },
+    );
+    // shortcut: runtime 0.6.0 changeEmailDomainVerification takes no cause_activity_id; drop once it does
+    await tx
+      .update(schema.activity_logs)
+      .set({ cause_activity_id })
+      .where(eq(schema.activity_logs.id, activity_id));
+    return { kind: "domain_verified" } as const;
+  });
+}
+
+async function check_cause(
+  pg: IdentiteProconnectPgDatabase,
+  {
+    cause_activity_id,
+    domain,
+    organization_id,
+  }: { cause_activity_id: number; domain: string; organization_id: number },
+) {
+  const [cause] = await pg
+    .select({
+      action: schema.activity_logs.action,
+      domain: sql<
+        string | null
+      >`${schema.activity_logs.context}->'inputs'->>'domain'`,
+      organization_id: schema.activity_logs.organization_id,
+      siret: schema.organizations.siret,
+    })
+    .from(schema.activity_logs)
+    .leftJoin(
+      schema.organizations,
+      eq(schema.organizations.id, schema.activity_logs.organization_id),
+    )
+    .where(eq(schema.activity_logs.id, cause_activity_id));
+  if (cause === undefined) return { kind: "cause_not_found" } as const;
+  if (cause.action !== "domain.verified")
+    return { kind: "cause_not_domain_verified" } as const;
+  if (cause.domain !== domain) return { kind: "cause_other_domain" } as const;
+  if (cause.organization_id === organization_id)
+    return { kind: "cause_on_same_organization" } as const;
+
+  const target = await pg.query.organizations.findFirst({
+    columns: { siret: true },
+    where: (table, { eq }) => eq(table.id, organization_id),
+  });
+  if (target === undefined) return { kind: "organization_not_found" } as const;
+  if (
+    cause.siret === null ||
+    cause.siret.substring(0, 9) !== target.siret.substring(0, 9)
+  )
+    return { kind: "cause_outside_siren" } as const;
+  return { kind: "cause_ok" } as const;
+}

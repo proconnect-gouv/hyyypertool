@@ -1891,6 +1891,21 @@ declare const app: import("hono/hono-base").HonoBase<
                           "/": {
                             $put:
                               | {
+                                  output: string;
+                                  outputFormat: "text";
+                                  status: 400 | 404;
+                                  input: {
+                                    param: {
+                                      id: string;
+                                    };
+                                  } & {
+                                    form: {
+                                      cause_activity_id?: string | undefined;
+                                      domain: string;
+                                    };
+                                  };
+                                }
+                              | {
                                   output: "OK";
                                   outputFormat: "text";
                                   status: 200;
@@ -1900,6 +1915,7 @@ declare const app: import("hono/hono-base").HonoBase<
                                     };
                                   } & {
                                     form: {
+                                      cause_activity_id?: string | undefined;
                                       domain: string;
                                     };
                                   };
@@ -1916,12 +1932,14 @@ declare const app: import("hono/hono-base").HonoBase<
                                     };
                                   } & {
                                     form: {
+                                      cause_activity_id?: string | undefined;
                                       domain: string;
                                     };
                                   };
                                 }
                               | {
                                   output: import("zod").ZodSafeParseError<{
+                                    cause_activity_id?: number | undefined;
                                     domain: string;
                                   }>;
                                   outputFormat: "json";
@@ -1932,6 +1950,7 @@ declare const app: import("hono/hono-base").HonoBase<
                                     };
                                   } & {
                                     form: {
+                                      cause_activity_id?: string | undefined;
                                       domain: string;
                                     };
                                   };
@@ -1987,7 +2006,8 @@ declare const app: import("hono/hono-base").HonoBase<
                             }
                           | {
                               output: import("zod").ZodSafeParseError<{
-                                type: "external" | "refused" | "verified";
+                                id: number;
+                                domain_id: number;
                               }>;
                               outputFormat: "json";
                               status: 400;
@@ -2004,8 +2024,7 @@ declare const app: import("hono/hono-base").HonoBase<
                             }
                           | {
                               output: import("zod").ZodSafeParseError<{
-                                id: number;
-                                domain_id: number;
+                                type: "external" | "refused" | "verified";
                               }>;
                               outputFormat: "json";
                               status: 400;
