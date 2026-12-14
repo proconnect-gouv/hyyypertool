@@ -9,7 +9,9 @@ export const validate_form_schema = z.object({
   add_domain: z.stringbool().default(false),
   add_member: z.enum(["AS_INTERNAL", "AS_EXTERNAL"]),
   send_notification: z.stringbool().default(false),
-  verification_type: VerificationTypeSchema.optional(),
+  verification_type: VerificationTypeSchema.or(
+    z.literal("").transform(() => undefined),
+  ).optional(),
 });
 
 export const validate_form_fields = validate_form_schema.keyof().enum;
