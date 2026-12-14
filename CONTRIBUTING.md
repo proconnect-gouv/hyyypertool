@@ -314,6 +314,36 @@ async function set_variables_middleware(
 
 ---
 
+## htmx Convention
+
+The app runs htmx 4 (`htmx.org` in `package.json`). Its own guide ships in the package: `node_modules/htmx.org/dist/skills/htmx-guidance.md` for attributes, swaps, events and headers, `htmx-debugging.md` for a request or swap that misbehaves.
+
+### Requests
+
+- Build the verb from `urls`: `{...urls.moderations[":id"].$hx_get({ param: { id } })}`. `#src/htmx` holds the helpers: `hx_include`, `hx_trigger_from_body`, `hx_trigger_load`.
+- A wrapper or polling element gets an explicit `hx-trigger`. Without one it fires on every click inside it (`click` is the default for anything but forms and fields).
+- GET and DELETE do not send the enclosing form; name what they need in `hx-include`.
+
+### Inheritance is explicit
+
+An element inherits only the ancestor attributes written `name:inherited`. A container whose loaded content relies on its target says `hx-target:inherited="this"`, and `this` then means the container (`ui/moderations/UsersByOrganization`). A subtree that overrides an inherited value writes the override `:inherited` too (`no_replace_url` in `routes/organizations/:id/members/Table.tsx`).
+
+### Refreshing after a change
+
+The route answers with `HX-Trigger: <EVENT>`; each panel to refresh listens with `hx-trigger={hx_trigger_from_body([EVENT])}`. The events live in `MODERATION_EVENTS` and `ORGANISATION_EVENTS`.
+
+### Errors and confirmations
+
+- 4xx and 5xx responses never swap (`noSwap` in `layouts/root.ts`). `lib/htmx.client.ts` turns them into a notification, and a `text/plain` body becomes its message. A route throws (`throw new NotFoundError("…")`); `routes/error.tsx` answers an htmx request with the error's message as `text/plain`, so write it for the moderator. Timeouts and network errors notify too.
+- `hx-confirm="…"` asks in the app's dialog (`lib/htmx.client.ts`). A custom `htmx:confirm` listener that calls `preventDefault()` ends with `issueRequest()` or `dropRequest()`; otherwise the request stays pending and the element sends nothing more until the page reloads.
+- `htmx:after:swap` fires on the element that sent the request. When the swap removed that element, the event never reaches `document.body`: listen on the `event.target` of `htmx:before:swap`.
+
+### Checking a swap
+
+Outside production, `logAll` prints every htmx event in the browser console. Server tests read the HTML and miss what a swap does; a feature test (`*.feature.test.ts`) shows it.
+
+---
+
 ## File Naming Grammar
 
 Our codebase uses file suffixes to indicate the **purpose** of code. This makes it easy to understand what a file does at a glance.
@@ -406,7 +436,7 @@ export const SearchEmail = island(import.meta.url, function SearchEmail() {
 });
 ```
 
-Pages import `SearchEmail` and render it like any component. `island()` renders it on the server inside `<x-island>`, and the boot script (`lib/island/boot.client.ts`) mounts it in the browser, after `htmx:load` too. Pass `{ mode: "render" }` for browser-only UI. The export name must equal the function name, and props must be JSON with text-only `children`.
+Pages import `SearchEmail` and render it like any component. `island()` renders it on the server inside `<x-island>`, and the boot script (`lib/island/boot.client.ts`) mounts it in the browser, again after each `htmx:after:process`. Pass `{ mode: "render" }` for browser-only UI. The export name must equal the function name, and props must be JSON with text-only `children`.
 
 Mounting replaces the island's server markup after htmx has processed the page, so htmx must not bind to an element inside an island: `from:#q` would keep listening to the discarded node. Listen on a stable ancestor and filter, as the moderation list does with `change[target.id==='q'] from:body`.
 
@@ -526,7 +556,7 @@ For UI components and infrastructure, use context access via barrel files (`#src
 ```typescript
 // ✅ Good: Context access via barrel
 import { Button } from "#src/ui/button";
-import { htmx } from "#src/htmx";
+import { hx_include } from "#src/htmx";
 import { NotFoundError } from "#src/errors";
 
 // ❌ Bad: No /shared/ folder
