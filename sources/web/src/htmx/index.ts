@@ -6,6 +6,11 @@ export type HtmxHeader = {
   "HX-Trigger"?: string;
 };
 
+export function dispatch_hx_trigger(response: Response) {
+  for (const event of response.headers.get("HX-Trigger")?.split(",") ?? [])
+    document.body.dispatchEvent(new CustomEvent(event.trim()));
+}
+
 export function hx_trigger_from_body(events: string[]) {
   return events.map((event) => `${event} from:body`);
 }

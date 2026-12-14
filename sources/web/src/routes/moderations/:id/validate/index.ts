@@ -9,6 +9,7 @@ import {
   validate_form_schema,
   validate_similar_moderations,
 } from "#src/lib/moderations";
+import { ORGANISATION_EVENTS } from "#src/lib/organizations";
 import {
   change_email_domain_verification,
   get_fiche_organization_by_id,
@@ -20,6 +21,7 @@ import {
 } from "#src/queries/moderations";
 import { get_organization_domains } from "#src/queries/organizations";
 import { EntitySchema, z_email_domain } from "#src/schema";
+import { AUTO_GO_BACK_EVENT } from "#src/ui/moderations/AutoGoBack";
 import { zValidator } from "@hono/zod-validator";
 import {
   EmailDomainApprovedVerificationEnum,
@@ -183,7 +185,15 @@ export default new Hono<AppContext>().patch(
     //#endregion
 
     return text("OK", 200, {
-      "HX-Trigger": [MODERATION_EVENTS.enum.MODERATION_UPDATED].join(", "),
+      "HX-Trigger": [
+        MODERATION_EVENTS.enum.MODERATION_UPDATED,
+        ORGANISATION_EVENTS.enum.MEMBERS_UPDATED,
+        ...(add_domain ? [ORGANISATION_EVENTS.enum.DOMAIN_UPDATED] : []),
+        ...(send_notification
+          ? [MODERATION_EVENTS.enum.MODERATION_EMAIL_UPDATED]
+          : []),
+        AUTO_GO_BACK_EVENT,
+      ].join(", "),
     } as HtmxHeader);
   },
 );

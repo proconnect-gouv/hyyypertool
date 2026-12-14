@@ -1,4 +1,3 @@
-import { MODERATION_EVENTS } from "#src/lib/moderations/event";
 import { cleanup, render } from "#src/testing/island";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { fireEvent, waitFor } from "@testing-library/dom";
@@ -81,17 +80,24 @@ test("submitting without add_member shows field error", async () => {
   });
 });
 
-test("successful submit closes modal and dispatches MODERATION_UPDATED", async () => {
+test("successful submit closes modal and dispatches the HX-Trigger events", async () => {
   toolbar_open.value = "accept";
-  globalThis.fetch = mock().mockResolvedValue({
-    ok: true,
-  }) as unknown as typeof fetch;
+  globalThis.fetch = mock().mockResolvedValue(
+    new Response("OK", {
+      headers: { "HX-Trigger": "MODERATION_UPDATED, ONLY_FROM_THE_SERVER" },
+    }),
+  ) as unknown as typeof fetch;
 
   const dispatched: string[] = [];
-  document.body.addEventListener(
-    MODERATION_EVENTS.enum.MODERATION_UPDATED,
-    () => dispatched.push(MODERATION_EVENTS.enum.MODERATION_UPDATED),
-  );
+  for (const event of [
+    "AUTO_GO_BACK_EVENT",
+    "DOMAIN_UPDATED",
+    "MEMBERS_UPDATED",
+    "MODERATION_EMAIL_UPDATED",
+    "MODERATION_UPDATED",
+    "ONLY_FROM_THE_SERVER",
+  ])
+    document.body.addEventListener(event, () => dispatched.push(event));
 
   const { container } = render(<AcceptForm {...default_props} />);
   const form = container.querySelector("form") as HTMLFormElement;
@@ -99,7 +105,7 @@ test("successful submit closes modal and dispatches MODERATION_UPDATED", async (
 
   await waitFor(() => {
     expect(toolbar_open.value).toBeNull();
-    expect(dispatched).toHaveLength(1);
+    expect(dispatched).toEqual(["MODERATION_UPDATED", "ONLY_FROM_THE_SERVER"]);
   });
 });
 
