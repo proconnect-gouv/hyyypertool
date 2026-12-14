@@ -6,6 +6,8 @@ import { z } from "zod";
 
 //
 
+export const SIREN_PANEL_ID = "siren_panel";
+
 export const add_params = z.object({
   cause_activity_id: IdSchema.optional(),
   domain: z.string().trim().min(1),

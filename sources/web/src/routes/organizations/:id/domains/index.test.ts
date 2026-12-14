@@ -106,6 +106,22 @@ async function verify_cause(
   return cause.id;
 }
 
+async function siren_selection_props(
+  server: ReturnType<typeof cause_server>,
+  organization_id: number,
+) {
+  const response = await server.request(
+    `/${organization_id}/domains/siren?domain=siren.xyz`,
+  );
+  const island = parse_html(await response.text()).querySelector(
+    'x-island[data-export="SirenSelection"]',
+  );
+  ok(island);
+  return JSON.parse(island.getAttribute("data-props") ?? "") as {
+    cause_activity_id: number | null;
+  };
+}
+
 async function history_rows(
   server: ReturnType<typeof cause_server>,
   organization_id: number,
@@ -143,6 +159,24 @@ test("GET /organizations/:id/domains returns domains for organization", async ()
   const html = await response.text();
   expect(html).toContain("unicorn.xyz");
   expect(html).toContain("rainbow.xyz");
+});
+
+test("GET /organizations/:id/domains/siren hands the origin's domain verification to the selection as the cause of the siblings' ones", async () => {
+  const moderator = await insert_moderateur(hyyyper_pglite);
+  const { siege_id } = await insert_organizations();
+  const server = cause_server(moderator);
+
+  const { cause_activity_id: before } = await siren_selection_props(
+    server,
+    siege_id,
+  );
+  const cause_activity_id = await verify_cause(server, siege_id);
+  const { cause_activity_id: after } = await siren_selection_props(
+    server,
+    siege_id,
+  );
+
+  expect({ after, before }).toEqual({ after: cause_activity_id, before: null });
 });
 
 test("PUT /organizations/:id/domains trims the new domain", async () => {

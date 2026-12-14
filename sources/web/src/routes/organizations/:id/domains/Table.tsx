@@ -14,7 +14,7 @@ import {
   type EmailDomainVerificationType,
 } from "@~/identite-proconnect/types";
 import { match } from "ts-pattern";
-import { add_params } from "./context";
+import { add_params, SIREN_PANEL_ID } from "./context";
 import type { get_organization_domains } from "./get_organization_domains.query";
 //
 
@@ -27,13 +27,11 @@ export function Table({
   describedby,
   is_editor,
   siblings_count,
-  siren_panel,
 }: {
   domains: Domains;
   describedby: string;
   is_editor: boolean;
   siblings_count: number;
-  siren_panel: string;
 }) {
   return (
     <table class={table()} aria-describedby={describedby}>
@@ -54,7 +52,6 @@ export function Table({
             organization_domain={domain}
             is_editor={is_editor}
             siblings_count={siblings_count}
-            siren_panel={siren_panel}
           />
         ))}
       </tbody>
@@ -146,13 +143,11 @@ function Row({
   organization_domain,
   is_editor,
   siblings_count,
-  siren_panel,
 }: {
   key?: string;
   organization_domain: Domains[number];
   is_editor: boolean;
   siblings_count: number;
-  siren_panel: string;
 }) {
   const {
     created_at,
@@ -198,7 +193,6 @@ function Row({
           <RowActions
             organization_domain={organization_domain}
             siblings_count={siblings_count}
-            siren_panel={siren_panel}
           />
         ) : null}
       </td>
@@ -215,11 +209,9 @@ const DOMAIN_TYPE_LABELS = [
 function RowActions({
   organization_domain,
   siblings_count,
-  siren_panel,
 }: {
   organization_domain: Domains[number];
   siblings_count: number;
-  siren_panel: string;
 }) {
   const { domain, id, organization, organization_id, verification_type } =
     organization_domain;
@@ -245,7 +237,7 @@ function RowActions({
             query: { domain },
           })}
           hx-swap="innerHTML"
-          hx-target={`#${siren_panel}`}
+          hx-target={`#${SIREN_PANEL_ID}`}
         >
           {`🏢 Étendre au SIREN (${siblings_count} ${formattedPlural(siblings_count, { one: "autre", other: "autres" })})…`}
         </Menu.Item>

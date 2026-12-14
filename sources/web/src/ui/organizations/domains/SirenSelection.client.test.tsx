@@ -1,3 +1,4 @@
+import { ORGANISATION_EVENTS } from "#src/lib/organizations";
 import { cleanup, flush, render } from "#src/testing/island";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 import { fireEvent, waitFor } from "@testing-library/dom";
@@ -70,23 +71,48 @@ const organizations = [
   },
 ];
 
-function render_selection() {
+function render_selection({
+  cause_activity_id = null,
+}: { cause_activity_id?: number | null } = {}) {
   const { container } = render(
     <SirenSelection
+      cause_activity_id={cause_activity_id}
       domain="unicorn.xyz"
       organizations={organizations}
       siren="123456789"
     />,
   );
+  const row = (label: string) =>
+    container.querySelector(
+      `tr[aria-label^="${label} ("]`,
+    ) as HTMLTableRowElement;
   return {
+    alerts: () => container.querySelectorAll('[role="alert"]'),
     box: (label: string) =>
       container.querySelector(
         `input[aria-label^="Inclure ${label} ("]`,
       ) as HTMLInputElement,
+    mark: (label: string) =>
+      row(label)
+        .querySelector('[role="img"], [role="status"]')
+        ?.getAttribute("aria-label") ?? null,
+    row,
     submit: () =>
-      container.querySelector("button[type=button]") as HTMLButtonElement,
+      [...container.querySelectorAll("button")].find(({ textContent }) =>
+        textContent?.startsWith("Vérifier"),
+      ) as HTMLButtonElement,
     text: () => container.textContent?.replace(/\s+/g, " ") ?? "",
   };
+}
+
+function record_events() {
+  const events: string[] = [];
+  for (const type of [
+    ORGANISATION_EVENTS.enum.DOMAIN_UPDATED,
+    ORGANISATION_EVENTS.enum.MEMBERS_UPDATED,
+  ])
+    document.body.addEventListener(type, () => events.push(type));
+  return events;
 }
 
 function stub_fetch() {
@@ -172,16 +198,110 @@ test("a confirmed submit skips unticked organizations", async () => {
   ]);
 });
 
-test("a confirmed submit PUTs to every checked organization one after the other", async () => {
-  const fetch = stub_fetch();
+test("a confirmed submit PUTs one organization at a time, showing which runs, which waits and which is added", async () => {
+  const first = Promise.withResolvers<Response>();
+  const second = Promise.withResolvers<Response>();
+  const fetch = spyOn(globalThis, "fetch")
+    .mockReturnValueOnce(first.promise)
+    .mockReturnValueOnce(second.promise);
   spyOn(window, "confirm").mockReturnValue(true);
-  const { submit } = render_selection();
+  const events = record_events();
+  const { box, mark, row, submit } = render_selection({
+    cause_activity_id: 42,
+  });
 
   fireEvent.click(submit());
 
-  await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
-  expect(fetch.mock.calls.map(([url]) => url)).toEqual([
-    "/organizations/2/domains",
-    "/organizations/4/domains",
-  ]);
+  await waitFor(() => expect(mark("annexe")).toBe("Ajout en cours"));
+  expect({
+    annexe_bis_disabled: box("annexe-bis").disabled,
+    annexe_bis_queued: row("annexe-bis").textContent?.includes("en attente"),
+    events,
+    fetch_calls: fetch.mock.calls.length,
+    submit_disabled: submit().disabled,
+  }).toEqual({
+    annexe_bis_disabled: true,
+    annexe_bis_queued: true,
+    events: [],
+    fetch_calls: 1,
+    submit_disabled: true,
+  });
+
+  first.resolve(new Response(null, { status: 200 }));
+  await waitFor(() => expect(mark("annexe-bis")).toBe("Ajout en cours"));
+  second.resolve(new Response(null, { status: 200 }));
+  await waitFor(() => expect(mark("annexe-bis")).toBe("Domaine ajouté"));
+
+  expect({
+    annexe_disabled: box("annexe").disabled,
+    events,
+    marks: [mark("annexe"), mark("annexe-bis")],
+    requests: fetch.mock.calls.map(([url, init]) => ({
+      body: String(init?.body),
+      url,
+    })),
+  }).toEqual({
+    annexe_disabled: true,
+    events: ["DOMAIN_UPDATED", "MEMBERS_UPDATED"],
+    marks: ["Domaine ajouté", "Domaine ajouté"],
+    requests: [
+      {
+        body: "cause_activity_id=42&domain=unicorn.xyz",
+        url: "/organizations/2/domains",
+      },
+      {
+        body: "cause_activity_id=42&domain=unicorn.xyz",
+        url: "/organizations/4/domains",
+      },
+    ],
+  });
+});
+
+test("a failed PUT shows its message under its organization, lets the next one run, and is retried alone", async () => {
+  const fetch = spyOn(globalThis, "fetch")
+    .mockResolvedValueOnce(new Response("boom", { status: 400 }))
+    .mockResolvedValueOnce(new Response(null, { status: 200 }));
+  spyOn(window, "confirm").mockReturnValue(true);
+  const events = record_events();
+  const { alerts, box, mark, row, submit } = render_selection();
+
+  fireEvent.click(submit());
+
+  await waitFor(() => expect(mark("annexe-bis")).toBe("Domaine ajouté"));
+  const failure = row("annexe").nextElementSibling;
+  const retry = failure?.querySelector("button") as HTMLButtonElement;
+  expect({
+    alert: failure?.querySelector('[role="alert"]')?.textContent,
+    annexe_disabled: box("annexe").disabled,
+    events,
+    retry: { disabled: retry.disabled, text: retry.textContent },
+  }).toEqual({
+    alert: expect.stringContaining("boom"),
+    annexe_disabled: true,
+    events: ["DOMAIN_UPDATED", "MEMBERS_UPDATED"],
+    retry: { disabled: false, text: "Réessayer" },
+  });
+
+  fetch.mockResolvedValueOnce(new Response(null, { status: 200 }));
+  fireEvent.click(retry);
+
+  await waitFor(() => expect(mark("annexe")).toBe("Domaine ajouté"));
+  expect({
+    alerts: alerts().length,
+    events,
+    urls: fetch.mock.calls.map(([url]) => url),
+  }).toEqual({
+    alerts: 0,
+    events: [
+      "DOMAIN_UPDATED",
+      "MEMBERS_UPDATED",
+      "DOMAIN_UPDATED",
+      "MEMBERS_UPDATED",
+    ],
+    urls: [
+      "/organizations/2/domains",
+      "/organizations/4/domains",
+      "/organizations/2/domains",
+    ],
+  });
 });
