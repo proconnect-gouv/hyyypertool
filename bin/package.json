@@ -17,7 +17,7 @@
     "start:bun": "bun run src/bun/index.ts"
   },
   "dependencies": {
-    "@hono/node-server": "2.1.11",
+    "@hono/node-server": "2.1.12",
     "@sentry/node": "11.9.0",
     "@sentry/profiling-node": "11.9.0",
     "@tailwindcss/cli": "4.3.5",
@@ -25,7 +25,7 @@
     "@~/web": "workspace:*",
     "dotenv-flow": "4.1.0",
     "consola": "3.4.2",
-    "hono": "5.0.0",
+    "hono": "5.0.3",
     "tailwindcss": "4.3.5",
     "tsx": "4.23.15"
   },
