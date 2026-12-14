@@ -24,7 +24,7 @@
         "@~/hyyyperbase": "workspace:*",
         "@~/identite-proconnect": "workspace:*",
         "htmx-ext-debug": "2.0.2",
-        "prettier": "3.9.10",
+        "prettier": "3.10.2",
         "prettier-plugin-gherkin": "4.0.0",
         "prettier-plugin-organize-imports": "4.3.0",
         "prettier-plugin-tailwindcss": "0.8.1",
@@ -189,7 +189,7 @@
         "@~/config.typescript": "workspace:*",
         "buncept": "1.0.2",
         "happy-dom": "21.0.4",
-        "prettier": "3.9.10",
+        "prettier": "3.10.2",
       },
     },
   },
@@ -868,7 +868,7 @@
 
     "postgres-interval": ["postgres-interval@1.2.0", "", { "dependencies": { "xtend": "^4.0.0" } }, "sha512-9ZhXKM/rw350N1ovuWHbGxnGh/SNJ4cnxHiM0rxE4VN41wsg8P8zWn9hv/buK00RP4WvlOyr/RBDiptyxVbkZQ=="],
 
-    "prettier": ["prettier@3.9.10", "", { "bin": { "prettier": "bin/prettier.cjs" } }, "sha512-skGHTH1Yb9QvaTC4hWnRTzEYtCpApF0UMBPz+t/0ZPzP8ihefo/btKd+QA7pUE0fEwA1SbS/NmhyEcstdXOIdA=="],
+    "prettier": ["prettier@3.10.2", "", { "bin": { "prettier": "bin/prettier.cjs" } }, "sha512-VQGIFOC0JNYLvfT57+Tre9wvgpc1Njx0JcnTDwRD6IFQGPTfPMghvi2A7gSwa/I0emKTK4KpBIN4mWYHyCDNDQ=="],
 
     "prettier-plugin-gherkin": ["prettier-plugin-gherkin@4.0.0", "", { "dependencies": { "@cucumber/gherkin": "^39.1.0", "@cucumber/messages": "^32.3.1", "prettier": "^3.5.3" } }, "sha512-EBDwV1Ou9rG+seoh7jcwZ6sXXyHwsbUks5TeSyrlrLaTdz+/qYvnHuwY8rk7mb6/+M1ZGuY4/SiVc68ybwvJOA=="],
 

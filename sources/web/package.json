@@ -76,6 +76,6 @@
     "@~/config.typescript": "workspace:*",
     "buncept": "1.0.2",
     "happy-dom": "21.0.4",
-    "prettier": "3.9.10"
+    "prettier": "3.10.2"
   }
 }
