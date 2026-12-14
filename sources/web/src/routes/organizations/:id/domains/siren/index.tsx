@@ -19,7 +19,7 @@ export default new Hono<AppContext>().get(
   zValidator("query", siren_query),
   async function GET({ render, req, var: { identite_pg } }) {
     const { id: organization_id } = req.valid("param");
-    const { domain } = req.valid("query");
+    const { domain, unchecked } = req.valid("query");
     const { cause_activity_id, organizations, siren } =
       await get_siren_siblings(identite_pg, {
         domain,
@@ -61,6 +61,7 @@ export default new Hono<AppContext>().get(
           }),
         )}
         siren={siren}
+        unchecked_ids={unchecked}
       />,
     );
   },

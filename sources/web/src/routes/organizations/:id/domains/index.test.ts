@@ -179,6 +179,21 @@ test("GET /organizations/:id/domains/siren hands the origin's domain verificatio
   expect({ after, before }).toEqual({ after: cause_activity_id, before: null });
 });
 
+test("GET /organizations/:id/domains/siren starts the unchecked organizations unticked", async () => {
+  const moderator = await insert_moderateur(hyyyper_pglite);
+  const { annexe_id, siege_id } = await insert_organizations();
+  const response = await cause_server(moderator).request(
+    `/${siege_id}/domains/siren?domain=siren.xyz&unchecked=${annexe_id}`,
+  );
+  const island = parse_html(await response.text()).querySelector(
+    'x-island[data-export="SirenSelection"]',
+  );
+
+  expect(
+    JSON.parse(island?.getAttribute("data-props") ?? "").unchecked_ids,
+  ).toEqual([annexe_id]);
+});
+
 test("PUT /organizations/:id/domains trims the new domain", async () => {
   const moderator = await insert_moderateur(hyyyper_pglite);
   const organization_id = await create_unicorn_organization(pg);

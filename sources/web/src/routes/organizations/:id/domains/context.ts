@@ -13,7 +13,14 @@ export const add_params = z.object({
   domain: z.string().trim().min(1),
 });
 
-export const siren_query = add_params.pick({ domain: true });
+export const id_list = z
+  .string()
+  .transform((ids) => ids.split(","))
+  .pipe(z.array(IdSchema));
+
+export const siren_query = add_params
+  .pick({ domain: true })
+  .extend({ unchecked: id_list.optional() });
 
 export const patch_query = z.object({
   type: EmailDomainVerificationEnum.extract([

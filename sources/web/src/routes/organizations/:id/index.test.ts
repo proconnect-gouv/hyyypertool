@@ -68,6 +68,43 @@ test("GET /organizations/:id returns organization details", async () => {
   expect(html).toContain("membre");
 });
 
+test("GET /organizations/:id reopens the siren panel kept in its URL", async () => {
+  const moderator = await insert_moderateur(hyyyper_pglite);
+  const organization_id = await create_unicorn_organization(pg);
+  const server = new Hono()
+    .use(set_config({ HTTP_CLIENT_TIMEOUT: 5000 }))
+    .use(set_hyyyper_pg(hyyyper_pglite))
+    .use(set_identite_pg(pg))
+    .use(set_nonce("nonce"))
+    .use(set_userinfo({ email: moderator.email, sub: moderator.sub! }))
+    .use(authorized())
+    .route("/:id", app);
+  const panel = async (path: string) => {
+    const div = parse_html(
+      await (await server.request(path)).text(),
+    ).querySelector("#siren_panel");
+    return {
+      hx_get: div?.getAttribute("hx-get"),
+      hx_trigger: div?.getAttribute("hx-trigger"),
+    };
+  };
+
+  expect(
+    await panel(`/${organization_id}?siren_domain=x&siren_unchecked=3`),
+  ).toEqual({
+    hx_get: `/organizations/${organization_id}/domains/siren?domain=x&unchecked=3`,
+    hx_trigger: "load",
+  });
+  expect(await panel(`/${organization_id}?siren_domain=x`)).toEqual({
+    hx_get: `/organizations/${organization_id}/domains/siren?domain=x`,
+    hx_trigger: "load",
+  });
+  expect(await panel(`/${organization_id}`)).toEqual({
+    hx_get: null,
+    hx_trigger: null,
+  });
+});
+
 test("GET /organizations/:id shows the siren and links the other organizations sharing it", async () => {
   const moderator = await insert_moderateur(hyyyper_pglite);
   const [
