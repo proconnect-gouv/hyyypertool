@@ -409,6 +409,36 @@ test("PUT /organizations/:id/domains refuses a cause from the same organization"
   });
 });
 
+test("PUT /organizations/:id/domains with a cause refuses a closed organization and writes nothing", async () => {
+  const moderator = await insert_moderateur(hyyyper_pglite);
+  const { siege_id } = await insert_organizations();
+  const [fermee] = await pg
+    .insert(schema.organizations)
+    .values({
+      cached_etat_administratif: "F",
+      cached_libelle: "fermee",
+      siret: "12345678900009",
+    })
+    .returning({ id: schema.organizations.id });
+  ok(fermee);
+  const server = cause_server(moderator);
+  const cause_activity_id = await verify_cause(server, siege_id);
+
+  const response = await put_domain(server, fermee.id, cause_activity_id);
+
+  expect({
+    domains: await pg.query.email_domains.findMany({
+      where: (table, { eq }) => eq(table.organization_id, fermee.id),
+    }),
+    status: response.status,
+    text: await response.text(),
+  }).toEqual({
+    domains: [],
+    status: 400,
+    text: "L'organisation est fermée.",
+  });
+});
+
 test("PUT /organizations/:id/domains with a cause answers 404 when the organization is gone", async () => {
   const moderator = await insert_moderateur(hyyyper_pglite);
   const { siege_id } = await insert_organizations();

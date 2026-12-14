@@ -44,6 +44,8 @@ Scenario(
     });
     I.within("~Cour nationale droit asile CNDA (11000027000022)", () => {
       I.see("fermée");
+      I.seeElement("~0 membre promu");
+      I.seeElement({ css: "input[type=checkbox]:disabled" });
     });
     I.within("~Cour nationale du droit d'asile (11000027000048)", () => {
       I.see("déjà vérifié");
