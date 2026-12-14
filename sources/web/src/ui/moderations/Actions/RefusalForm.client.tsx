@@ -1,4 +1,4 @@
-import { MODERATION_EVENTS } from "#src/lib/moderations/event";
+import { dispatch_hx_trigger } from "#src/htmx";
 import {
   reject_form_fields,
   reject_form_schema,
@@ -7,7 +7,6 @@ import { button } from "#src/ui/button";
 import { input, input_group, label } from "#src/ui/form";
 import { Svg } from "#src/ui/icons/components";
 import { useRef, useState } from "hono/jsx";
-import { AUTO_GO_BACK_EVENT } from "../AutoGoBack/auto-go-back.client";
 import type { ResponseTemplateDto } from "../../../routes/response-templates/get_response_templates.query";
 import { ResponseMessageSelectorClient } from "./response-message-selector.client";
 import { toolbar_open } from "./toolbar-modal.signal";
@@ -75,13 +74,7 @@ export function RefusalForm({
 
       if (res.ok) {
         toolbar_open.value = null;
-        for (const event of [
-          MODERATION_EVENTS.enum.MODERATION_UPDATED,
-          MODERATION_EVENTS.enum.MODERATION_EMAIL_UPDATED,
-          AUTO_GO_BACK_EVENT,
-        ]) {
-          document.body.dispatchEvent(new CustomEvent(event));
-        }
+        dispatch_hx_trigger(res);
       } else {
         notify_danger(`Échec du refus (${res.status})`);
       }

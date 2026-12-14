@@ -1,5 +1,4 @@
-import { MODERATION_EVENTS } from "#src/lib/moderations/event";
-import { ORGANISATION_EVENTS } from "#src/lib/organizations/event";
+import { dispatch_hx_trigger } from "#src/htmx";
 import {
   validate_form_fields,
   validate_form_schema,
@@ -8,7 +7,6 @@ import { button } from "#src/ui/button";
 import { checkbox_group, input, input_group } from "#src/ui/form";
 import { Svg } from "#src/ui/icons/components";
 import { useState } from "hono/jsx";
-import { AUTO_GO_BACK_EVENT } from "../AutoGoBack/auto-go-back.client";
 import { MemberAndDomainPicker } from "./MemberAndDomainPicker.client";
 import { TagInput } from "./TagInput";
 import { toolbar_open } from "./toolbar-modal.signal";
@@ -72,15 +70,7 @@ export function AcceptForm({
 
       if (res.ok) {
         toolbar_open.value = null;
-        for (const event of [
-          MODERATION_EVENTS.enum.MODERATION_UPDATED,
-          MODERATION_EVENTS.enum.MODERATION_EMAIL_UPDATED,
-          ORGANISATION_EVENTS.enum.DOMAIN_UPDATED,
-          ORGANISATION_EVENTS.enum.MEMBERS_UPDATED,
-          AUTO_GO_BACK_EVENT,
-        ]) {
-          document.body.dispatchEvent(new CustomEvent(event));
-        }
+        dispatch_hx_trigger(res);
       } else {
         notify_danger(`Échec de la validation (${res.status})`);
       }

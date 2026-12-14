@@ -93,6 +93,9 @@ test("PATCH /moderations/:id/rejected rejects moderation via new crisp conversat
     });
 
   expect(response.status).toBe(200);
+  expect(response.headers.get("HX-Trigger")).toBe(
+    "MODERATION_UPDATED, MODERATION_EMAIL_UPDATED, AUTO_GO_BACK_EVENT",
+  );
 
   expect(mock_crisp.get_user).toHaveBeenCalledWith({
     email: "admin@example.com",

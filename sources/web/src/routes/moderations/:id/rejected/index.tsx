@@ -14,6 +14,7 @@ import {
   update_moderation_by_id,
 } from "#src/queries/moderations";
 import { EntitySchema } from "#src/schema";
+import { AUTO_GO_BACK_EVENT } from "#src/ui/moderations/AutoGoBack";
 import { zValidator } from "@hono/zod-validator";
 import { to } from "await-to-js";
 import { Hono } from "hono";
@@ -108,7 +109,11 @@ export default new Hono<ContextType>()
       });
 
       return text("OK", 200, {
-        "HX-Trigger": MODERATION_EVENTS.enum.MODERATION_UPDATED,
+        "HX-Trigger": [
+          MODERATION_EVENTS.enum.MODERATION_UPDATED,
+          MODERATION_EVENTS.enum.MODERATION_EMAIL_UPDATED,
+          AUTO_GO_BACK_EVENT,
+        ].join(", "),
       } as HtmxHeader);
     },
   );

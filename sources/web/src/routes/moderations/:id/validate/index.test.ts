@@ -100,6 +100,17 @@ test.each(cases)(
       });
     if (!response.ok) await expect(response.json()).resolves.toBeUndefined();
     expect(response.status).toBe(200);
+    expect(response.headers.get("HX-Trigger")).toBe(
+      [
+        "MODERATION_UPDATED",
+        "MEMBERS_UPDATED",
+        add_domain === "true" && "DOMAIN_UPDATED",
+        send_notification === "true" && "MODERATION_EMAIL_UPDATED",
+        "AUTO_GO_BACK_EVENT",
+      ]
+        .filter(Boolean)
+        .join(", "),
+    );
 
     const moderation = await pg.query.moderations.findFirst({
       where: (table, { eq }) => eq(table.id, moderation_id),
