@@ -90,3 +90,14 @@ jobs:
           DISPLAY=:99 bun -e 'const v = new Bun.WebView({ backend: { type: "chrome", argv: ["--no-sandbox"] } }); await v.navigate("data:text/html,warm"); v.close();'
       - name: 🎭 Run feature tests
         run: DISPLAY=:99 bun run test:features --shard=${{ matrix.shard }}/5
+        env:
+          TMPDIR: ${{ runner.temp }}
+      - name: 📸 Upload failure screenshots
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          compression-level: 0
+          if-no-files-found: ignore
+          name: feature-screenshots-${{ matrix.shard }}
+          path: ${{ runner.temp }}/buncept-*.png
+          retention-days: 7
