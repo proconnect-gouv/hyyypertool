@@ -352,13 +352,15 @@ Our codebase uses file suffixes to indicate the **purpose** of code. This makes 
 
 | Suffix                       | Contains             | Example                              | Testing Strategy           |
 | ---------------------------- | -------------------- | ------------------------------------ | -------------------------- |
-| `index.ts` / `index.tsx`     | Route handler (Hono) | `routes/users/:id/index.tsx`         | Route tests, HTTP + DB     |
+| `index.ts` / `index.tsx`     | Route handler (Hono) | `routes/users/:id/index.tsx`         | Feature tests, route tests |
 | `.query.ts`                  | SQL query (Drizzle)  | `get_moderations_list.query.ts`      | Integration tests, real DB |
 | `.client.ts` / `.client.tsx` | Island (browser)     | `search-email.client.tsx`            | DOM tests                  |
 | `.mapper.ts`                 | Data transformation  | `moderation_type.mapper.ts`          | Unit tests, colocated      |
 | `.test.ts`                   | Test file            | `get_moderations_list.query.test.ts` | Colocated with source      |
 
 **Note**: `.rules.ts`, `.workflow.ts`, `.validation.ts`, `.router.ts` are NOT currently used in the codebase. Avoid creating them.
+
+**Which test for a route**: what a moderator sees or does on a page is a feature test (`<area>/__features__/*.feature.test.ts`, see the README). A route test (`index.test.ts`) covers only what no page sends or shows: a crafted request and its refusal, the rows written or left untouched.
 
 ### Real Examples
 
@@ -527,7 +529,7 @@ Tests live **next to source files**, not in separate `/tests/` tree:
 └── join-organization.workflow.test.ts  # Integration test (same folder)
 ```
 
-**Exception**: E2E tests stay in `/e2e/` directory (cross-feature user journeys).
+**Exception**: feature tests live in `<area>/__features__/`, and the Cypress specs that need the full stack in `e2e/` (see the README).
 
 ### Where Code Lives
 
