@@ -6,7 +6,11 @@ import { InIsland, ISLAND_SRC } from "./index";
 
 //
 
-async function mount(element: HTMLElement) {
+const rendered = new WeakSet<HTMLElement>();
+
+async function mount(island: HTMLElement) {
+  const element = rendered.has(island) ? fresh_copy(island) : island;
+  rendered.add(element);
   element.dataset["mounted"] = "";
   const { export: name, props, src } = element.dataset;
   if (!name || !props || !src) {
@@ -28,6 +32,12 @@ async function mount(element: HTMLElement) {
     jsx(InIsland.Provider, { value: true }, jsx(component, { ...parsed })),
     element,
   );
+}
+
+function fresh_copy(island: HTMLElement) {
+  const element = island.cloneNode(false) as HTMLElement;
+  island.replaceWith(element);
+  return element;
 }
 
 export function mount_islands() {

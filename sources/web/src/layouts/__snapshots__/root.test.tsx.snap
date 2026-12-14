@@ -128,7 +128,7 @@ exports[`development 1`] = `
 
       <meta
         name="htmx-config"
-        content="{&quot;defaultSettleDelay&quot;:0,&quot;inlineScriptNonce&quot;:&quot;nonce&quot;,&quot;logAll&quot;:true,&quot;noSwap&quot;:[204,304,&quot;4xx&quot;,&quot;5xx&quot;]}"
+        content="{&quot;defaultSettleDelay&quot;:0,&quot;inlineScriptNonce&quot;:&quot;nonce&quot;,&quot;logAll&quot;:true,&quot;morphIgnore&quot;:[&quot;data-htmx-powered&quot;,&quot;open&quot;],&quot;noSwap&quot;:[204,304,&quot;4xx&quot;,&quot;5xx&quot;]}"
       />
 
       <script
@@ -291,7 +291,7 @@ exports[`production 1`] = `
 
       <meta
         name="htmx-config"
-        content="{&quot;defaultSettleDelay&quot;:0,&quot;inlineScriptNonce&quot;:&quot;nonce&quot;,&quot;logAll&quot;:false,&quot;noSwap&quot;:[204,304,&quot;4xx&quot;,&quot;5xx&quot;]}"
+        content="{&quot;defaultSettleDelay&quot;:0,&quot;inlineScriptNonce&quot;:&quot;nonce&quot;,&quot;logAll&quot;:false,&quot;morphIgnore&quot;:[&quot;data-htmx-powered&quot;,&quot;open&quot;],&quot;noSwap&quot;:[204,304,&quot;4xx&quot;,&quot;5xx&quot;]}"
       />
 
       <script

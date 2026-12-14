@@ -1,6 +1,5 @@
 //
 
-import { hyper_ref } from "#src/html";
 import { hx_include, hx_trigger_from_body } from "#src/htmx";
 import { ORGANISATION_EVENTS } from "#src/lib/organizations";
 import type { User } from "#src/lib/users";
@@ -18,8 +17,8 @@ type Props = {
 };
 export async function OrganizationsByUser(props: Props) {
   const { user, query_organization_count } = props;
-  const $describedby = hyper_ref("organizations_by_user");
-  const $page_ref = hyper_ref("organizations_by_user_page");
+  const $describedby = "organizations_by_user";
+  const $page_ref = "organizations_by_user_page";
   const count = await query_organization_count(user.id);
   const isOpen = props.isOpen ?? false;
   const hx_get_organizations_by_user = urls.users[":id"].organizations.$hx_get({
@@ -45,6 +44,7 @@ export async function OrganizationsByUser(props: Props) {
           {...hx_get_organizations_by_user}
           class={table()}
           hx-include:inherited={hx_include([$page_ref])}
+          hx-morph-skip-children
           hx-target:inherited="this"
           hx-trigger={[
             "load",

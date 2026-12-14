@@ -50,6 +50,7 @@ export async function UsersByOrganization(props: Props) {
         </a>
         <div
           {...hx_get_members_table_props(organization.id)}
+          hx-morph-skip-children
           hx-target:inherited="this"
           hx-trigger={[
             hx_trigger_load(),

@@ -3,6 +3,7 @@
 import type { HtmxHeader } from "#src/htmx";
 import type { IdentiteRuntime } from "#src/lib/activities";
 import { MODERATION_EVENTS, append_comment } from "#src/lib/moderations";
+import { ORGANISATION_EVENTS } from "#src/lib/organizations/event";
 import type { AppContext } from "#src/middleware/context";
 import {
   get_moderation_by_id,
@@ -69,7 +70,10 @@ export default new Hono<AppContext>().patch(
     });
 
     return text("OK", 200, {
-      "HX-Trigger": MODERATION_EVENTS.enum.MODERATION_UPDATED,
+      "HX-Trigger": [
+        MODERATION_EVENTS.enum.MODERATION_UPDATED,
+        ORGANISATION_EVENTS.enum.MEMBERS_UPDATED,
+      ].join(", "),
     } as HtmxHeader);
   },
 );

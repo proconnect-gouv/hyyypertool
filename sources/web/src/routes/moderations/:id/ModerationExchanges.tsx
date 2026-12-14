@@ -1,6 +1,5 @@
 //
 
-import { hyper_ref } from "#src/html";
 import { hx_trigger_from_body } from "#src/htmx";
 import { MODERATION_EVENTS } from "#src/lib/moderations";
 import type { GetModerationWithDetailsDto } from "#src/queries/moderations";
@@ -14,7 +13,7 @@ export async function ModerationExchanges({
 }: {
   moderation: GetModerationWithDetailsDto;
 }) {
-  const $describedby = hyper_ref();
+  const $describedby = "moderation_exchanges";
 
   const hx_query_moderation_emails = urls.moderations[":id"].email.$hx_get({
     param: { id: moderation.id },
@@ -32,6 +31,7 @@ export async function ModerationExchanges({
 
         <div
           {...hx_query_moderation_emails}
+          hx-morph-skip-children
           hx-trigger={[
             "load",
             hx_trigger_from_body([

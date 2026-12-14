@@ -71,7 +71,12 @@ export async function Investigation(props: Props) {
       </li>
 
       <li>
-        <a class="" {...hx_organizations_leaders_props} hx-trigger="load">
+        <a
+          class=""
+          {...hx_organizations_leaders_props}
+          hx-morph-skip-children
+          hx-trigger="load"
+        >
           <i class="text-center">Recherche des dirigeants...</i>
         </a>
       </li>

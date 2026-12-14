@@ -45,6 +45,7 @@ exports[`render investigation section 1`] = `
     <a
       class=""
       hx-get="/organizations/leaders?siret=12345678901234"
+      hx-morph-skip-children="true"
       hx-trigger="load"
       ><i class="text-center">Recherche des dirigeants...</i></a
     >

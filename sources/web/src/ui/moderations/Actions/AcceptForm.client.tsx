@@ -1,4 +1,5 @@
 import { MODERATION_EVENTS } from "#src/lib/moderations/event";
+import { ORGANISATION_EVENTS } from "#src/lib/organizations/event";
 import {
   validate_form_fields,
   validate_form_schema,
@@ -71,10 +72,15 @@ export function AcceptForm({
 
       if (res.ok) {
         toolbar_open.value = null;
-        document.body.dispatchEvent(
-          new CustomEvent(MODERATION_EVENTS.enum.MODERATION_UPDATED),
-        );
-        document.body.dispatchEvent(new CustomEvent(AUTO_GO_BACK_EVENT));
+        for (const event of [
+          MODERATION_EVENTS.enum.MODERATION_UPDATED,
+          MODERATION_EVENTS.enum.MODERATION_EMAIL_UPDATED,
+          ORGANISATION_EVENTS.enum.DOMAIN_UPDATED,
+          ORGANISATION_EVENTS.enum.MEMBERS_UPDATED,
+          AUTO_GO_BACK_EVENT,
+        ]) {
+          document.body.dispatchEvent(new CustomEvent(event));
+        }
       } else {
         notify_danger(`Échec de la validation (${res.status})`);
       }
