@@ -15,6 +15,10 @@ afterAll(stop_app);
 
 for (const { type_verification, verification_enum } of [
   {
+    type_verification: "Aucun",
+    verification_enum: "no_validation_means_available",
+  },
+  {
     type_verification: "Mail officiel",
     verification_enum: "official_contact_email",
   },

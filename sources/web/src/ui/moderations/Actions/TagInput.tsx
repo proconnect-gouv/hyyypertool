@@ -6,7 +6,8 @@ import {
   type VerificationType,
 } from "@~/identite-proconnect/types";
 
-const verificationType: Array<[VerificationType, string]> = [
+const verificationType: Array<[VerificationType | "", string]> = [
+  ["", "Aucun"],
   [VerificationTypeSchema.enum.official_contact_email, "Mail officiel"],
   [
     VerificationTypeSchema.enum.in_liste_dirigeants_rna,
@@ -33,8 +34,9 @@ export function TagInput() {
               hidden
               class="m-1"
               type="radio"
-              value={value ?? "null"}
+              value={value}
               name={validate_form_fields.verification_type}
+              checked={value === ""}
             />
             {key}
           </label>

@@ -46,11 +46,12 @@ const cases = cartesian({
   add_domain: ["true", "false", undefined] as const,
   add_member: ["AS_INTERNAL", "AS_EXTERNAL"] as const,
   send_notification: ["true", "false", undefined] as const,
+  verification_type: ["", undefined] as const,
 });
 
 test.each(cases)(
   "PATCH /moderations/:id/validate marks moderation as validated (%p)",
-  async ({ add_domain, add_member, send_notification }) => {
+  async ({ add_domain, add_member, send_notification, verification_type }) => {
     setSystemTime(new Date("2222-11-10T00:00:00.000Z"));
     await create_unicorn_organization(pg);
     await create_adora_pony_user(pg);
@@ -63,6 +64,8 @@ test.each(cases)(
     body.append("add_member", add_member);
     if (send_notification !== undefined)
       body.append("send_notification", send_notification);
+    if (verification_type !== undefined)
+      body.append("verification_type", verification_type);
 
     const mock_crisp = {
       create_conversation: mock().mockResolvedValue({
