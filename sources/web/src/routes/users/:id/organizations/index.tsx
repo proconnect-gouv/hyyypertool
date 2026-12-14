@@ -2,6 +2,7 @@
 
 import type { AppContext } from "#src/middleware/context";
 import { PaginationSchema } from "#src/schema";
+import { OrganizationsByUserCount } from "#src/ui/moderations/OrganizationsByUser";
 import { zValidator } from "@hono/zod-validator";
 import { roles } from "@~/hyyyperbase";
 import { Hono } from "hono";
@@ -36,14 +37,20 @@ export default new Hono<AppContext>().get(
 
     const is_editor = hyyyper_user.role !== roles.enum.visitor;
     return render(
-      <Table
-        is_editor={is_editor}
-        pagination={pagination}
-        organizations_collection={organizations_collection}
-        user_id={user_id}
-        describedby={describedby}
-        page_ref={page_ref}
-      />,
+      <>
+        <Table
+          is_editor={is_editor}
+          pagination={pagination}
+          organizations_collection={organizations_collection}
+          user_id={user_id}
+          describedby={describedby}
+          page_ref={page_ref}
+        />
+        <OrganizationsByUserCount
+          count={organizations_collection.count}
+          hx-swap-oob="true"
+        />
+      </>,
     );
   },
 );

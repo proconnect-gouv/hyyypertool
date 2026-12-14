@@ -10,6 +10,7 @@ import {
 import { editor_guard } from "#src/middleware/auth";
 import type { AppContext } from "#src/middleware/context";
 import { DescribedBySchema, EntitySchema, IdSchema } from "#src/schema";
+import { DomainsByOrganizationCount } from "#src/ui/moderations/DomainsByOrganization";
 import { zValidator } from "@hono/zod-validator";
 import { roles } from "@~/hyyyperbase";
 import { EmailDomainVerificationEnum } from "@~/identite-proconnect/types";
@@ -51,6 +52,10 @@ export default new Hono<AppContext>()
             is_editor={is_editor}
           />
           <AddDomain organization_id={organization_id} is_editor={is_editor} />
+          <DomainsByOrganizationCount
+            count={domains.length}
+            hx-swap-oob="true"
+          />
         </>,
       );
     },

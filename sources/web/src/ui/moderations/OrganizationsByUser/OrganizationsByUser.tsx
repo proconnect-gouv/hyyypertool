@@ -31,12 +31,8 @@ export async function OrganizationsByUser(props: Props) {
       <details open={isOpen}>
         <summary>
           <h3 class="inline-block" id={$describedby}>
-            🏢 {count}{" "}
-            {formattedPlural(count, {
-              one: "organisation connu",
-              other: "organisations connues",
-            })}{" "}
-            pour {user.given_name} {user.family_name}
+            🏢 <OrganizationsByUserCount count={count} /> pour {user.given_name}{" "}
+            {user.family_name}
           </h3>
         </summary>
 
@@ -57,5 +53,23 @@ export async function OrganizationsByUser(props: Props) {
         </div>
       </details>
     </section>
+  );
+}
+
+export function OrganizationsByUserCount({
+  count,
+  ...props
+}: {
+  count: number;
+  "hx-swap-oob"?: "true";
+}) {
+  return (
+    <span id="organizations_by_user_count" {...props}>
+      {count}{" "}
+      {formattedPlural(count, {
+        one: "organisation connu",
+        other: "organisations connues",
+      })}
+    </span>
   );
 }

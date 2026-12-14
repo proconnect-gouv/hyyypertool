@@ -48,4 +48,5 @@ Scenario("Domaine interne", ({ I }) => {
   I.within("~Domaine poymail.com (verified)", () => {
     I.see("✅");
   });
+  I.see("🌐 2 domaines connus dans l’organisation");
 });
