@@ -86,35 +86,40 @@ export async function get_siren_siblings(
 
   return {
     cause_activity_id: cause?.id ?? null,
-    organizations: organizations.map(({ email_domains, ...organization }) => {
-      const verification_type = email_domains[0]?.verification_type ?? null;
-      const is_settled =
-        verification_type !== null &&
-        !EmailDomainPendingVerificationEnum.safeParse(verification_type)
-          .success;
-      const changes = getMembershipChangesByDomainVerification({
-        domain,
-        members: members.filter(
-          ({ organization_id }) => organization_id === organization.id,
-        ),
-        verification_type: EmailDomainVerificationEnum.enum.verified,
-      });
-      return {
-        ...organization,
-        is_origin: organization.id === organization_id,
-        is_settled,
-        promoted_members_count: is_settled
-          ? 0
-          : match(changes)
-              .with(
-                { kind: "domain_approved" },
-                ({ promoted_members }) => promoted_members.length,
-              )
-              .with({ kind: "domain_refused" }, () => 0)
-              .exhaustive(),
-        verification_type,
-      };
-    }),
+    organizations: organizations
+      .map(({ email_domains, ...organization }) => {
+        const is_closed = organization.cached_etat_administratif === "F";
+        const verification_type = email_domains[0]?.verification_type ?? null;
+        const is_settled =
+          verification_type !== null &&
+          !EmailDomainPendingVerificationEnum.safeParse(verification_type)
+            .success;
+        const changes = getMembershipChangesByDomainVerification({
+          domain,
+          members: members.filter(
+            ({ organization_id }) => organization_id === organization.id,
+          ),
+          verification_type: EmailDomainVerificationEnum.enum.verified,
+        });
+        return {
+          ...organization,
+          is_closed,
+          is_origin: organization.id === organization_id,
+          is_settled,
+          promoted_members_count:
+            is_closed || is_settled
+              ? 0
+              : match(changes)
+                  .with(
+                    { kind: "domain_approved" },
+                    ({ promoted_members }) => promoted_members.length,
+                  )
+                  .with({ kind: "domain_refused" }, () => 0)
+                  .exhaustive(),
+          verification_type,
+        };
+      })
+      .toSorted((a, b) => Number(a.is_closed) - Number(b.is_closed)),
     siren,
   };
 }

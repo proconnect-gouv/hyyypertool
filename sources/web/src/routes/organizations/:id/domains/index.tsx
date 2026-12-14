@@ -136,6 +136,10 @@ export default new Hono<AppContext>()
             status: 400 as const,
           }))
           .with({ kind: "domain_verified" }, () => null)
+          .with({ kind: "organization_closed" }, () => ({
+            message: "L'organisation est fermée.",
+            status: 400 as const,
+          }))
           .with({ kind: "organization_not_found" }, () => ({
             message: "L'organisation est introuvable.",
             status: 404 as const,
@@ -278,10 +282,12 @@ async function check_cause(
     return { kind: "cause_on_same_organization" } as const;
 
   const target = await pg.query.organizations.findFirst({
-    columns: { siret: true },
+    columns: { cached_etat_administratif: true, siret: true },
     where: (table, { eq }) => eq(table.id, organization_id),
   });
   if (target === undefined) return { kind: "organization_not_found" } as const;
+  if (target.cached_etat_administratif === "F")
+    return { kind: "organization_closed" } as const;
   if (
     cause.siret === null ||
     cause.siret.substring(0, 9) !== target.siret.substring(0, 9)
