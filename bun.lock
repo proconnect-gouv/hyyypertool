@@ -77,7 +77,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@tailwindcss/typography": "0.5.20",
-        "tailwind-merge": "3.7.0",
+        "tailwind-merge": "3.7.3",
         "tailwind-variants": "4.1.0",
         "tailwindcss": "4.3.5",
       },
@@ -932,7 +932,7 @@
 
     "tailwind-dsfr": ["tailwind-dsfr@workspace:packages/tailwind-dsfr"],
 
-    "tailwind-merge": ["tailwind-merge@3.7.0", "", {}, "sha512-XPPUyAc+cvspz3lHTcR/QgPfW2A0lv/xQNIjX3HGhLR+Nq2lHaLq5MtTesHn8GUr3W3DguT2KT5x3NVgRtYwmA=="],
+    "tailwind-merge": ["tailwind-merge@3.7.3", "", {}, "sha512-mso1nJGehpi+6B8vjy21KqSBRiH07O2gTohSaf7TjbNTYRtT8CHqKJ+6IykDEhfE8e1UpKX7Cx5WjL3QI7jbrQ=="],
 
     "tailwind-variants": ["tailwind-variants@4.1.0", "", {}, "sha512-oAYpaB3eFFpitkhcaVD+q9Q+evW2L2AHC6uNuIMHqa8WZGVi17OanN4j5d1l99fGDYBWq9LYg0ew/458XVXWlQ=="],
 
