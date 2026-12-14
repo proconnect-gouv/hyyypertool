@@ -145,6 +145,16 @@ export function RootLayout({ children }: PropsWithChildren) {
 
       <!--  -->
 
+      <meta
+        name="htmx-config"
+        content="${JSON.stringify({
+          defaultSettleDelay: 0,
+          inlineScriptNonce: nonce,
+          logAll: config.NODE_ENV !== "production",
+          noSwap: [204, 304, "4xx", "5xx"],
+        })}"
+      />
+
       ${
         config.NODE_ENV === "development"
           ? html`<script
@@ -156,16 +166,6 @@ export function RootLayout({ children }: PropsWithChildren) {
               src="${config.ASSETS_PATH}/node_modules/htmx.org/dist/htmx.min.js"
             ></script>`
       }
-
-      <meta
-        name="htmx-config"
-        content="${JSON.stringify({
-          defaultSettleDelay: 0,
-          inlineScriptNonce: nonce,
-          logAll: config.NODE_ENV !== "production",
-          noSwap: [204, 304, "4xx", "5xx"],
-        })}"
-      />
 
       <!--  -->
 
