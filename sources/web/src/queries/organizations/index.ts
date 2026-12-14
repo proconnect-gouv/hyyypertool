@@ -10,3 +10,4 @@ export * from "./get_organization_domains";
 export * from "./get_organization_member";
 export * from "./get_organization_members_count";
 export * from "./get_organizations_list";
+export * from "./get_siren_organization_ids";

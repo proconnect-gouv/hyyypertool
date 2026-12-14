@@ -19,11 +19,11 @@ afterAll(stop_app);
 //
 
 Scenario("Navigation avant et arrière dans la liste", ({ I }) => {
-  I.amOnPage("/users?page_size=1&page=7");
+  I.amOnPage("/users?page_size=1&page=9");
   I.click("Suivant");
   I.see("marie.bon@u-paris.fr");
-  I.seeInCurrentUrl("page=8");
+  I.seeInCurrentUrl("page=10");
   I.click("Précédent");
   I.dontSee("marie.bon@u-paris.fr");
-  I.seeInCurrentUrl("page=7");
+  I.seeInCurrentUrl("page=9");
 });
