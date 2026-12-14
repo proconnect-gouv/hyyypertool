@@ -16,7 +16,7 @@ import { SirenSelection } from "./SirenSelection.client";
 //
 
 beforeAll(() => {
-  GlobalRegistrator.register();
+  GlobalRegistrator.register({ url: "http://localhost/" });
 });
 
 afterEach(() => {
@@ -73,13 +73,15 @@ const organizations = [
 
 function render_selection({
   cause_activity_id = null,
-}: { cause_activity_id?: number | null } = {}) {
+  unchecked_ids,
+}: { cause_activity_id?: number | null; unchecked_ids?: number[] } = {}) {
   const { container } = render(
     <SirenSelection
       cause_activity_id={cause_activity_id}
       domain="unicorn.xyz"
       organizations={organizations}
       siren="123456789"
+      unchecked_ids={unchecked_ids}
     />,
   );
   const row = (label: string) =>
@@ -157,6 +159,62 @@ test("unticking updates the summary and disables the button once empty", async (
 
   expect(text()).toContain("0 membre promu dans 0 organisation");
   expect(submit().disabled).toBe(true);
+});
+
+test("links every organization but the origin to its page", () => {
+  const { row } = render_selection();
+
+  expect(
+    ["siege", "annexe", "annexe-verifiee", "annexe-bis"].map((label) =>
+      row(label).querySelector("a")?.getAttribute("href"),
+    ),
+  ).toEqual([
+    undefined,
+    "/organizations/2",
+    "/organizations/3",
+    "/organizations/4",
+  ]);
+});
+
+test("keeps the domain and the unticked organizations in the page URL", async () => {
+  window.history.replaceState(null, "", "/organizations/1?status=created");
+  const { box } = render_selection();
+  await flush();
+
+  const search = () =>
+    Object.fromEntries(new URLSearchParams(window.location.search));
+  expect(search()).toEqual({
+    siren_domain: "unicorn.xyz",
+    status: "created",
+  });
+
+  fireEvent.click(box("annexe-bis"));
+  await flush();
+
+  expect(search()).toEqual({
+    siren_domain: "unicorn.xyz",
+    siren_unchecked: "4",
+    status: "created",
+  });
+
+  fireEvent.click(box("annexe-bis"));
+  await flush();
+
+  expect(search()).toEqual({
+    siren_domain: "unicorn.xyz",
+    status: "created",
+  });
+});
+
+test("starts the given organizations unticked", () => {
+  const { box, submit, text } = render_selection({ unchecked_ids: [4] });
+
+  expect([box("annexe").checked, box("annexe-bis").checked]).toEqual([
+    true,
+    false,
+  ]);
+  expect(text()).toContain("1 membre promu dans 1 organisation");
+  expect(submit().textContent).toBe("Vérifier unicorn.xyz sur 1 organisation");
 });
 
 test("a cancelled confirm sends nothing", async () => {
