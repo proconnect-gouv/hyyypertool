@@ -31,7 +31,7 @@ type QueryResult = Awaited<ReturnType<typeof get_users_by_organization>>;
 type HxProps = ReturnType<typeof hx_get_members_table_props>;
 
 // Sits inside the members page's hx-replace-url container: mutations must not rewrite the URL.
-const no_replace_url = { "hx-replace-url": "false" } as const;
+const no_replace_url = { "hx-replace-url:inherited": "false" } as const;
 const selected_members = `#${MEMBERS_TABLE_IDS.table} input[name="user_id"]`;
 
 export async function Table({

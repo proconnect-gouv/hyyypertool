@@ -11,9 +11,7 @@
         "animate.css": "4.1.1",
         "dotenv": "18.0.10",
         "hono": "5.0.3",
-        "htmx-ext-include-vals": "2.0.2",
-        "htmx-ext-sse": "2.2.4",
-        "htmx.org": "2.0.11",
+        "htmx.org": "4.0.2",
         "nprogress": "0.2.0",
         "tsx": "4.23.15",
         "zod": "4.6.7",
@@ -23,7 +21,6 @@
         "@types/bun": "1.4.5",
         "@~/hyyyperbase": "workspace:*",
         "@~/identite-proconnect": "workspace:*",
-        "htmx-ext-debug": "2.0.2",
         "prettier": "3.10.2",
         "prettier-plugin-gherkin": "4.0.0",
         "prettier-plugin-organize-imports": "4.3.0",
@@ -684,13 +681,7 @@
 
     "html-void-elements": ["html-void-elements@3.0.0", "", {}, "sha512-bEqo66MRXsUGxWHV5IP0PUiAWwoEjba4VCzg0LjFJBpchPaTfyfCKTG6bc5F8ucKec3q5y6qOdGyYTSBEvhCrg=="],
 
-    "htmx-ext-debug": ["htmx-ext-debug@2.0.2", "", { "dependencies": { "htmx.org": "^2.0.2" } }, "sha512-G3QCwvvxtvknrM1meIseCtGzNpGKNs5EoqymSeQyXWqII0PfUGavmDo5h4x/efq5kkMe14Yb3YKnOVxuLxDOdA=="],
-
-    "htmx-ext-include-vals": ["htmx-ext-include-vals@2.0.2", "", { "dependencies": { "htmx.org": "^2.0.2" } }, "sha512-gOo01kQGvWAPtWHVtm64cRFoEEX71V5H5TgBvVZqh7bU+Lu/Q5U5+tGGB96SLyifh410vqVUxf/+kdvNQ/GTsQ=="],
-
-    "htmx-ext-sse": ["htmx-ext-sse@2.2.4", "", { "dependencies": { "htmx.org": "^2.0.2" } }, "sha512-LJmxVhykyflBWgh5PvbRidcyuqMHlgfajmmzumvKctv9puvsufeH6OaejSMZTNTnEI8O2wXXn4ZZtBdpEMqmEQ=="],
-
-    "htmx.org": ["htmx.org@2.0.11", "", {}, "sha512-Thx/WtpeOQqSrqBCw/A1cwGJGg4UrVa3+sW0GmrM3p4gJgO89ecH4qtbnyzDDWFvBTqjnIMCgELTNt636dtamA=="],
+    "htmx.org": ["htmx.org@4.0.2", "", { "bin": { "upgrade-check": "dist/scripts/upgrade-check.js" } }, "sha512-rt+yUQwgQXLhpMZQZmT97vP9wiThqfTyxsPy60WntlQHKyS0o4uBCbcdNWOTh6n5LCCPuI8WYSQedP1K7xaQlQ=="],
 
     "iron-webcrypto": ["iron-webcrypto@1.2.1", "", {}, "sha512-feOM6FaSr6rEABp/eDfVseKyTMDt+KGpeB35SkVn9Tyn0CqvVsY3EwI0v5i8nMHyJnzCIQf7nsy3p41TPkJZhg=="],
 

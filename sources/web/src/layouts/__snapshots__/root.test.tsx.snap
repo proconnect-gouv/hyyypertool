@@ -2,11 +2,7 @@
 
 exports[`development 1`] = `
 "<!DOCTYPE html>
-    <html
-      class="font-marianne"
-      lang="fr"
-      hx-ext="debug, include-vals"
-    >
+    <html class="font-marianne" lang="fr">
       <head>
         <meta charset="utf-8" />
         <meta
@@ -137,26 +133,8 @@ exports[`development 1`] = `
 
       <meta
         name="htmx-config"
-        content="{&quot;defaultSettleDelay&quot;:0,&quot;historyEnabled&quot;:true,&quot;inlineScriptNonce&quot;:&quot;nonce&quot;}"
+        content="{&quot;defaultSettleDelay&quot;:0,&quot;inlineScriptNonce&quot;:&quot;nonce&quot;,&quot;logAll&quot;:true,&quot;noSwap&quot;:[204,304,&quot;4xx&quot;,&quot;5xx&quot;]}"
       />
-
-      <script
-              nonce="nonce"
-              src="/assets/ASSETS_PATH/node_modules/htmx-ext-debug/debug.js"
-            ></script>
-
-      <script
-        defer
-        nonce="nonce"
-        src="/assets/ASSETS_PATH/node_modules/htmx-ext-include-vals/include-vals.js"
-        type="module"
-      ></script>
-      <script
-        defer
-        nonce="nonce"
-        src="/assets/ASSETS_PATH/node_modules/htmx-ext-sse/dist/sse.js"
-        type="module"
-      ></script>
 
       <!--  -->
 
@@ -187,11 +165,7 @@ exports[`development 1`] = `
 
 exports[`production 1`] = `
 "<!DOCTYPE html>
-    <html
-      class="font-marianne"
-      lang="fr"
-      hx-ext="include-vals"
-    >
+    <html class="font-marianne" lang="fr">
       <head>
         <meta charset="utf-8" />
         <meta
@@ -322,23 +296,8 @@ exports[`production 1`] = `
 
       <meta
         name="htmx-config"
-        content="{&quot;defaultSettleDelay&quot;:0,&quot;historyEnabled&quot;:true,&quot;inlineScriptNonce&quot;:&quot;nonce&quot;}"
+        content="{&quot;defaultSettleDelay&quot;:0,&quot;inlineScriptNonce&quot;:&quot;nonce&quot;,&quot;logAll&quot;:false,&quot;noSwap&quot;:[204,304,&quot;4xx&quot;,&quot;5xx&quot;]}"
       />
-
-      
-
-      <script
-        defer
-        nonce="nonce"
-        src="/assets/ASSETS_PATH/node_modules/htmx-ext-include-vals/include-vals.js"
-        type="module"
-      ></script>
-      <script
-        defer
-        nonce="nonce"
-        src="/assets/ASSETS_PATH/node_modules/htmx-ext-sse/dist/sse.js"
-        type="module"
-      ></script>
 
       <!--  -->
 

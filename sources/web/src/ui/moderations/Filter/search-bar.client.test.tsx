@@ -121,7 +121,7 @@ describe("SearchBar", () => {
     expect(button.className).not.toContain("bg-transparent");
   });
 
-  test("htmx:afterSettle resets dirty state", async () => {
+  test("htmx:after:settle resets dirty state", async () => {
     const { container } = render(
       <SearchBar initial_q="" moderators_list={[]} sp_names_list={[]} />,
     );
@@ -133,13 +133,13 @@ describe("SearchBar", () => {
     expect(dirty.value).toBe(true);
 
     // Simulate HTMX settle
-    document.dispatchEvent(new Event("htmx:afterSettle"));
+    document.dispatchEvent(new Event("htmx:after:settle"));
 
     expect(dirty.value).toBe(false);
     expect(submitted.value).toBe("email:test@test.com");
   });
 
-  test("htmx:afterSettle listener is removed on unmount", async () => {
+  test("htmx:after:settle listener is removed on unmount", async () => {
     const { unmount } = render(
       <SearchBar initial_q="" moderators_list={[]} sp_names_list={[]} />,
     );
@@ -151,7 +151,7 @@ describe("SearchBar", () => {
     await flush();
 
     // Settle after unmount should not reset
-    document.dispatchEvent(new Event("htmx:afterSettle"));
+    document.dispatchEvent(new Event("htmx:after:settle"));
     expect(submitted.value).toBe("");
     expect(dirty.value).toBe(true);
   });

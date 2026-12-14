@@ -107,8 +107,8 @@ export default async function Page({
 
       <div
         {...hx_props}
-        hx-replace-url="true"
-        hx-target="this"
+        hx-replace-url:inherited="true"
+        hx-target:inherited="this"
         hx-trigger={hx_trigger_from_body([
           ORGANISATION_EVENTS.enum.MEMBERS_UPDATED,
         ]).join(", ")}

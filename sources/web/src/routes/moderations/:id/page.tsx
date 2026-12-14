@@ -81,7 +81,6 @@ async function ModerationPageContent() {
       <hr class="border-none py-3" />
 
       <section
-        hx-disinherit="*"
         {...urls.moderations[":id"].$hx_get({
           param: { id: moderation.id },
         })}

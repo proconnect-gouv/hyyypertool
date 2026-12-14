@@ -14,40 +14,54 @@ afterAll(() => {
   GlobalRegistrator.unregister();
 });
 
-function notification_for(xhr: {
-  content_type: string;
-  responseText: string;
-  status: number;
-}) {
+function notification_for(event: CustomEvent) {
   let notification: unknown;
   const listener = (event: Event) => {
     notification = (event as CustomEvent).detail;
   };
   window.addEventListener("notify", listener);
-  document.body.dispatchEvent(
-    new CustomEvent("htmx:responseError", {
-      detail: {
-        xhr: {
-          getResponseHeader: () => xhr.content_type,
-          responseText: xhr.responseText,
-          status: xhr.status,
-        },
-      },
-    }),
-  );
+  document.body.dispatchEvent(event);
   window.removeEventListener("notify", listener);
   return notification;
+}
+
+function response_error(response: {
+  content_type: string;
+  status: number;
+  text: string;
+}) {
+  return new CustomEvent("htmx:response:error", {
+    detail: {
+      ctx: {
+        response: {
+          headers: new Headers({ "content-type": response.content_type }),
+          status: response.status,
+        },
+        text: response.text,
+      },
+    },
+  });
+}
+
+function request_error({ reason }: { reason?: string }) {
+  const controller = new AbortController();
+  if (reason) controller.abort(reason);
+  return new CustomEvent("htmx:error", {
+    detail: { ctx: { request: { signal: controller.signal } } },
+  });
 }
 
 //
 
 test("shows a plain text error as the notification message", () => {
   expect(
-    notification_for({
-      content_type: "text/plain; charset=UTF-8",
-      responseText: "L'utilisateur n'a pas de données FranceConnect.",
-      status: 404,
-    }),
+    notification_for(
+      response_error({
+        content_type: "text/plain; charset=UTF-8",
+        status: 404,
+        text: "L'utilisateur n'a pas de données FranceConnect.",
+      }),
+    ),
   ).toEqual({
     detail: undefined,
     message: "L'utilisateur n'a pas de données FranceConnect.",
@@ -58,11 +72,13 @@ test("shows a plain text error as the notification message", () => {
 
 test("keeps an html page out of the notification", () => {
   expect(
-    notification_for({
-      content_type: "text/html; charset=UTF-8",
-      responseText: "<!DOCTYPE html><html><body>Oups</body></html>",
-      status: 404,
-    }),
+    notification_for(
+      response_error({
+        content_type: "text/html; charset=UTF-8",
+        status: 404,
+        text: "<!DOCTYPE html><html><body>Oups</body></html>",
+      }),
+    ),
   ).toEqual({
     detail: undefined,
     message: "La requête a échoué (404)",
@@ -71,14 +87,35 @@ test("keeps an html page out of the notification", () => {
   });
 });
 
-function confirm_request(question: string | null) {
+test("tells a timeout from a lost connection", () => {
+  expect({
+    network: notification_for(request_error({})),
+    timeout: notification_for(request_error({ reason: "timeout" })),
+  }).toEqual({
+    network: {
+      detail: undefined,
+      message: "Impossible de contacter le serveur. Vérifiez votre connexion.",
+      title: "Erreur de connexion",
+      variant: "danger",
+    },
+    timeout: {
+      detail: undefined,
+      message: "La requête a pris trop de temps.",
+      title: "Délai d'attente dépassé",
+      variant: "warning",
+    },
+  });
+});
+
+function confirm_request(question: string) {
+  const dropRequest = mock();
   const issueRequest = mock();
   const event = new CustomEvent("htmx:confirm", {
     cancelable: true,
-    detail: { issueRequest, question },
+    detail: { ctx: { confirm: question }, dropRequest, issueRequest },
   });
   document.body.dispatchEvent(event);
-  return { event, issueRequest };
+  return { dropRequest, event, issueRequest };
 }
 
 function click_in_dialog(label: string) {
@@ -107,27 +144,20 @@ test("asks the hx-confirm question in a dialog and sends the request once confir
   expect({
     calls: issueRequest.mock.calls,
     dialogs: document.querySelectorAll("dialog").length,
-  }).toEqual({ calls: [[true]], dialogs: 0 });
+  }).toEqual({ calls: [[]], dialogs: 0 });
 });
 
 test("drops the request when the moderator cancels", async () => {
-  const { issueRequest } = confirm_request("Désactiver ce membre ?");
+  const { dropRequest, issueRequest } = confirm_request(
+    "Désactiver ce membre ?",
+  );
 
   click_in_dialog("Annuler");
   await Promise.resolve();
 
   expect({
-    calls: issueRequest.mock.calls,
     dialogs: document.querySelectorAll("dialog").length,
-  }).toEqual({ calls: [], dialogs: 0 });
-});
-
-test("lets a request without hx-confirm through untouched", () => {
-  const { event, issueRequest } = confirm_request(null);
-
-  expect({
-    calls: issueRequest.mock.calls,
-    dialogs: document.querySelectorAll("dialog").length,
-    prevented: event.defaultPrevented,
-  }).toEqual({ calls: [], dialogs: 0, prevented: false });
+    dropped: dropRequest.mock.calls.length,
+    issued: issueRequest.mock.calls.length,
+  }).toEqual({ dialogs: 0, dropped: 1, issued: 0 });
 });
