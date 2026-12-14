@@ -1,7 +1,7 @@
 // Bun Snapshot v1, https://bun.sh/docs/test/snapshots
 
 exports[`render header section 1`] = `
-"<header>
+"<header id="moderation-header-42">
   <div class="float-right text-xs">
     Créé le
     <time
