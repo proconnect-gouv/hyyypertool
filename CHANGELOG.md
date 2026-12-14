@@ -1,5 +1,52 @@
 # Changelog
 
+## [2026.12.6](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.5...2026.12.6) (2026-12-14)
+
+### Changements
+
+- ✨ La modale d'acceptation d'une modération propose « Aucun » pour retirer le type de vérification sélectionné
+- 🐛 Les erreurs du serveur s'affichent à nouveau en notification sans remplacer le contenu de la page
+- ⬆️ Passage à htmx 4 pour les interactions de l'interface (tri, pagination, confirmations, notifications d'erreur)
+
+### Ajouté
+
+- ✨ allow accepting a moderation without a verification type ([#2161](https://github.com/proconnect-gouv/hyyypertool/issues/2161)) ([c98b75c](https://github.com/proconnect-gouv/hyyypertool/commit/c98b75c231bcb354d97464d046d7697c9bfb6f86))
+
+### Modifié
+
+- ♻️ use buncept from npm ([#2152](https://github.com/proconnect-gouv/hyyypertool/issues/2152)) ([16060fd](https://github.com/proconnect-gouv/hyyypertool/commit/16060fdbb66bcbe3f2f66d00ba513f866848a801))
+
+### Corrigé
+
+- 🐛 load the htmx config before htmx itself ([#2177](https://github.com/proconnect-gouv/hyyypertool/issues/2177)) ([4881f22](https://github.com/proconnect-gouv/hyyypertool/commit/4881f22c559e1134f9443716cb91c82ee03a6595))
+
+### Dépendances
+
+- ⬆️ Bump buncept from 1.0.2 to 1.1.0 ([#2186](https://github.com/proconnect-gouv/hyyypertool/issues/2186)) ([d394ea2](https://github.com/proconnect-gouv/hyyypertool/commit/d394ea2dae67dfdc6cab3365544f1cb1b49f8844))
+- ⬆️ Bump prettier from 3.10.2 to 3.10.3 ([#2185](https://github.com/proconnect-gouv/hyyypertool/issues/2185)) ([0d9a7a0](https://github.com/proconnect-gouv/hyyypertool/commit/0d9a7a03134c47829015cbf53d71eb22a1f42340))
+- ⬆️ update htmx to 4 ([#2174](https://github.com/proconnect-gouv/hyyypertool/issues/2174)) ([bbcf6ff](https://github.com/proconnect-gouv/hyyypertool/commit/bbcf6ff11d7fec424aa2751fdcd0635b0443d5e4))
+- ⬆️ Bump @sentry/conventions from 0.31.0 to 0.38.0 ([#2165](https://github.com/proconnect-gouv/hyyypertool/issues/2165)) ([0a76aa1](https://github.com/proconnect-gouv/hyyypertool/commit/0a76aa12dccd5f2606dc857e17154cf03c0ccc90))
+- ⬆️ Bump cypress-io/github-action from v7.4.10 to v7.4.11 ([#2154](https://github.com/proconnect-gouv/hyyypertool/issues/2154)) ([d8a8485](https://github.com/proconnect-gouv/hyyypertool/commit/d8a8485e3e01c9d5a5d72deb1dbff0d3757af942))
+- ⬆️ Bump tailwind-merge from 3.7.0 to 3.7.3 ([#2164](https://github.com/proconnect-gouv/hyyypertool/issues/2164)) ([336f4f4](https://github.com/proconnect-gouv/hyyypertool/commit/336f4f4976ff706518a04ff607a00cf8c1b5e842))
+- ⬆️ Bump tailwind-variants from 4.0.1 to 4.1.0 ([#2169](https://github.com/proconnect-gouv/hyyypertool/issues/2169)) ([501ebc1](https://github.com/proconnect-gouv/hyyypertool/commit/501ebc114a27235e5aa9b93ae7785ab66e2769fa))
+- ⬆️ Bump jose from 6.2.18 to 6.3.0 ([#2167](https://github.com/proconnect-gouv/hyyypertool/issues/2167)) ([28a32be](https://github.com/proconnect-gouv/hyyypertool/commit/28a32beca235e0235f68b1e56cc493069f05609e))
+- ⬆️ Bump cypress from 16.4.0 to 16.5.0 ([#2166](https://github.com/proconnect-gouv/hyyypertool/issues/2166)) ([2199612](https://github.com/proconnect-gouv/hyyypertool/commit/2199612c3de6e427f1b168e63d7964f4f057bd8d))
+- ⬆️ Bump hono ([#2155](https://github.com/proconnect-gouv/hyyypertool/issues/2155)) ([62d3355](https://github.com/proconnect-gouv/hyyypertool/commit/62d3355dfc347ec1feeedfa1f894f92c6322ca3b))
+- ⬆️ Bump oxc-parser from 0.157.0 to 0.162.0 ([#2158](https://github.com/proconnect-gouv/hyyypertool/issues/2158)) ([2e0b4ee](https://github.com/proconnect-gouv/hyyypertool/commit/2e0b4eea7529656ae63ef0aaff0002e08aa2be14))
+- ⬆️ Bump awalsh128/cache-apt-pkgs-action from v1.6.3 to v2.0.3 ([#2160](https://github.com/proconnect-gouv/hyyypertool/issues/2160)) ([75075fe](https://github.com/proconnect-gouv/hyyypertool/commit/75075fe0a7b15f93bf217b71fa39918723325ab4))
+- ⬆️ Bump @electric-sql/pglite from 0.5.17 to 0.6.2 ([#2156](https://github.com/proconnect-gouv/hyyypertool/issues/2156)) ([ae863e7](https://github.com/proconnect-gouv/hyyypertool/commit/ae863e74ef5ee334658a698ed5643cbb86efb747))
+- ⬆️ Bump node from v26.14.0 to v26.15.0 ([#2157](https://github.com/proconnect-gouv/hyyypertool/issues/2157)) ([9185744](https://github.com/proconnect-gouv/hyyypertool/commit/918574402fb77424fdad8bd8efb64eee90772c89))
+- ⬆️ Bump prettier from 3.9.10 to 3.10.2 ([#2159](https://github.com/proconnect-gouv/hyyypertool/issues/2159)) ([6620563](https://github.com/proconnect-gouv/hyyypertool/commit/662056311b24f0c0d697459a89c60d238d42ede1))
+
+### Documentation
+
+- 📝 say which test covers what a route renders ([#2179](https://github.com/proconnect-gouv/hyyypertool/issues/2179)) ([4d006a6](https://github.com/proconnect-gouv/hyyypertool/commit/4d006a6b2a19785b495c097cb0b25de1196d44bc))
+- 📝 document the htmx 4 conventions ([#2176](https://github.com/proconnect-gouv/hyyypertool/issues/2176)) ([0011ec3](https://github.com/proconnect-gouv/hyyypertool/commit/0011ec3a41fa428422403c5fce206ed57af74340))
+
+### CI/CD
+
+- 👷 keep the feature-test failure screenshots for a week ([#2187](https://github.com/proconnect-gouv/hyyypertool/issues/2187)) ([a91ca24](https://github.com/proconnect-gouv/hyyypertool/commit/a91ca24f21e8f012839666ed46cc0057b3df2aad))
+
 ## [2026.12.5](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.4...2026.12.5) (2026-12-10)
 
 ### Changements
