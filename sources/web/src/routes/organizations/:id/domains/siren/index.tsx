@@ -2,23 +2,13 @@
 
 import type { AppContext } from "#src/middleware/context";
 import { EntitySchema } from "#src/schema";
-import { badge } from "#src/ui/badge";
-import { formattedPlural } from "#src/ui/plurial";
-import { table } from "#src/ui/table";
+import { SirenSelection } from "#src/ui/organizations/domains";
 import { zValidator } from "@hono/zod-validator";
 import { EmailDomainVerificationEnum } from "@~/identite-proconnect/types";
 import { Hono } from "hono";
 import { jsxRenderer } from "hono/jsx-renderer";
 import { siren_query } from "../context";
 import { get_siren_siblings } from "./get_siren_siblings.query";
-
-//
-
-function promoted_members_intent(count: number) {
-  if (count === 0) return "success";
-  if (count <= 10) return "warning";
-  return "error";
-}
 
 //
 
@@ -36,66 +26,40 @@ export default new Hono<AppContext>().get(
     });
 
     return render(
-      <table class={table()}>
-        <caption>
-          Organisations du SIREN {siren} : {domain}
-        </caption>
-        <thead>
-          <tr>
-            <th>Organisation</th>
-            <th>SIRET</th>
-            <th>État</th>
-            <th>Domaine {domain}</th>
-            <th>Membres promus</th>
-          </tr>
-        </thead>
-        <tbody>
-          {organizations.map(
-            ({
-              cached_etat_administratif,
-              cached_libelle,
-              id,
-              is_origin,
-              is_settled,
-              promoted_members_count,
-              siret,
-              verification_type,
-            }) => (
-              <tr aria-label={`${cached_libelle} (${siret})`} key={`${id}`}>
-                <td>
-                  {cached_libelle}
-                  {is_origin ? " (cette organisation)" : null}
-                </td>
-                <td>{siret}</td>
-                <td>
-                  {cached_etat_administratif === "A"
-                    ? "active"
-                    : cached_etat_administratif === "F"
-                      ? "fermée"
-                      : "inconnu"}
-                </td>
-                <td>
-                  {is_settled &&
-                  verification_type ===
-                    EmailDomainVerificationEnum.enum.verified
-                    ? "déjà vérifié"
-                    : (verification_type ?? "absent")}
-                </td>
-                <td>
-                  <span
-                    aria-label={`${promoted_members_count} ${formattedPlural(promoted_members_count, { one: "membre promu", other: "membres promus" })}`}
-                    class={badge({
-                      intent: promoted_members_intent(promoted_members_count),
-                    })}
-                  >
-                    {promoted_members_count}
-                  </span>
-                </td>
-              </tr>
-            ),
-          )}
-        </tbody>
-      </table>,
+      <SirenSelection
+        domain={domain}
+        organizations={organizations.map(
+          ({
+            cached_etat_administratif,
+            cached_libelle,
+            id,
+            is_origin,
+            is_settled,
+            promoted_members_count,
+            siret,
+            verification_type,
+          }) => ({
+            eligible: !is_origin && !is_settled,
+            id,
+            is_origin,
+            label: cached_libelle ?? "",
+            promoted_members_count,
+            siret,
+            state:
+              cached_etat_administratif === "A"
+                ? "active"
+                : cached_etat_administratif === "F"
+                  ? "fermée"
+                  : "inconnu",
+            status:
+              is_settled &&
+              verification_type === EmailDomainVerificationEnum.enum.verified
+                ? "déjà vérifié"
+                : (verification_type ?? "absent"),
+          }),
+        )}
+        siren={siren}
+      />,
     );
   },
 );

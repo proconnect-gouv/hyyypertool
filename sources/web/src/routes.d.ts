@@ -487,6 +487,60 @@ declare const app: import("hono/hono-base").HonoBase<
                                   };
                                 } & {
                                   query: {
+                                    describedby: string;
+                                  };
+                                };
+                              }
+                            | {
+                                output: import("zod").ZodSafeParseError<{
+                                  id: number;
+                                }>;
+                                outputFormat: "json";
+                                status: 400;
+                                input: {
+                                  param: {
+                                    id: string;
+                                  };
+                                } & {
+                                  query: {
+                                    describedby: string;
+                                  };
+                                };
+                              }
+                            | {
+                                output: import("zod").ZodSafeParseError<{
+                                  describedby: string;
+                                }>;
+                                outputFormat: "json";
+                                status: 400;
+                                input: {
+                                  param: {
+                                    id: string;
+                                  };
+                                } & {
+                                  query: {
+                                    describedby: string;
+                                  };
+                                };
+                              };
+                        };
+                      },
+                      "/moderations"
+                    >
+                  | import("hono/types").MergeSchemaPath<
+                      {
+                        "/": {
+                          $get:
+                            | {
+                                output: {};
+                                outputFormat: string;
+                                status: import("hono/utils/http-status").StatusCode;
+                                input: {
+                                  param: {
+                                    id: string;
+                                  };
+                                } & {
+                                  query: {
                                     page?: string | string[] | undefined;
                                     page_size?: string | string[] | undefined;
                                     describedby: string | string[];
@@ -634,60 +688,6 @@ declare const app: import("hono/hono-base").HonoBase<
                         };
                       },
                       "/organizations"
-                    >
-                  | import("hono/types").MergeSchemaPath<
-                      {
-                        "/": {
-                          $get:
-                            | {
-                                output: {};
-                                outputFormat: string;
-                                status: import("hono/utils/http-status").StatusCode;
-                                input: {
-                                  param: {
-                                    id: string;
-                                  };
-                                } & {
-                                  query: {
-                                    describedby: string;
-                                  };
-                                };
-                              }
-                            | {
-                                output: import("zod").ZodSafeParseError<{
-                                  id: number;
-                                }>;
-                                outputFormat: "json";
-                                status: 400;
-                                input: {
-                                  param: {
-                                    id: string;
-                                  };
-                                } & {
-                                  query: {
-                                    describedby: string;
-                                  };
-                                };
-                              }
-                            | {
-                                output: import("zod").ZodSafeParseError<{
-                                  describedby: string;
-                                }>;
-                                outputFormat: "json";
-                                status: 400;
-                                input: {
-                                  param: {
-                                    id: string;
-                                  };
-                                } & {
-                                  query: {
-                                    describedby: string;
-                                  };
-                                };
-                              };
-                        };
-                      },
-                      "/moderations"
                     >
                   | {
                       "/": {
