@@ -16,6 +16,7 @@ import { insert_aldp } from "./organizations/aldp";
 import { insert_cnrs } from "./organizations/cnrs";
 import { insert_universite_paris_cite } from "./organizations/universite_paris_cite";
 import { insert_commune_de_pompierre } from "./organizations/commune_de_pompierre";
+import { insert_conseil_d_etat } from "./organizations/conseil_d_etat";
 import { insert_meae } from "./organizations/meae";
 import { insert_dinum } from "./organizations/dinum";
 import { insert_insee_nantes } from "./organizations/insee_nantes";
@@ -93,6 +94,8 @@ export async function insert_database(db: IdentiteProconnectPgDatabase) {
     consola.verbose(`🌱 INSERT organization ${sak.cached_nom_complet}`);
     const anct = await insert_anct(db);
     consola.verbose(`🌱 INSERT organization anct (id: ${anct})`);
+    const conseil_d_etat = await insert_conseil_d_etat(db);
+    consola.verbose(`🌱 INSERT organization ${conseil_d_etat.cached_libelle}`);
     const commune_de_pompierre = await insert_commune_de_pompierre(db);
     consola.verbose(
       `🌱 INSERT organization commune_de_pompierre (id: ${commune_de_pompierre})`,

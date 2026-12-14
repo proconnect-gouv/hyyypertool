@@ -23,6 +23,7 @@ declare const app: import("hono/hono-base").HonoBase<
                 input: {
                   query: {
                     hyyyperdate?: string | undefined;
+                    redirect_to?: string | undefined;
                   };
                 };
               }
@@ -30,12 +31,14 @@ declare const app: import("hono/hono-base").HonoBase<
                 output: import("zod").ZodSafeParseError<{
                   hyyyperdate?:
                     (string & import("zod").$brand<"HyyyperDate">) | undefined;
+                  redirect_to?: string | undefined;
                 }>;
                 outputFormat: "json";
                 status: 400;
                 input: {
                   query: {
                     hyyyperdate?: string | undefined;
+                    redirect_to?: string | undefined;
                   };
                 };
               };
@@ -112,24 +115,37 @@ declare const app: import("hono/hono-base").HonoBase<
   | import("hono/types").MergeSchemaPath<
       {
         "/login": {
-          $post: {
-            output: undefined;
-            outputFormat: "redirect";
-            status: 302;
-            input: {};
-          };
+          $post:
+            | {
+                output: undefined;
+                outputFormat: "redirect";
+                status: 302;
+                input: {
+                  form: {
+                    redirect_to?: string | undefined;
+                  };
+                };
+              }
+            | {
+                output: import("zod").ZodSafeParseError<{
+                  redirect_to?: string | undefined;
+                }>;
+                outputFormat: "json";
+                status: 400;
+                input: {
+                  form: {
+                    redirect_to?: string | undefined;
+                  };
+                };
+              };
         };
       } & {
         "/login/callback": {
           $get:
             | {
-                output: import("zod").ZodSafeParseError<{
-                  code: string;
-                  iss: string;
-                  state: string;
-                }>;
-                outputFormat: "json";
-                status: 400;
+                output: undefined;
+                outputFormat: "redirect";
+                status: 302;
                 input: {
                   query: {
                     code: string;
@@ -139,9 +155,13 @@ declare const app: import("hono/hono-base").HonoBase<
                 };
               }
             | {
-                output: undefined;
-                outputFormat: "redirect";
-                status: 302;
+                output: import("zod").ZodSafeParseError<{
+                  code: string;
+                  iss: string;
+                  state: string;
+                }>;
+                outputFormat: "json";
+                status: 400;
                 input: {
                   query: {
                     code: string;
@@ -164,11 +184,9 @@ declare const app: import("hono/hono-base").HonoBase<
         "/logout/callback": {
           $get:
             | {
-                output: import("zod").ZodSafeParseError<{
-                  state: string;
-                }>;
-                outputFormat: "json";
-                status: 400;
+                output: undefined;
+                outputFormat: "redirect";
+                status: 302;
                 input: {
                   query: {
                     state: string;
@@ -176,9 +194,11 @@ declare const app: import("hono/hono-base").HonoBase<
                 };
               }
             | {
-                output: undefined;
-                outputFormat: "redirect";
-                status: 302;
+                output: import("zod").ZodSafeParseError<{
+                  state: string;
+                }>;
+                outputFormat: "json";
+                status: 400;
                 input: {
                   query: {
                     state: string;
@@ -232,6 +252,23 @@ declare const app: import("hono/hono-base").HonoBase<
         >
       | import("hono/types").MergeSchemaPath<
           {
+            "/:email": {
+              $get: {
+                output: undefined;
+                outputFormat: "redirect";
+                status: 302;
+                input: {
+                  param: {
+                    email: string;
+                  };
+                };
+              };
+            };
+          },
+          "/u"
+        >
+      | import("hono/types").MergeSchemaPath<
+          {
             "/": {
               $get: {
                 output: {};
@@ -270,18 +307,6 @@ declare const app: import("hono/hono-base").HonoBase<
             "/:email_domain": {
               $delete:
                 | {
-                    output: import("zod").ZodSafeParseError<{
-                      email_domain: string;
-                    }>;
-                    outputFormat: "json";
-                    status: 400;
-                    input: {
-                      param: {
-                        email_domain: string;
-                      };
-                    };
-                  }
-                | {
                     output: "Erreur lors de la suppression";
                     outputFormat: "text";
                     status: 500;
@@ -295,6 +320,18 @@ declare const app: import("hono/hono-base").HonoBase<
                     output: "OK";
                     outputFormat: "text";
                     status: 200;
+                    input: {
+                      param: {
+                        email_domain: string;
+                      };
+                    };
+                  }
+                | {
+                    output: import("zod").ZodSafeParseError<{
+                      email_domain: string;
+                    }>;
+                    outputFormat: "json";
+                    status: 400;
                     input: {
                       param: {
                         email_domain: string;
@@ -341,14 +378,9 @@ declare const app: import("hono/hono-base").HonoBase<
             "/": {
               $post:
                 | {
-                    output: import("zod").ZodSafeParseError<{
-                      label: string;
-                      content: string;
-                      end_user_reason: string;
-                      allow_editing: boolean;
-                    }>;
-                    outputFormat: "json";
-                    status: 400;
+                    output: undefined;
+                    outputFormat: "redirect";
+                    status: 303;
                     input: {
                       form: {
                         label: string;
@@ -359,9 +391,14 @@ declare const app: import("hono/hono-base").HonoBase<
                     };
                   }
                 | {
-                    output: undefined;
-                    outputFormat: "redirect";
-                    status: 303;
+                    output: import("zod").ZodSafeParseError<{
+                      label: string;
+                      content: string;
+                      end_user_reason: string;
+                      allow_editing: boolean;
+                    }>;
+                    outputFormat: "json";
+                    status: 400;
                     input: {
                       form: {
                         label: string;
@@ -376,14 +413,9 @@ declare const app: import("hono/hono-base").HonoBase<
             "/:id": {
               $patch:
                 | {
-                    output: import("zod").ZodSafeParseError<{
-                      label: string;
-                      content: string;
-                      end_user_reason: string;
-                      allow_editing: boolean;
-                    }>;
-                    outputFormat: "json";
-                    status: 400;
+                    output: "";
+                    outputFormat: "text";
+                    status: 200;
                     input: {
                       form: {
                         label: string;
@@ -398,9 +430,14 @@ declare const app: import("hono/hono-base").HonoBase<
                     };
                   }
                 | {
-                    output: "";
-                    outputFormat: "text";
-                    status: 200;
+                    output: import("zod").ZodSafeParseError<{
+                      label: string;
+                      content: string;
+                      end_user_reason: string;
+                      allow_editing: boolean;
+                    }>;
+                    outputFormat: "json";
+                    status: 400;
                     input: {
                       form: {
                         label: string;
@@ -450,7 +487,10 @@ declare const app: import("hono/hono-base").HonoBase<
                                   };
                                 } & {
                                   query: {
-                                    describedby: string;
+                                    page?: string | string[] | undefined;
+                                    page_size?: string | string[] | undefined;
+                                    describedby: string | string[];
+                                    page_ref: string | string[];
                                   };
                                 };
                               }
@@ -466,13 +506,19 @@ declare const app: import("hono/hono-base").HonoBase<
                                   };
                                 } & {
                                   query: {
-                                    describedby: string;
+                                    page?: string | string[] | undefined;
+                                    page_size?: string | string[] | undefined;
+                                    describedby: string | string[];
+                                    page_ref: string | string[];
                                   };
                                 };
                               }
                             | {
                                 output: import("zod").ZodSafeParseError<{
+                                  page: number;
+                                  page_size: number;
                                   describedby: string;
+                                  page_ref: string;
                                 }>;
                                 outputFormat: "json";
                                 status: 400;
@@ -482,13 +528,16 @@ declare const app: import("hono/hono-base").HonoBase<
                                   };
                                 } & {
                                   query: {
-                                    describedby: string;
+                                    page?: string | string[] | undefined;
+                                    page_size?: string | string[] | undefined;
+                                    describedby: string | string[];
+                                    page_ref: string | string[];
                                   };
                                 };
                               };
                         };
                       },
-                      "/moderations"
+                      "/oidc_clients"
                     >
                   | import("hono/types").MergeSchemaPath<
                       {
@@ -584,7 +633,7 @@ declare const app: import("hono/hono-base").HonoBase<
                               };
                         };
                       },
-                      "/oidc_clients"
+                      "/organizations"
                     >
                   | import("hono/types").MergeSchemaPath<
                       {
@@ -600,10 +649,7 @@ declare const app: import("hono/hono-base").HonoBase<
                                   };
                                 } & {
                                   query: {
-                                    page?: string | string[] | undefined;
-                                    page_size?: string | string[] | undefined;
-                                    describedby: string | string[];
-                                    page_ref: string | string[];
+                                    describedby: string;
                                   };
                                 };
                               }
@@ -619,19 +665,13 @@ declare const app: import("hono/hono-base").HonoBase<
                                   };
                                 } & {
                                   query: {
-                                    page?: string | string[] | undefined;
-                                    page_size?: string | string[] | undefined;
-                                    describedby: string | string[];
-                                    page_ref: string | string[];
+                                    describedby: string;
                                   };
                                 };
                               }
                             | {
                                 output: import("zod").ZodSafeParseError<{
-                                  page: number;
-                                  page_size: number;
                                   describedby: string;
-                                  page_ref: string;
                                 }>;
                                 outputFormat: "json";
                                 status: 400;
@@ -641,16 +681,13 @@ declare const app: import("hono/hono-base").HonoBase<
                                   };
                                 } & {
                                   query: {
-                                    page?: string | string[] | undefined;
-                                    page_size?: string | string[] | undefined;
-                                    describedby: string | string[];
-                                    page_ref: string | string[];
+                                    describedby: string;
                                   };
                                 };
                               };
                         };
                       },
-                      "/organizations"
+                      "/moderations"
                     >
                   | {
                       "/": {
@@ -683,11 +720,9 @@ declare const app: import("hono/hono-base").HonoBase<
                   "/": {
                     $delete:
                       | {
-                          output: import("zod").ZodSafeParseError<{
-                            id: number;
-                          }>;
-                          outputFormat: "json";
-                          status: 400;
+                          output: "OK";
+                          outputFormat: "text";
+                          status: 200;
                           input: {
                             param: {
                               id: string;
@@ -695,9 +730,11 @@ declare const app: import("hono/hono-base").HonoBase<
                           };
                         }
                       | {
-                          output: "OK";
-                          outputFormat: "text";
-                          status: 200;
+                          output: import("zod").ZodSafeParseError<{
+                            id: number;
+                          }>;
+                          outputFormat: "json";
+                          status: 400;
                           input: {
                             param: {
                               id: string;
@@ -709,11 +746,9 @@ declare const app: import("hono/hono-base").HonoBase<
                   "/reset/email_verified": {
                     $patch:
                       | {
-                          output: import("zod").ZodSafeParseError<{
-                            id: number;
-                          }>;
-                          outputFormat: "json";
-                          status: 400;
+                          output: "OK";
+                          outputFormat: "text";
+                          status: 200;
                           input: {
                             param: {
                               id: string;
@@ -721,9 +756,11 @@ declare const app: import("hono/hono-base").HonoBase<
                           };
                         }
                       | {
-                          output: "OK";
-                          outputFormat: "text";
-                          status: 200;
+                          output: import("zod").ZodSafeParseError<{
+                            id: number;
+                          }>;
+                          outputFormat: "json";
+                          status: 400;
                           input: {
                             param: {
                               id: string;
@@ -735,11 +772,9 @@ declare const app: import("hono/hono-base").HonoBase<
                   "/reset/france_connect": {
                     $patch:
                       | {
-                          output: import("zod").ZodSafeParseError<{
-                            id: number;
-                          }>;
-                          outputFormat: "json";
-                          status: 400;
+                          output: "OK";
+                          outputFormat: "text";
+                          status: 200;
                           input: {
                             param: {
                               id: string;
@@ -747,9 +782,11 @@ declare const app: import("hono/hono-base").HonoBase<
                           };
                         }
                       | {
-                          output: "OK";
-                          outputFormat: "text";
-                          status: 200;
+                          output: import("zod").ZodSafeParseError<{
+                            id: number;
+                          }>;
+                          outputFormat: "json";
+                          status: 400;
                           input: {
                             param: {
                               id: string;
@@ -761,11 +798,9 @@ declare const app: import("hono/hono-base").HonoBase<
                   "/reset/password": {
                     $patch:
                       | {
-                          output: import("zod").ZodSafeParseError<{
-                            id: number;
-                          }>;
-                          outputFormat: "json";
-                          status: 400;
+                          output: "OK";
+                          outputFormat: "text";
+                          status: 200;
                           input: {
                             param: {
                               id: string;
@@ -773,9 +808,11 @@ declare const app: import("hono/hono-base").HonoBase<
                           };
                         }
                       | {
-                          output: "OK";
-                          outputFormat: "text";
-                          status: 200;
+                          output: import("zod").ZodSafeParseError<{
+                            id: number;
+                          }>;
+                          outputFormat: "json";
+                          status: 400;
                           input: {
                             param: {
                               id: string;
@@ -787,11 +824,9 @@ declare const app: import("hono/hono-base").HonoBase<
                   "/reset/mfa": {
                     $patch:
                       | {
-                          output: import("zod").ZodSafeParseError<{
-                            id: number;
-                          }>;
-                          outputFormat: "json";
-                          status: 400;
+                          output: "OK";
+                          outputFormat: "text";
+                          status: 200;
                           input: {
                             param: {
                               id: string;
@@ -799,9 +834,11 @@ declare const app: import("hono/hono-base").HonoBase<
                           };
                         }
                       | {
-                          output: "OK";
-                          outputFormat: "text";
-                          status: 200;
+                          output: import("zod").ZodSafeParseError<{
+                            id: number;
+                          }>;
+                          outputFormat: "json";
+                          status: 400;
                           input: {
                             param: {
                               id: string;
@@ -923,6 +960,45 @@ declare const app: import("hono/hono-base").HonoBase<
                                   add_member: "AS_EXTERNAL" | "AS_INTERNAL";
                                   send_notification?: string | undefined;
                                   verification_type?:
+                                    | ""
+                                    | "bypassed"
+                                    | "code_sent_to_official_contact_email"
+                                    | "domain"
+                                    | "domain_not_verified_yet"
+                                    | "imported_from_coop_mediation_numerique"
+                                    | "imported_from_inclusion_connect"
+                                    | "in_liste_dirigeants_rna"
+                                    | "in_liste_dirigeants_rne"
+                                    | "no_validation_means_available"
+                                    | "no_verification_means_for_entreprise_unipersonnelle"
+                                    | "no_verification_means_for_small_association"
+                                    | "no_verification_means_for_small_organization"
+                                    | "official_contact_email"
+                                    | "ordre_professionnel_domain"
+                                    | "organization_dirigeant"
+                                    | "proof_received"
+                                    | "verified_by_coop_mediation_numerique"
+                                    | undefined;
+                                };
+                              };
+                            }
+                          | {
+                              output: import("zod").ZodSafeParseError<{
+                                id: number;
+                              }>;
+                              outputFormat: "json";
+                              status: 400;
+                              input: {
+                                param: {
+                                  id: string;
+                                };
+                              } & {
+                                form: {
+                                  add_domain?: string | undefined;
+                                  add_member: "AS_EXTERNAL" | "AS_INTERNAL";
+                                  send_notification?: string | undefined;
+                                  verification_type?:
+                                    | ""
                                     | "bypassed"
                                     | "code_sent_to_official_contact_email"
                                     | "domain"
@@ -981,43 +1057,7 @@ declare const app: import("hono/hono-base").HonoBase<
                                   add_member: "AS_EXTERNAL" | "AS_INTERNAL";
                                   send_notification?: string | undefined;
                                   verification_type?:
-                                    | "bypassed"
-                                    | "code_sent_to_official_contact_email"
-                                    | "domain"
-                                    | "domain_not_verified_yet"
-                                    | "imported_from_coop_mediation_numerique"
-                                    | "imported_from_inclusion_connect"
-                                    | "in_liste_dirigeants_rna"
-                                    | "in_liste_dirigeants_rne"
-                                    | "no_validation_means_available"
-                                    | "no_verification_means_for_entreprise_unipersonnelle"
-                                    | "no_verification_means_for_small_association"
-                                    | "no_verification_means_for_small_organization"
-                                    | "official_contact_email"
-                                    | "ordre_professionnel_domain"
-                                    | "organization_dirigeant"
-                                    | "proof_received"
-                                    | "verified_by_coop_mediation_numerique"
-                                    | undefined;
-                                };
-                              };
-                            }
-                          | {
-                              output: import("zod").ZodSafeParseError<{
-                                id: number;
-                              }>;
-                              outputFormat: "json";
-                              status: 400;
-                              input: {
-                                param: {
-                                  id: string;
-                                };
-                              } & {
-                                form: {
-                                  add_domain?: string | undefined;
-                                  add_member: "AS_EXTERNAL" | "AS_INTERNAL";
-                                  send_notification?: string | undefined;
-                                  verification_type?:
+                                    | ""
                                     | "bypassed"
                                     | "code_sent_to_official_contact_email"
                                     | "domain"
@@ -1078,11 +1118,9 @@ declare const app: import("hono/hono-base").HonoBase<
                       "/": {
                         $patch:
                           | {
-                              output: import("zod").ZodSafeParseError<{
-                                id: number;
-                              }>;
-                              outputFormat: "json";
-                              status: 400;
+                              output: "OK";
+                              outputFormat: "text";
+                              status: 200;
                               input: {
                                 param: {
                                   id: string;
@@ -1090,9 +1128,11 @@ declare const app: import("hono/hono-base").HonoBase<
                               };
                             }
                           | {
-                              output: "OK";
-                              outputFormat: "text";
-                              status: 200;
+                              output: import("zod").ZodSafeParseError<{
+                                id: number;
+                              }>;
+                              outputFormat: "json";
+                              status: 400;
                               input: {
                                 param: {
                                   id: string;
@@ -1108,6 +1148,17 @@ declare const app: import("hono/hono-base").HonoBase<
                       "/reason/:response_id": {
                         $get:
                           | {
+                              output: string;
+                              outputFormat: "text";
+                              status: import("hono/utils/http-status").ContentfulStatusCode;
+                              input: {
+                                param: {
+                                  id: string;
+                                  response_id: string;
+                                };
+                              };
+                            }
+                          | {
                               output: import("zod").ZodSafeParseError<{
                                 id: number;
                                 response_id: number;
@@ -1120,22 +1171,36 @@ declare const app: import("hono/hono-base").HonoBase<
                                   response_id: string;
                                 };
                               };
-                            }
-                          | {
-                              output: string;
-                              outputFormat: "text";
-                              status: import("hono/utils/http-status").ContentfulStatusCode;
-                              input: {
-                                param: {
-                                  id: string;
-                                  response_id: string;
-                                };
-                              };
                             };
                       };
                     } & {
                       "/": {
                         $patch:
+                          | {
+                              output: "OK";
+                              outputFormat: "text";
+                              status: 200;
+                              input: {
+                                param: {
+                                  id: string;
+                                };
+                              } & {
+                                form: {
+                                  message:
+                                    | import("hono/types").ParsedFormValue[]
+                                    | import("hono/types").ParsedFormValue;
+                                  subject:
+                                    | import("hono/types").ParsedFormValue[]
+                                    | import("hono/types").ParsedFormValue;
+                                  end_user_reason:
+                                    | import("hono/types").ParsedFormValue[]
+                                    | import("hono/types").ParsedFormValue;
+                                  allow_editing:
+                                    | import("hono/types").ParsedFormValue[]
+                                    | import("hono/types").ParsedFormValue;
+                                };
+                              };
+                            }
                           | {
                               output: import("zod").ZodSafeParseError<{
                                 id: number;
@@ -1172,31 +1237,6 @@ declare const app: import("hono/hono-base").HonoBase<
                               }>;
                               outputFormat: "json";
                               status: 400;
-                              input: {
-                                param: {
-                                  id: string;
-                                };
-                              } & {
-                                form: {
-                                  message:
-                                    | import("hono/types").ParsedFormValue[]
-                                    | import("hono/types").ParsedFormValue;
-                                  subject:
-                                    | import("hono/types").ParsedFormValue[]
-                                    | import("hono/types").ParsedFormValue;
-                                  end_user_reason:
-                                    | import("hono/types").ParsedFormValue[]
-                                    | import("hono/types").ParsedFormValue;
-                                  allow_editing:
-                                    | import("hono/types").ParsedFormValue[]
-                                    | import("hono/types").ParsedFormValue;
-                                };
-                              };
-                            }
-                          | {
-                              output: "OK";
-                              outputFormat: "text";
-                              status: 200;
                               input: {
                                 param: {
                                   id: string;
@@ -1331,6 +1371,21 @@ declare const app: import("hono/hono-base").HonoBase<
                       "/reply": {
                         $post:
                           | {
+                              output: "OK";
+                              outputFormat: "text";
+                              status: import("hono/utils/http-status").ContentfulStatusCode;
+                              input: {
+                                param: {
+                                  id: string;
+                                };
+                              } & {
+                                form: {
+                                  content: string;
+                                  type: "note" | "text";
+                                };
+                              };
+                            }
+                          | {
                               output: import("zod").ZodSafeParseError<{
                                 id: number;
                               }>;
@@ -1364,26 +1419,25 @@ declare const app: import("hono/hono-base").HonoBase<
                                   type: "note" | "text";
                                 };
                               };
-                            }
+                            };
+                      };
+                    } & {
+                      "/state": {
+                        $patch:
                           | {
                               output: "OK";
                               outputFormat: "text";
-                              status: import("hono/utils/http-status").ContentfulStatusCode;
+                              status: 200;
                               input: {
                                 param: {
                                   id: string;
                                 };
                               } & {
                                 form: {
-                                  content: string;
-                                  type: "note" | "text";
+                                  state: "resolved" | "unresolved";
                                 };
                               };
-                            };
-                      };
-                    } & {
-                      "/state": {
-                        $patch:
+                            }
                           | {
                               output: import("zod").ZodSafeParseError<{
                                 id: number;
@@ -1406,20 +1460,6 @@ declare const app: import("hono/hono-base").HonoBase<
                               }>;
                               outputFormat: "json";
                               status: 400;
-                              input: {
-                                param: {
-                                  id: string;
-                                };
-                              } & {
-                                form: {
-                                  state: "resolved" | "unresolved";
-                                };
-                              };
-                            }
-                          | {
-                              output: "OK";
-                              outputFormat: "text";
-                              status: 200;
                               input: {
                                 param: {
                                   id: string;
@@ -1632,11 +1672,9 @@ declare const app: import("hono/hono-base").HonoBase<
                   "/confirm": {
                     $post:
                       | {
-                          output: import("zod").ZodSafeParseError<{
-                            "sirets[]": string[];
-                          }>;
-                          outputFormat: "json";
-                          status: 400;
+                          output: undefined;
+                          outputFormat: "redirect";
+                          status: 303;
                           input: {
                             form: {
                               "sirets[]": string[];
@@ -1644,9 +1682,11 @@ declare const app: import("hono/hono-base").HonoBase<
                           };
                         }
                       | {
-                          output: undefined;
-                          outputFormat: "redirect";
-                          status: 303;
+                          output: import("zod").ZodSafeParseError<{
+                            "sirets[]": string[];
+                          }>;
+                          outputFormat: "json";
+                          status: 400;
                           input: {
                             form: {
                               "sirets[]": string[];
@@ -1710,7 +1750,7 @@ declare const app: import("hono/hono-base").HonoBase<
                     };
                   }
                 | import("hono/types").MergeSchemaPath<
-                    (((
+                    (
                       | import("hono/types").MergeSchemaPath<
                           {
                             "/": {
@@ -1722,6 +1762,10 @@ declare const app: import("hono/hono-base").HonoBase<
                                     input: {
                                       param: {
                                         id: string;
+                                      };
+                                    } & {
+                                      query: {
+                                        domain: string;
                                       };
                                     };
                                   }
@@ -1735,26 +1779,128 @@ declare const app: import("hono/hono-base").HonoBase<
                                       param: {
                                         id: string;
                                       };
+                                    } & {
+                                      query: {
+                                        domain: string;
+                                      };
+                                    };
+                                  }
+                                | {
+                                    output: import("zod").ZodSafeParseError<{
+                                      domain: string;
+                                    }>;
+                                    outputFormat: "json";
+                                    status: 400;
+                                    input: {
+                                      param: {
+                                        id: string;
+                                      };
+                                    } & {
+                                      query: {
+                                        domain: string;
+                                      };
                                     };
                                   };
                             };
                           },
-                          "/history"
+                          "/siren"
                         >
-                      | {
+                      | (((
+                          | import("hono/types").MergeSchemaPath<
+                              {
+                                "/": {
+                                  $get:
+                                    | {
+                                        output: {};
+                                        outputFormat: string;
+                                        status: import("hono/utils/http-status").StatusCode;
+                                        input: {
+                                          param: {
+                                            id: string;
+                                          };
+                                        };
+                                      }
+                                    | {
+                                        output: import("zod").ZodSafeParseError<{
+                                          id: number;
+                                        }>;
+                                        outputFormat: "json";
+                                        status: 400;
+                                        input: {
+                                          param: {
+                                            id: string;
+                                          };
+                                        };
+                                      };
+                                };
+                              },
+                              "/history"
+                            >
+                          | {
+                              "/": {
+                                $get:
+                                  | {
+                                      output: {};
+                                      outputFormat: string;
+                                      status: import("hono/utils/http-status").StatusCode;
+                                      input: {
+                                        param: {
+                                          id: string;
+                                        };
+                                      } & {
+                                        query: {
+                                          describedby: string;
+                                        };
+                                      };
+                                    }
+                                  | {
+                                      output: import("zod").ZodSafeParseError<{
+                                        id: number;
+                                      }>;
+                                      outputFormat: "json";
+                                      status: 400;
+                                      input: {
+                                        param: {
+                                          id: string;
+                                        };
+                                      } & {
+                                        query: {
+                                          describedby: string;
+                                        };
+                                      };
+                                    }
+                                  | {
+                                      output: import("zod").ZodSafeParseError<{
+                                        describedby: string;
+                                      }>;
+                                      outputFormat: "json";
+                                      status: 400;
+                                      input: {
+                                        param: {
+                                          id: string;
+                                        };
+                                      } & {
+                                        query: {
+                                          describedby: string;
+                                        };
+                                      };
+                                    };
+                              };
+                            }
+                        ) & {
                           "/": {
-                            $get:
+                            $put:
                               | {
-                                  output: {};
-                                  outputFormat: string;
-                                  status: import("hono/utils/http-status").StatusCode;
+                                  output: "OK";
+                                  outputFormat: "text";
+                                  status: 200;
                                   input: {
                                     param: {
                                       id: string;
                                     };
                                   } & {
-                                    query: {
-                                      describedby: string;
+                                    form: {
+                                      domain: string;
                                     };
                                   };
                                 }
@@ -1769,14 +1915,14 @@ declare const app: import("hono/hono-base").HonoBase<
                                       id: string;
                                     };
                                   } & {
-                                    query: {
-                                      describedby: string;
+                                    form: {
+                                      domain: string;
                                     };
                                   };
                                 }
                               | {
                                   output: import("zod").ZodSafeParseError<{
-                                    describedby: string;
+                                    domain: string;
                                   }>;
                                   outputFormat: "json";
                                   status: 400;
@@ -1785,102 +1931,49 @@ declare const app: import("hono/hono-base").HonoBase<
                                       id: string;
                                     };
                                   } & {
-                                    query: {
-                                      describedby: string;
+                                    form: {
+                                      domain: string;
                                     };
                                   };
                                 };
                           };
-                        }
+                        }) & {
+                          "/:domain_id": {
+                            $delete:
+                              | {
+                                  output: "OK";
+                                  outputFormat: "text";
+                                  status: 200;
+                                  input: {
+                                    param: {
+                                      id: string;
+                                      domain_id: string;
+                                    };
+                                  };
+                                }
+                              | {
+                                  output: import("zod").ZodSafeParseError<{
+                                    id: number;
+                                    domain_id: number;
+                                  }>;
+                                  outputFormat: "json";
+                                  status: 400;
+                                  input: {
+                                    param: {
+                                      id: string;
+                                      domain_id: string;
+                                    };
+                                  };
+                                };
+                          };
+                        })
                     ) & {
-                      "/": {
-                        $put:
-                          | {
-                              output: import("zod").ZodSafeParseError<{
-                                id: number;
-                              }>;
-                              outputFormat: "json";
-                              status: 400;
-                              input: {
-                                param: {
-                                  id: string;
-                                };
-                              } & {
-                                form: {
-                                  domain: string;
-                                };
-                              };
-                            }
-                          | {
-                              output: import("zod").ZodSafeParseError<{
-                                domain: string;
-                              }>;
-                              outputFormat: "json";
-                              status: 400;
-                              input: {
-                                param: {
-                                  id: string;
-                                };
-                              } & {
-                                form: {
-                                  domain: string;
-                                };
-                              };
-                            }
-                          | {
-                              output: "OK";
-                              outputFormat: "text";
-                              status: 200;
-                              input: {
-                                param: {
-                                  id: string;
-                                };
-                              } & {
-                                form: {
-                                  domain: string;
-                                };
-                              };
-                            };
-                      };
-                    }) & {
-                      "/:domain_id": {
-                        $delete:
-                          | {
-                              output: import("zod").ZodSafeParseError<{
-                                id: number;
-                                domain_id: number;
-                              }>;
-                              outputFormat: "json";
-                              status: 400;
-                              input: {
-                                param: {
-                                  id: string;
-                                  domain_id: string;
-                                };
-                              };
-                            }
-                          | {
-                              output: "OK";
-                              outputFormat: "text";
-                              status: 200;
-                              input: {
-                                param: {
-                                  id: string;
-                                  domain_id: string;
-                                };
-                              };
-                            };
-                      };
-                    }) & {
                       "/:domain_id": {
                         $patch:
                           | {
-                              output: import("zod").ZodSafeParseError<{
-                                id: number;
-                                domain_id: number;
-                              }>;
-                              outputFormat: "json";
-                              status: 400;
+                              output: "OK";
+                              outputFormat: "text";
+                              status: 200;
                               input: {
                                 param: {
                                   id: string;
@@ -1910,9 +2003,12 @@ declare const app: import("hono/hono-base").HonoBase<
                               };
                             }
                           | {
-                              output: "OK";
-                              outputFormat: "text";
-                              status: 200;
+                              output: import("zod").ZodSafeParseError<{
+                                id: number;
+                                domain_id: number;
+                              }>;
+                              outputFormat: "json";
+                              status: 400;
                               input: {
                                 param: {
                                   id: string;
@@ -1934,6 +2030,40 @@ declare const app: import("hono/hono-base").HonoBase<
                           {
                             "/": {
                               $patch:
+                                | {
+                                    output: "OK";
+                                    outputFormat: "text";
+                                    status: 200;
+                                    input: {
+                                      param: {
+                                        id: string;
+                                        user_id: string;
+                                      };
+                                    } & {
+                                      form: {
+                                        verification_type?:
+                                          | "bypassed"
+                                          | "code_sent_to_official_contact_email"
+                                          | "domain"
+                                          | "domain_not_verified_yet"
+                                          | "imported_from_coop_mediation_numerique"
+                                          | "imported_from_inclusion_connect"
+                                          | "in_liste_dirigeants_rna"
+                                          | "in_liste_dirigeants_rne"
+                                          | "no_validation_means_available"
+                                          | "no_verification_means_for_entreprise_unipersonnelle"
+                                          | "no_verification_means_for_small_association"
+                                          | "no_verification_means_for_small_organization"
+                                          | "official_contact_email"
+                                          | "ordre_professionnel_domain"
+                                          | "organization_dirigeant"
+                                          | "proof_received"
+                                          | "verified_by_coop_mediation_numerique"
+                                          | undefined;
+                                        is_external?: string | undefined;
+                                      };
+                                    };
+                                  }
                                 | {
                                     output: import("zod").ZodSafeParseError<{
                                       id: number;
@@ -2025,7 +2155,11 @@ declare const app: import("hono/hono-base").HonoBase<
                                         is_external?: string | undefined;
                                       };
                                     };
-                                  }
+                                  };
+                            };
+                          } & {
+                            "/": {
+                              $delete:
                                 | {
                                     output: "OK";
                                     outputFormat: "text";
@@ -2035,35 +2169,8 @@ declare const app: import("hono/hono-base").HonoBase<
                                         id: string;
                                         user_id: string;
                                       };
-                                    } & {
-                                      form: {
-                                        verification_type?:
-                                          | "bypassed"
-                                          | "code_sent_to_official_contact_email"
-                                          | "domain"
-                                          | "domain_not_verified_yet"
-                                          | "imported_from_coop_mediation_numerique"
-                                          | "imported_from_inclusion_connect"
-                                          | "in_liste_dirigeants_rna"
-                                          | "in_liste_dirigeants_rne"
-                                          | "no_validation_means_available"
-                                          | "no_verification_means_for_entreprise_unipersonnelle"
-                                          | "no_verification_means_for_small_association"
-                                          | "no_verification_means_for_small_organization"
-                                          | "official_contact_email"
-                                          | "ordre_professionnel_domain"
-                                          | "organization_dirigeant"
-                                          | "proof_received"
-                                          | "verified_by_coop_mediation_numerique"
-                                          | undefined;
-                                        is_external?: string | undefined;
-                                      };
                                     };
-                                  };
-                            };
-                          } & {
-                            "/": {
-                              $delete:
+                                  }
                                 | {
                                     output: import("zod").ZodSafeParseError<{
                                       id: number;
@@ -2071,17 +2178,6 @@ declare const app: import("hono/hono-base").HonoBase<
                                     }>;
                                     outputFormat: "json";
                                     status: 400;
-                                    input: {
-                                      param: {
-                                        id: string;
-                                        user_id: string;
-                                      };
-                                    };
-                                  }
-                                | {
-                                    output: "OK";
-                                    outputFormat: "text";
-                                    status: 200;
                                     input: {
                                       param: {
                                         id: string;
@@ -2174,11 +2270,9 @@ declare const app: import("hono/hono-base").HonoBase<
                               };
                             }
                           | {
-                              output: import("zod").ZodSafeParseError<{
-                                id: number;
-                              }>;
-                              outputFormat: "json";
-                              status: 400;
+                              output: undefined;
+                              outputFormat: "redirect";
+                              status: import("hono/utils/http-status").RedirectStatusCode;
                               input: {
                                 param: {
                                   id: string;
@@ -2202,9 +2296,11 @@ declare const app: import("hono/hono-base").HonoBase<
                               };
                             }
                           | {
-                              output: undefined;
-                              outputFormat: "redirect";
-                              status: import("hono/utils/http-status").RedirectStatusCode;
+                              output: import("zod").ZodSafeParseError<{
+                                id: number;
+                              }>;
+                              outputFormat: "json";
+                              status: 400;
                               input: {
                                 param: {
                                   id: string;
@@ -2231,45 +2327,6 @@ declare const app: import("hono/hono-base").HonoBase<
                     }) & {
                       "/": {
                         $post:
-                          | {
-                              output: import("zod").ZodSafeParseError<{
-                                id: number;
-                              }>;
-                              outputFormat: "json";
-                              status: 400;
-                              input: {
-                                param: {
-                                  id: string;
-                                };
-                              } & {
-                                form: {
-                                  action:
-                                    | "bypassed"
-                                    | "code_sent_to_official_contact_email"
-                                    | "domain"
-                                    | "domain_not_verified_yet"
-                                    | "external"
-                                    | "imported_from_coop_mediation_numerique"
-                                    | "imported_from_inclusion_connect"
-                                    | "in_liste_dirigeants_rna"
-                                    | "in_liste_dirigeants_rne"
-                                    | "internal"
-                                    | "no_validation_means_available"
-                                    | "no_verification_means_for_entreprise_unipersonnelle"
-                                    | "no_verification_means_for_small_association"
-                                    | "no_verification_means_for_small_organization"
-                                    | "official_contact_email"
-                                    | "ordre_professionnel_domain"
-                                    | "organization_dirigeant"
-                                    | "proof_received"
-                                    | "remove"
-                                    | "verified_by_coop_mediation_numerique";
-                                  user_id:
-                                    | import("hono/types").ParsedFormValue[]
-                                    | import("hono/types").ParsedFormValue;
-                                };
-                              };
-                            }
                           | {
                               output: "OK";
                               outputFormat: "text";
@@ -2310,6 +2367,45 @@ declare const app: import("hono/hono-base").HonoBase<
                           | {
                               output: "Sélectionnez au moins un membre et une action.";
                               outputFormat: "text";
+                              status: 400;
+                              input: {
+                                param: {
+                                  id: string;
+                                };
+                              } & {
+                                form: {
+                                  action:
+                                    | "bypassed"
+                                    | "code_sent_to_official_contact_email"
+                                    | "domain"
+                                    | "domain_not_verified_yet"
+                                    | "external"
+                                    | "imported_from_coop_mediation_numerique"
+                                    | "imported_from_inclusion_connect"
+                                    | "in_liste_dirigeants_rna"
+                                    | "in_liste_dirigeants_rne"
+                                    | "internal"
+                                    | "no_validation_means_available"
+                                    | "no_verification_means_for_entreprise_unipersonnelle"
+                                    | "no_verification_means_for_small_association"
+                                    | "no_verification_means_for_small_organization"
+                                    | "official_contact_email"
+                                    | "ordre_professionnel_domain"
+                                    | "organization_dirigeant"
+                                    | "proof_received"
+                                    | "remove"
+                                    | "verified_by_coop_mediation_numerique";
+                                  user_id:
+                                    | import("hono/types").ParsedFormValue[]
+                                    | import("hono/types").ParsedFormValue;
+                                };
+                              };
+                            }
+                          | {
+                              output: import("zod").ZodSafeParseError<{
+                                id: number;
+                              }>;
+                              outputFormat: "json";
                               status: 400;
                               input: {
                                 param: {
@@ -2423,6 +2519,17 @@ declare const app: import("hono/hono-base").HonoBase<
                 "/": {
                   $post:
                     | {
+                        output: "OK";
+                        outputFormat: "text";
+                        status: 200;
+                        input: {
+                          form: {
+                            email: string;
+                            role: string;
+                          };
+                        };
+                      }
+                    | {
                         output: import("zod").ZodSafeParseError<{
                           email: string;
                           role: string;
@@ -2435,54 +2542,11 @@ declare const app: import("hono/hono-base").HonoBase<
                             role: string;
                           };
                         };
-                      }
-                    | {
-                        output: "OK";
-                        outputFormat: "text";
-                        status: 200;
-                        input: {
-                          form: {
-                            email: string;
-                            role: string;
-                          };
-                        };
                       };
                 };
               } & {
                 "/:id": {
                   $patch:
-                    | {
-                        output: import("zod").ZodSafeParseError<{
-                          id: number;
-                        }>;
-                        outputFormat: "json";
-                        status: 400;
-                        input: {
-                          param: {
-                            id: string;
-                          };
-                        } & {
-                          form: {
-                            role: string;
-                          };
-                        };
-                      }
-                    | {
-                        output: import("zod").ZodSafeParseError<{
-                          role: string;
-                        }>;
-                        outputFormat: "json";
-                        status: 400;
-                        input: {
-                          param: {
-                            id: string;
-                          };
-                        } & {
-                          form: {
-                            role: string;
-                          };
-                        };
-                      }
                     | {
                         output: "Forbidden: cannot modify your own role";
                         outputFormat: "text";
@@ -2510,11 +2574,7 @@ declare const app: import("hono/hono-base").HonoBase<
                             role: string;
                           };
                         };
-                      };
-                };
-              } & {
-                "/:id/disable": {
-                  $patch:
+                      }
                     | {
                         output: import("zod").ZodSafeParseError<{
                           id: number;
@@ -2525,8 +2585,32 @@ declare const app: import("hono/hono-base").HonoBase<
                           param: {
                             id: string;
                           };
+                        } & {
+                          form: {
+                            role: string;
+                          };
                         };
                       }
+                    | {
+                        output: import("zod").ZodSafeParseError<{
+                          role: string;
+                        }>;
+                        outputFormat: "json";
+                        status: 400;
+                        input: {
+                          param: {
+                            id: string;
+                          };
+                        } & {
+                          form: {
+                            role: string;
+                          };
+                        };
+                      };
+                };
+              } & {
+                "/:id/disable": {
+                  $patch:
                     | {
                         output: "Forbidden: cannot disable yourself";
                         outputFormat: "text";
@@ -2546,11 +2630,7 @@ declare const app: import("hono/hono-base").HonoBase<
                             id: string;
                           };
                         };
-                      };
-                };
-              } & {
-                "/:id/enable": {
-                  $patch:
+                      }
                     | {
                         output: import("zod").ZodSafeParseError<{
                           id: number;
@@ -2562,11 +2642,27 @@ declare const app: import("hono/hono-base").HonoBase<
                             id: string;
                           };
                         };
-                      }
+                      };
+                };
+              } & {
+                "/:id/enable": {
+                  $patch:
                     | {
                         output: "OK";
                         outputFormat: "text";
                         status: 200;
+                        input: {
+                          param: {
+                            id: string;
+                          };
+                        };
+                      }
+                    | {
+                        output: import("zod").ZodSafeParseError<{
+                          id: number;
+                        }>;
+                        outputFormat: "json";
+                        status: 400;
                         input: {
                           param: {
                             id: string;
@@ -2970,14 +3066,9 @@ declare const app: import("hono/hono-base").HonoBase<
             "/authorize": {
               $get:
                 | {
-                    output: import("zod").ZodSafeParseError<{
-                      client_id: string;
-                      nonce: string;
-                      redirect_uri: string;
-                      state: string;
-                    }>;
-                    outputFormat: "json";
-                    status: 400;
+                    output: undefined;
+                    outputFormat: "redirect";
+                    status: 302;
                     input: {
                       query: {
                         client_id: string;
@@ -2988,9 +3079,14 @@ declare const app: import("hono/hono-base").HonoBase<
                     };
                   }
                 | {
-                    output: undefined;
-                    outputFormat: "redirect";
-                    status: 302;
+                    output: import("zod").ZodSafeParseError<{
+                      client_id: string;
+                      nonce: string;
+                      redirect_uri: string;
+                      state: string;
+                    }>;
+                    outputFormat: "json";
+                    status: 400;
                     input: {
                       query: {
                         client_id: string;
@@ -3110,7 +3206,6 @@ declare const app: import("hono/hono-base").HonoBase<
               $get: {
                 output: {
                   data: {
-                    session_id: string;
                     messages: (
                       | {
                           fingerprint: number;
@@ -3170,6 +3265,8 @@ declare const app: import("hono/hono-base").HonoBase<
                           type: "event";
                         }
                     )[];
+                    session_id: string;
+                    state: string;
                   }[];
                 };
                 outputFormat: "json";
@@ -3231,22 +3328,57 @@ declare const app: import("hono/hono-base").HonoBase<
             };
           } & {
             "/v1/website/:website_id/conversation/:session_id/message": {
-              $post: {
-                output: {
-                  data: {
-                    fingerprint: number;
+              $post:
+                | {
+                    output: import("zod").ZodSafeParseError<{
+                      content: string;
+                      type: "note" | "text";
+                      user: {
+                        nickname: string;
+                      };
+                    }>;
+                    outputFormat: "json";
+                    status: 400;
+                    input: {
+                      json: {
+                        content: string;
+                        type: "note" | "text";
+                        user: {
+                          nickname: string;
+                        };
+                      };
+                    } & {
+                      param: {
+                        session_id: string;
+                      } & {
+                        website_id: string;
+                      };
+                    };
+                  }
+                | {
+                    output: {
+                      data: {
+                        fingerprint: number;
+                      };
+                    };
+                    outputFormat: "json";
+                    status: import("hono/utils/http-status").ContentfulStatusCode;
+                    input: {
+                      json: {
+                        content: string;
+                        type: "note" | "text";
+                        user: {
+                          nickname: string;
+                        };
+                      };
+                    } & {
+                      param: {
+                        session_id: string;
+                      } & {
+                        website_id: string;
+                      };
+                    };
                   };
-                };
-                outputFormat: "json";
-                status: import("hono/utils/http-status").ContentfulStatusCode;
-                input: {
-                  param: {
-                    session_id: string;
-                  } & {
-                    website_id: string;
-                  };
-                };
-              };
             };
           } & {
             "/v1/website/:website_id/conversation/:session_id/messages": {
@@ -3327,6 +3459,25 @@ declare const app: import("hono/hono-base").HonoBase<
             "/v1/website/:website_id/conversation/:session_id/meta": {
               $patch: {
                 output: {};
+                outputFormat: "json";
+                status: import("hono/utils/http-status").ContentfulStatusCode;
+                input: {
+                  param: {
+                    session_id: string;
+                  } & {
+                    website_id: string;
+                  };
+                };
+              };
+            };
+          } & {
+            "/v1/website/:website_id/conversation/:session_id/state": {
+              $get: {
+                output: {
+                  data: {
+                    state: string;
+                  };
+                };
                 outputFormat: "json";
                 status: import("hono/utils/http-status").ContentfulStatusCode;
                 input: {
