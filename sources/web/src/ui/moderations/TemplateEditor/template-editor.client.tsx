@@ -95,10 +95,10 @@ export const TemplateEditor = island(
       };
 
       form.addEventListener("submit", validate);
-      form.addEventListener("htmx:before-request", validate);
+      form.addEventListener("htmx:before:request", validate);
       return () => {
         form.removeEventListener("submit", validate);
-        form.removeEventListener("htmx:before-request", validate);
+        form.removeEventListener("htmx:before:request", validate);
       };
     }, []);
 

@@ -181,7 +181,7 @@ async function UserOrganizationsList({
         <div class="max-w-full">
           <div
             {...hx_props}
-            hx-target="this"
+            hx-target:inherited="this"
             hx-trigger="load"
             class={table()}
           ></div>
@@ -220,7 +220,7 @@ async function UserModerationsList({
         <div class="max-w-full">
           <div
             {...hx_props}
-            hx-target="this"
+            hx-target:inherited="this"
             hx-trigger="load"
             class={table()}
           ></div>
@@ -259,7 +259,7 @@ async function UserOidcClientsList({
         <div class="max-w-full">
           <div
             {...hx_props}
-            hx-target="this"
+            hx-target:inherited="this"
             hx-trigger="load"
             class={table()}
           ></div>
@@ -298,7 +298,7 @@ async function UserActivitiesList({
         <div class="max-w-full">
           <div
             {...hx_props}
-            hx-target="this"
+            hx-target:inherited="this"
             hx-trigger="load"
             class={table()}
           ></div>

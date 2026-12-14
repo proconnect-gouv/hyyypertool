@@ -39,4 +39,4 @@ export function mount_islands() {
 }
 
 mount_islands();
-document.addEventListener("htmx:load", mount_islands);
+document.addEventListener("htmx:after:process", mount_islands);

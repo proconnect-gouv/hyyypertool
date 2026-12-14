@@ -50,7 +50,7 @@ export async function UsersByOrganization(props: Props) {
         </a>
         <div
           {...hx_get_members_table_props(organization.id)}
-          hx-target="this"
+          hx-target:inherited="this"
           hx-trigger={[
             hx_trigger_load(),
             hx_trigger_from_body([ORGANISATION_EVENTS.enum.MEMBERS_UPDATED]),

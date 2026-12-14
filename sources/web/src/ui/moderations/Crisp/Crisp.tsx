@@ -99,7 +99,7 @@ export function CrispMessages({
             type="button"
             {...older}
             class={button({ size: "sm", type: "tertiary" })}
-            hx-disabled-elt="this"
+            hx-disable="this"
             hx-swap="outerHTML"
             hx-target="closest li"
           >
@@ -226,7 +226,7 @@ function ResolvedButton({ reopen }: { reopen: HxRequest }) {
     <button
       {...reopen}
       class={button({ intent: "success", size: "sm" })}
-      hx-disabled-elt="this"
+      hx-disable="this"
       hx-swap="none"
       title="Rouvrir cette conversation"
       type="button"
@@ -241,7 +241,7 @@ function UnresolvedButton({ resolve }: { resolve: HxRequest }) {
     <button
       {...resolve}
       class={button({ intent: "warning", size: "sm" })}
-      hx-disabled-elt="this"
+      hx-disable="this"
       hx-swap="none"
       title="Marquer cette conversation comme résolue"
       type="button"

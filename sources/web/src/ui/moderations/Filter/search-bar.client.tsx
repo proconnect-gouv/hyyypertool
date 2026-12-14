@@ -57,11 +57,11 @@ export const SearchBar = island(
       });
 
       // Reset dirty state only after HTMX response settles.
-      document.addEventListener("htmx:afterSettle", settle);
+      document.addEventListener("htmx:after:settle", settle);
 
       return () => {
         dispose();
-        document.removeEventListener("htmx:afterSettle", settle);
+        document.removeEventListener("htmx:after:settle", settle);
       };
     }, []);
 

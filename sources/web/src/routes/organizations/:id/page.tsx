@@ -84,7 +84,7 @@ export default async function Page({
           <summary>🕓 Historique des domaines</summary>
           <div
             {...hx_get_domain_history_props}
-            hx-target="this"
+            hx-target:inherited="this"
             hx-trigger={[
               "load",
               ...hx_trigger_from_body([
@@ -136,7 +136,7 @@ async function MembersInTheOrganization({
         </a>
         <div
           {...hx_get_members_table_props(organization.id)}
-          hx-target="this"
+          hx-target:inherited="this"
           hx-trigger={[
             "load",
             ...hx_trigger_from_body([ORGANISATION_EVENTS.enum.MEMBERS_UPDATED]),

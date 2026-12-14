@@ -14,16 +14,7 @@ export function RootLayout({ children }: PropsWithChildren) {
   } = useRequestContext<AppContext>();
 
   return html`
-    <html
-      class="font-marianne"
-      lang="fr"
-      hx-ext="${[
-        config.NODE_ENV === "production" ? "" : "debug",
-        "include-vals",
-      ]
-        .filter(Boolean)
-        .join(", ")}"
-    >
+    <html class="font-marianne" lang="fr">
       <head>
         <meta charset="utf-8" />
         <meta
@@ -170,32 +161,11 @@ export function RootLayout({ children }: PropsWithChildren) {
         name="htmx-config"
         content="${JSON.stringify({
           defaultSettleDelay: 0,
-          historyEnabled: true,
           inlineScriptNonce: nonce,
+          logAll: config.NODE_ENV !== "production",
+          noSwap: [204, 304, "4xx", "5xx"],
         })}"
       />
-
-      ${
-        config.NODE_ENV === "production"
-          ? ""
-          : html`<script
-              nonce="${nonce}"
-              src="${config.ASSETS_PATH}/node_modules/htmx-ext-debug/debug.js"
-            ></script>`
-      }
-
-      <script
-        defer
-        nonce="${nonce}"
-        src="${config.ASSETS_PATH}/node_modules/htmx-ext-include-vals/include-vals.js"
-        type="module"
-      ></script>
-      <script
-        defer
-        nonce="${nonce}"
-        src="${config.ASSETS_PATH}/node_modules/htmx-ext-sse/dist/sse.js"
-        type="module"
-      ></script>
 
       <!--  -->
 

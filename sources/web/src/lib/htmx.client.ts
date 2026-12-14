@@ -33,11 +33,10 @@ function dispatchNotification({
 /**
  * Handle HTMX response errors (4xx, 5xx status codes)
  */
-document.body.addEventListener("htmx:responseError", (event) => {
-  const customEvent = event as CustomEvent;
-  const xhr = customEvent.detail?.xhr as XMLHttpRequest | undefined;
-  const status = xhr?.status;
-  const responseText = xhr?.responseText;
+document.body.addEventListener("htmx:response:error", (event) => {
+  const { ctx } = (event as CustomEvent<{ ctx: HtmxContext }>).detail;
+  const status = ctx.response?.status;
+  const responseText = ctx.text;
 
   let title = "Une erreur est survenue !";
   let message: string | undefined;
@@ -53,7 +52,7 @@ document.body.addEventListener("htmx:responseError", (event) => {
     }
   }
 
-  const content_type = xhr?.getResponseHeader("content-type") ?? "";
+  const content_type = ctx.response?.headers.get("content-type") ?? "";
   if (responseText && content_type.startsWith("text/plain")) {
     message = responseText;
   } else if (responseText && content_type.startsWith("application/json")) {
@@ -74,33 +73,31 @@ document.body.addEventListener("htmx:responseError", (event) => {
 });
 
 /**
- * Handle HTMX network/send errors
+ * Handle HTMX timeouts and network errors (no response received)
  */
-document.body.addEventListener("htmx:sendError", () => {
-  dispatchNotification({
-    variant: "danger",
-    title: "Erreur de connexion",
-    message: "Impossible de contacter le serveur. Vérifiez votre connexion.",
-  });
-});
-
-/**
- * Handle HTMX timeout errors
- */
-document.body.addEventListener("htmx:timeout", () => {
-  dispatchNotification({
-    variant: "warning",
-    title: "Délai d'attente dépassé",
-    message: "La requête a pris trop de temps.",
-  });
+document.body.addEventListener("htmx:error", (event) => {
+  const { ctx } = (event as CustomEvent<{ ctx: HtmxContext }>).detail;
+  if (ctx.request.signal.reason === "timeout") {
+    dispatchNotification({
+      variant: "warning",
+      title: "Délai d'attente dépassé",
+      message: "La requête a pris trop de temps.",
+    });
+  } else if (!ctx.response) {
+    dispatchNotification({
+      variant: "danger",
+      title: "Erreur de connexion",
+      message: "Impossible de contacter le serveur. Vérifiez votre connexion.",
+    });
+  }
 });
 
 /**
  * Keep the reader's place when a swap inside a `[data-keep-scroll]` scroller
  * inserts content above what is on screen (older messages loaded on top).
  */
-document.body.addEventListener("htmx:beforeSwap", (event) => {
-  const target = (event as CustomEvent).detail?.target as Element | undefined;
+document.body.addEventListener("htmx:before:swap", (event) => {
+  const target = (event as CustomEvent<{ ctx: HtmxContext }>).detail.ctx.target;
   const scroller = target?.closest("[data-keep-scroll]");
   const anchor = target?.parentElement?.querySelector(
     ":scope > [data-keep-scroll-anchor]",
@@ -108,8 +105,8 @@ document.body.addEventListener("htmx:beforeSwap", (event) => {
   if (!scroller || !anchor) return;
 
   const top = anchor.getBoundingClientRect().top;
-  document.body.addEventListener(
-    "htmx:afterSwap",
+  event.target?.addEventListener(
+    "htmx:after:swap",
     () => {
       scroller.scrollTop += anchor.getBoundingClientRect().top - top;
     },
@@ -121,19 +118,30 @@ document.body.addEventListener("htmx:beforeSwap", (event) => {
  * Ask `hx-confirm` questions in a native dialog instead of `window.confirm`
  */
 document.body.addEventListener("htmx:confirm", (event) => {
-  const { issueRequest, question } = (
+  const { ctx, dropRequest, issueRequest } = (
     event as CustomEvent<{
-      issueRequest: (skip_confirmation: boolean) => void;
-      question: string | null;
+      ctx: Pick<HtmxContext, "confirm">;
+      dropRequest: () => void;
+      issueRequest: () => void;
     }>
   ).detail;
-  if (!question) return;
 
   event.preventDefault();
-  confirm_in_dialog(question).then((confirmed) => {
-    if (confirmed) issueRequest(true);
-  });
+  confirm_in_dialog(ctx.confirm).then((confirmed) =>
+    confirmed ? issueRequest() : dropRequest(),
+  );
 });
+
+/**
+ * The parts of htmx 4's request context these handlers read
+ */
+type HtmxContext = {
+  confirm: string;
+  request: { signal: AbortSignal };
+  response?: { headers: Headers; status: number };
+  target?: Element;
+  text?: string;
+};
 
 function confirm_in_dialog(question: string) {
   const dialog = document.createElement("dialog");

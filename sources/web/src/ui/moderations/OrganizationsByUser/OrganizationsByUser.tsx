@@ -44,8 +44,8 @@ export async function OrganizationsByUser(props: Props) {
         <div
           {...hx_get_organizations_by_user}
           class={table()}
-          hx-include={hx_include([$page_ref])}
-          hx-target="this"
+          hx-include:inherited={hx_include([$page_ref])}
+          hx-target:inherited="this"
           hx-trigger={[
             "load",
             hx_trigger_from_body([ORGANISATION_EVENTS.enum.MEMBERS_UPDATED]),
