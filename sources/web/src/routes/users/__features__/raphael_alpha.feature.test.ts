@@ -74,4 +74,9 @@ Scenario("La fiche de Raphael Alpha", ({ I }) => {
     I.see("GENRE male");
     I.see("PSEUDO rdubigny");
   });
+
+  I.within({ css: '[aria-describedby="recovery-words"]' }, () => {
+    I.see("Mots de secours");
+    I.see("❌ Non configurés");
+  });
 });
