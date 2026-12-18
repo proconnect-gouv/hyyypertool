@@ -9,6 +9,7 @@ import {
 } from "#src/middleware/identite-pg";
 import { set_identite_runtime } from "#src/middleware/identite-runtime";
 import { set_nonce } from "#src/middleware/nonce";
+import { parse_html, text_of } from "#src/testing";
 import {
   hyyyper_pglite,
   empty_database as hyyyperbase_empty_database,
@@ -45,6 +46,77 @@ beforeEach(hyyyperbase_empty_database);
 setSystemTime(new Date("2222-01-01T00:00:00.000Z"));
 
 //
+
+function cause_server(moderator: { email: string; sub: string | null }) {
+  return new Hono()
+    .use(set_config({}))
+    .use(set_hyyyper_pg(hyyyper_pglite))
+    .use(set_identite_pg(pg))
+    .use(set_nonce("nonce"))
+    .use(set_userinfo({ email: moderator.email, sub: moderator.sub! }))
+    .use(set_identite_runtime())
+    .use(authorized())
+    .route("/:id/domains", app);
+}
+
+function put_domain(
+  server: ReturnType<typeof cause_server>,
+  organization_id: number,
+  cause_activity_id?: number,
+) {
+  return server.request(`/${organization_id}/domains`, {
+    body: new URLSearchParams([
+      ...(cause_activity_id === undefined
+        ? []
+        : [["cause_activity_id", `${cause_activity_id}`]]),
+      ["domain", "siren.xyz"],
+    ]),
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    method: "PUT",
+  });
+}
+
+async function insert_organizations() {
+  const [siege, annexe, ailleurs] = await pg
+    .insert(schema.organizations)
+    .values([
+      { cached_libelle: "siege", siret: "12345678900001" },
+      { cached_libelle: "annexe", siret: "12345678900002" },
+      { cached_libelle: "ailleurs", siret: "98765432100001" },
+    ])
+    .returning({ id: schema.organizations.id });
+  ok(siege && annexe && ailleurs);
+  return { ailleurs_id: ailleurs.id, annexe_id: annexe.id, siege_id: siege.id };
+}
+
+async function verify_cause(
+  server: ReturnType<typeof cause_server>,
+  organization_id: number,
+) {
+  expect((await put_domain(server, organization_id)).status).toBe(200);
+  const cause = await pg.query.activity_logs.findFirst({
+    columns: { id: true },
+    where: (table, { and, eq }) =>
+      and(
+        eq(table.organization_id, organization_id),
+        eq(table.action, "domain.verified"),
+      ),
+  });
+  ok(cause);
+  return cause.id;
+}
+
+async function history_rows(
+  server: ReturnType<typeof cause_server>,
+  organization_id: number,
+) {
+  const response = await server.request(`/${organization_id}/domains/history`);
+  return [
+    ...parse_html(await response.text()).querySelectorAll(
+      'tr[aria-label^="Activité"]',
+    ),
+  ].map(text_of);
+}
 
 test("GET /organizations/:id/domains returns domains for organization", async () => {
   const moderator = await insert_moderateur(hyyyper_pglite);
@@ -193,6 +265,164 @@ test("PUT /organizations/:id/domains trims the new domain", async () => {
       ]
     `);
   }
+});
+
+test("PUT /organizations/:id/domains with a cause from the same siren verifies the domain and links its activity to the cause", async () => {
+  const moderator = await insert_moderateur(hyyyper_pglite);
+  const { annexe_id, siege_id } = await insert_organizations();
+  const server = cause_server(moderator);
+  const cause_activity_id = await verify_cause(server, siege_id);
+
+  const response = await put_domain(server, annexe_id, cause_activity_id);
+
+  expect(response.status).toBe(200);
+  expect(response.headers.get("HX-Trigger")).toBe(
+    "DOMAIN_UPDATED, MEMBERS_UPDATED",
+  );
+  expect(
+    await pg.query.email_domains.findMany({
+      where: (table, { eq }) => eq(table.organization_id, annexe_id),
+    }),
+  ).toMatchObject([{ domain: "siren.xyz", verification_type: "verified" }]);
+  expect(
+    await pg.query.activity_logs.findMany({
+      columns: { action: true, cause_activity_id: true },
+      where: (table, { eq }) => eq(table.organization_id, annexe_id),
+    }),
+  ).toEqual([{ action: "domain.verified", cause_activity_id }]);
+});
+
+test("PUT /organizations/:id/domains refuses a cause from another siren and writes nothing", async () => {
+  const moderator = await insert_moderateur(hyyyper_pglite);
+  const { ailleurs_id, annexe_id } = await insert_organizations();
+  const server = cause_server(moderator);
+  const cause_activity_id = await verify_cause(server, ailleurs_id);
+
+  const response = await put_domain(server, annexe_id, cause_activity_id);
+
+  expect(response.status).toBe(400);
+  expect(await response.text()).toBe(
+    "L'activité d'origine concerne une organisation d'un autre SIREN.",
+  );
+  expect(
+    await pg.query.email_domains.findMany({
+      where: (table, { eq }) => eq(table.organization_id, annexe_id),
+    }),
+  ).toEqual([]);
+});
+
+test("PUT /organizations/:id/domains refuses a cause that verified another domain and writes nothing", async () => {
+  const moderator = await insert_moderateur(hyyyper_pglite);
+  const { annexe_id, siege_id } = await insert_organizations();
+  const server = cause_server(moderator);
+  const verified = await server.request(`/${siege_id}/domains`, {
+    body: new URLSearchParams({ domain: "autre.xyz" }),
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    method: "PUT",
+  });
+  expect(verified.status).toBe(200);
+  const cause = await pg.query.activity_logs.findFirst({
+    columns: { id: true },
+    where: (table, { and, eq }) =>
+      and(
+        eq(table.organization_id, siege_id),
+        eq(table.action, "domain.verified"),
+      ),
+  });
+  ok(cause);
+
+  const response = await put_domain(server, annexe_id, cause.id);
+
+  expect({
+    domains: await pg.query.email_domains.findMany({
+      where: (table, { eq }) => eq(table.organization_id, annexe_id),
+    }),
+    status: response.status,
+    text: await response.text(),
+  }).toEqual({
+    domains: [],
+    status: 400,
+    text: "L'activité d'origine vérifie un autre domaine.",
+  });
+});
+
+test("PUT /organizations/:id/domains refuses a cause from the same organization", async () => {
+  const moderator = await insert_moderateur(hyyyper_pglite);
+  const { siege_id } = await insert_organizations();
+  const server = cause_server(moderator);
+  const cause_activity_id = await verify_cause(server, siege_id);
+
+  const response = await put_domain(server, siege_id, cause_activity_id);
+
+  expect({ status: response.status, text: await response.text() }).toEqual({
+    status: 400,
+    text: "L'activité d'origine concerne cette même organisation.",
+  });
+});
+
+test("PUT /organizations/:id/domains with a cause answers 404 when the organization is gone", async () => {
+  const moderator = await insert_moderateur(hyyyper_pglite);
+  const { siege_id } = await insert_organizations();
+  const server = cause_server(moderator);
+  const cause_activity_id = await verify_cause(server, siege_id);
+
+  const response = await put_domain(server, 999_999, cause_activity_id);
+
+  expect({ status: response.status, text: await response.text() }).toEqual({
+    status: 404,
+    text: "L'organisation est introuvable.",
+  });
+});
+
+test("PUT /organizations/:id/domains refuses a cause that is not a domain verification and writes nothing", async () => {
+  const moderator = await insert_moderateur(hyyyper_pglite);
+  const { annexe_id, siege_id } = await insert_organizations();
+  const [cause] = await pg
+    .insert(schema.activity_logs)
+    .values({
+      action: "domain.refused",
+      actor_ref: moderator.sub!,
+      actor_type: "moderator",
+      app: "hyyypertool",
+      context: {
+        inputs: { domain: "siren.xyz", verification_type: "refused" },
+        outcome: { email_domain_id: 1, replaced_verification_types: [] },
+      },
+      organization_id: siege_id,
+    })
+    .returning({ id: schema.activity_logs.id });
+  ok(cause);
+
+  const response = await put_domain(
+    cause_server(moderator),
+    annexe_id,
+    cause.id,
+  );
+
+  expect(response.status).toBe(400);
+  expect(await response.text()).toBe(
+    "L'activité d'origine n'est pas une vérification de domaine.",
+  );
+  expect(
+    await pg.query.email_domains.findMany({
+      where: (table, { eq }) => eq(table.organization_id, annexe_id),
+    }),
+  ).toEqual([]);
+});
+
+test("GET /organizations/:id/domains/history tells where a sibling's verification came from and lists it on the origin", async () => {
+  const moderator = await insert_moderateur(hyyyper_pglite);
+  const { annexe_id, siege_id } = await insert_organizations();
+  const server = cause_server(moderator);
+  const cause_activity_id = await verify_cause(server, siege_id);
+  await put_domain(server, annexe_id, cause_activity_id);
+
+  expect(await history_rows(server, annexe_id)).toEqual([
+    `01/01/2222 01:00:00 ${moderator.email} Domaine siren.xyz vérifié (verified) ↳ Suite à : Domaine siren.xyz vérifié (verified) sur siege (12345678900001) par ${moderator.email}`,
+  ]);
+  expect(await history_rows(server, siege_id)).toEqual([
+    `01/01/2222 01:00:00 ${moderator.email} Domaine siren.xyz vérifié (verified) annexe (12345678900002) : Domaine siren.xyz vérifié (verified)`,
+  ]);
 });
 
 test("DELETE /organizations/:id/domains/:domain_id removes domain", async () => {
