@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.12.8](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.7...2026.12.8) (2026-12-18)
+
+### Corrigé
+
+- 🚑 Pin Node to exactly 26.15.1 for Scalingo ([65904da](https://github.com/proconnect-gouv/hyyypertool/commit/65904da35b9ba3aef8664b67358aa9213fd5df02))
+
 ## [2026.12.7](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.6...2026.12.7) (2026-12-18)
 
 ### Corrigé
