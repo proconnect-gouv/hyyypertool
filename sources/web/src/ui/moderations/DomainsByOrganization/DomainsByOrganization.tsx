@@ -30,12 +30,7 @@ export async function DomainsByOrganization(props: Props) {
       <details>
         <summary>
           <h3 class="inline-block" id={$describedby}>
-            🌐 {count}{" "}
-            {formattedPlural(count, {
-              one: "domaine connu",
-              other: "domaines connus",
-            })}{" "}
-            dans l’organisation
+            🌐 <DomainsByOrganizationCount count={count} /> dans l’organisation
           </h3>
         </summary>
         <div
@@ -53,5 +48,23 @@ export async function DomainsByOrganization(props: Props) {
         </div>
       </details>
     </section>
+  );
+}
+
+export function DomainsByOrganizationCount({
+  count,
+  ...props
+}: {
+  count: number;
+  "hx-swap-oob"?: "true";
+}) {
+  return (
+    <span id="domains_by_organization_count" {...props}>
+      {count}{" "}
+      {formattedPlural(count, {
+        one: "domaine connu",
+        other: "domaines connus",
+      })}
+    </span>
   );
 }

@@ -8,6 +8,7 @@ import { remove_member_from_organization } from "#src/lib/users";
 import { editor_guard } from "#src/middleware/auth";
 import type { AppContext } from "#src/middleware/context";
 import { EntitySchema } from "#src/schema";
+import { UsersByOrganizationCount } from "#src/ui/moderations/UsersByOrganization";
 import { urls } from "#src/urls";
 import { zValidator } from "@hono/zod-validator";
 import { roles } from "@~/hyyyperbase";
@@ -98,16 +99,24 @@ export default new Hono<AppContext>()
         `Membres de l’organisation ${organization.cached_libelle} (${organization.siret})`,
       );
       return render(
-        <Page
-          is_editor={hyyyper_user.role !== roles.enum.visitor}
-          is_selectable={!is_embedded}
-          order={order}
-          organization={organization}
-          pagination={pagination}
-          q={q}
-          query_members_collection={query_members_collection}
-          sort={sort}
-        />,
+        <>
+          <Page
+            is_editor={hyyyper_user.role !== roles.enum.visitor}
+            is_selectable={!is_embedded}
+            order={order}
+            organization={organization}
+            pagination={pagination}
+            q={q}
+            query_members_collection={query_members_collection}
+            sort={sort}
+          />
+          {is_embedded && (
+            <UsersByOrganizationCount
+              count={query_members_collection.count}
+              hx-swap-oob="true"
+            />
+          )}
+        </>,
       );
     },
   )
