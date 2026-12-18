@@ -2,8 +2,10 @@
 
 import { set_userinfo } from "#src/middleware/auth";
 import { set_config } from "#src/middleware/config";
+import { set_hyyyper_pg } from "#src/middleware/hyyyperbase";
 import { set_identite_pg } from "#src/middleware/identite-pg";
 import { set_identite_runtime } from "#src/middleware/identite-runtime";
+import { hyyyper_pglite } from "@~/hyyyperbase/testing";
 import { schema } from "@~/identite-proconnect/database";
 import {
   create_adora_pony_moderation,
@@ -41,6 +43,7 @@ test("PATCH /moderations/:id/reprocess resets moderation to pending", async () =
   setSystemTime(new Date("2222-01-02T00:00:00.000Z"));
   const response = await new Hono()
     .use(set_config({ ALLOWED_USERS: "admin@example.com" }))
+    .use(set_hyyyper_pg(hyyyper_pglite))
     .use(set_identite_pg(pg))
     .use(set_userinfo({ email: "admin@example.com", sub: "admin-sub" }))
     .use(set_identite_runtime())
@@ -85,6 +88,7 @@ test("PATCH /moderations/:id/reprocess removes the membership", async () => {
 
   const response = await new Hono()
     .use(set_config({ ALLOWED_USERS: "admin@example.com" }))
+    .use(set_hyyyper_pg(hyyyper_pglite))
     .use(set_identite_pg(pg))
     .use(set_userinfo({ email: "admin@example.com", sub: "admin-sub" }))
     .use(set_identite_runtime())

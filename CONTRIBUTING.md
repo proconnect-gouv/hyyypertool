@@ -337,6 +337,7 @@ The route answers with `HX-Trigger: <EVENT>`; each panel to refresh listens with
 - 4xx and 5xx responses never swap (`noSwap` in `layouts/root.ts`). `lib/htmx.client.ts` turns them into a notification, and a `text/plain` body becomes its message. A route throws (`throw new NotFoundError("…")`); `routes/error.tsx` answers an htmx request with the error's message as `text/plain`, so write it for the moderator. Timeouts and network errors notify too.
 - `hx-confirm="…"` asks in the app's dialog (`lib/htmx.client.ts`). A custom `htmx:confirm` listener that calls `preventDefault()` ends with `issueRequest()` or `dropRequest()`; otherwise the request stays pending and the element sends nothing more until the page reloads.
 - `htmx:after:swap` fires on the element that sent the request. When the swap removed that element, the event never reaches `document.body`: listen on the `event.target` of `htmx:before:swap`.
+- `HX-Trigger` events fire on that element too, after the swap. A response that replaces its own button (an `<hx-partial>` around it) names a target instead: `JSON.stringify({ EVENT: { target: "body" } })` (`routes/moderations/:id/reprocess/index.tsx`).
 
 ### Updating a page in place
 

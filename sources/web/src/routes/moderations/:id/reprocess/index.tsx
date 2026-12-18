@@ -2,18 +2,22 @@
 
 import type { HtmxHeader } from "#src/htmx";
 import type { IdentiteRuntime } from "#src/lib/activities";
-import { MODERATION_EVENTS, append_comment } from "#src/lib/moderations";
+import { append_comment } from "#src/lib/moderations";
 import { ORGANISATION_EVENTS } from "#src/lib/organizations/event";
 import type { AppContext } from "#src/middleware/context";
 import {
   get_moderation_by_id,
+  get_moderation_with_details,
   update_moderation_by_id,
 } from "#src/queries/moderations";
 import { EntitySchema } from "#src/schema";
+import { Actions } from "#src/ui/moderations/Actions";
+import { Header } from "#src/ui/moderations/Header";
 import { zValidator } from "@hono/zod-validator";
 import type { IdentiteProconnectPgDatabase } from "@~/identite-proconnect/database";
 import { ModerationStatusSchema } from "@~/identite-proconnect/types";
 import { Hono } from "hono";
+import { get_response_templates } from "../../../response-templates/get_response_templates.query";
 
 //
 
@@ -59,7 +63,11 @@ async function mark_as_reprocessed({
 export default new Hono<AppContext>().patch(
   "/",
   zValidator("param", EntitySchema),
-  async ({ text, req, var: { identite_pg, identite_runtime, userinfo } }) => {
+  async ({
+    html,
+    req,
+    var: { hyyyper_pg, identite_pg, identite_runtime, userinfo },
+  }) => {
     const { id } = req.valid("param");
 
     await mark_as_reprocessed({
@@ -69,11 +77,31 @@ export default new Hono<AppContext>().patch(
       userinfo,
     });
 
-    return text("OK", 200, {
-      "HX-Trigger": [
-        MODERATION_EVENTS.enum.MODERATION_UPDATED,
-        ORGANISATION_EVENTS.enum.MEMBERS_UPDATED,
-      ].join(", "),
-    } as HtmxHeader);
+    const [moderation, response_templates] = await Promise.all([
+      get_moderation_with_details(identite_pg, id),
+      get_response_templates(hyyyper_pg, ""),
+    ]);
+
+    return html(
+      <>
+        <hx-partial hx-swap="outerMorph" hx-target={`#${Header.id(id)}`}>
+          <Header.Provier value={{ is_editor: true, moderation }}>
+            <Header />
+          </Header.Provier>
+        </hx-partial>
+        <hx-partial hx-swap="outerMorph" hx-target={`#${Actions.id(id)}`}>
+          <Actions
+            moderation={moderation}
+            response_templates={response_templates}
+          />
+        </hx-partial>
+      </>,
+      200,
+      {
+        "HX-Trigger": JSON.stringify({
+          [ORGANISATION_EVENTS.enum.MEMBERS_UPDATED]: { target: "body" },
+        }),
+      } as HtmxHeader,
+    );
   },
 );

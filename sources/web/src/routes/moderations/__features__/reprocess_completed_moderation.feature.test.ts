@@ -37,6 +37,7 @@ Scenario(
 
     I.click("Retraiter");
     I.see("✅ Accepter");
+    I.dontSee("Cette modération a été marqué comme traité");
     I.see("👥 0 membre connu dans l’organisation");
     I.dontSeeElement("~Membre Marie Bon (marie.bon@u-paris.fr)");
     I.seeElement({

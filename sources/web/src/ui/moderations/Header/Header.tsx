@@ -57,7 +57,7 @@ export async function Header() {
   });
 
   return (
-    <header>
+    <header id={Header.id(moderation.id)}>
       <div class="float-right text-xs">
         Créé le <LocalTime date={moderation.created_at} />
       </div>
@@ -95,6 +95,7 @@ export async function Header() {
   );
 }
 Header.Provier = context.Provider;
+Header.id = (moderation_id: number) => `moderation-header-${moderation_id}`;
 
 function State_Badge() {
   const { moderation } = useContext(context);
