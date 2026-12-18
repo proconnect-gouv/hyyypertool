@@ -75,10 +75,13 @@ export function RefusalForm({
 
       if (res.ok) {
         toolbar_open.value = null;
-        document.body.dispatchEvent(
-          new CustomEvent(MODERATION_EVENTS.enum.MODERATION_UPDATED),
-        );
-        document.body.dispatchEvent(new CustomEvent(AUTO_GO_BACK_EVENT));
+        for (const event of [
+          MODERATION_EVENTS.enum.MODERATION_UPDATED,
+          MODERATION_EVENTS.enum.MODERATION_EMAIL_UPDATED,
+          AUTO_GO_BACK_EVENT,
+        ]) {
+          document.body.dispatchEvent(new CustomEvent(event));
+        }
       } else {
         notify_danger(`Échec du refus (${res.status})`);
       }

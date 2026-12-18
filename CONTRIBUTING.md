@@ -338,6 +338,17 @@ The route answers with `HX-Trigger: <EVENT>`; each panel to refresh listens with
 - `hx-confirm="…"` asks in the app's dialog (`lib/htmx.client.ts`). A custom `htmx:confirm` listener that calls `preventDefault()` ends with `issueRequest()` or `dropRequest()`; otherwise the request stays pending and the element sends nothing more until the page reloads.
 - `htmx:after:swap` fires on the element that sent the request. When the swap removed that element, the event never reaches `document.body`: listen on the `event.target` of `htmx:before:swap`.
 
+### Updating a page in place
+
+The moderation page refreshes with `hx-swap="outerMorph"` (`routes/moderations/:id/page.tsx`): the DOM nodes stay, so open panels and loaded tables survive an action. Inside a morphed region:
+
+- A lazy panel (an `hx-trigger` with `load`) carries `hx-morph-skip-children`. Without it, its loaded content morphs back to the server's placeholder and `load` never fires again.
+- A skipped panel refreshes only from its own event, so an action announces every panel it changes (`MEMBERS_UPDATED`, `DOMAIN_UPDATED`, `MODERATION_EMAIL_UPDATED`).
+- `hx-*` values stay equal between renders. A random id (`hyper_ref()`) in a URL or `hx-include` makes the morph re-initialise the element, which loads again.
+- `open` is in `morphIgnore` (`layouts/root.ts`): a `<details>` stays as the moderator left it.
+
+Islands inside the region remount with their new props (`lib/island/boot.client.ts`).
+
 ### Checking a swap
 
 Outside production, `logAll` prints every htmx event in the browser console. Server tests read the HTML and miss what a swap does; a feature test (`*.feature.test.ts`) shows it.

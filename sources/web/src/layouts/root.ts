@@ -151,6 +151,7 @@ export function RootLayout({ children }: PropsWithChildren) {
           defaultSettleDelay: 0,
           inlineScriptNonce: nonce,
           logAll: config.NODE_ENV !== "production",
+          morphIgnore: ["data-htmx-powered", "open"],
           noSwap: [204, 304, "4xx", "5xx"],
         })}"
       />

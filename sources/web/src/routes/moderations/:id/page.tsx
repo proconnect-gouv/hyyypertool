@@ -85,6 +85,7 @@ async function ModerationPageContent() {
           param: { id: moderation.id },
         })}
         hx-select={`#${moderation_id}`}
+        hx-swap="outerMorph"
         hx-trigger={hx_trigger_from_body([
           MODERATION_EVENTS.enum.MODERATION_UPDATED,
         ])}

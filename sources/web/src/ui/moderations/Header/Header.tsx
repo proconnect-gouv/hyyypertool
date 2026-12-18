@@ -1,7 +1,11 @@
 //
 
+import { hx_trigger_from_body } from "#src/htmx";
 import type { GetModerationHeaderOutput } from "#src/lib/moderations";
-import { moderation_type_to_emoji } from "#src/lib/moderations";
+import {
+  MODERATION_EVENTS,
+  moderation_type_to_emoji,
+} from "#src/lib/moderations";
 import { badge } from "#src/ui/badge";
 import { button } from "#src/ui/button";
 import { callout } from "#src/ui/callout";
@@ -77,7 +81,14 @@ export async function Header() {
 
       <hr class="border-none py-3" />
 
-      <div {...hx_get_duplicate_warning} hx-trigger="load">
+      <div
+        {...hx_get_duplicate_warning}
+        hx-morph-skip-children
+        hx-trigger={[
+          "load",
+          ...hx_trigger_from_body([MODERATION_EVENTS.enum.MODERATION_UPDATED]),
+        ].join(", ")}
+      >
         Demande multiples ?
       </div>
     </header>

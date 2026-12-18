@@ -33,10 +33,19 @@ Scenario(
     I.see(
       "Marie Bon a rejoint une organisation avec un domain non vérifié « Universite paris cite »",
     );
-    I.click("Retraiter");
-    I.dontSee("Cette modération a été marqué comme traité");
+    I.seeElement("~Membre Marie Bon (marie.bon@u-paris.fr)");
 
-    I.click("👥 0 membre connu dans l’organisation");
+    I.click("Retraiter");
+    I.see("✅ Accepter");
+    I.see("👥 0 membre connu dans l’organisation");
+    I.dontSeeElement("~Membre Marie Bon (marie.bon@u-paris.fr)");
+    I.seeElement({
+      css: "details[open] [aria-label='Membres de l’organisation']",
+    });
+    I.dontSee("Recherche des dirigeants...");
+
+    I.click("✅ Accepter");
+    I.seeNumberOfVisibleElements("~la modale de validation", 1);
 
     I.amOnPage("/users");
     I.click({

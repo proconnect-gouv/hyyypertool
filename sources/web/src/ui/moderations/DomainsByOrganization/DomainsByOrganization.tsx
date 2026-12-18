@@ -1,6 +1,5 @@
 //
 
-import { hyper_ref } from "#src/html";
 import { hx_trigger_from_body, hx_trigger_load } from "#src/htmx";
 import { ORGANISATION_EVENTS } from "#src/lib/organizations";
 import { Loader } from "#src/ui/loader";
@@ -14,7 +13,7 @@ type Props = {
   query_domain_count: Promise<number>;
 };
 export async function DomainsByOrganization(props: Props) {
-  const $describedby = hyper_ref();
+  const $describedby = "domains_by_organization";
   const { organization, query_domain_count } = props;
   const count = await query_domain_count;
   const query_domains_by_organization_id = urls.organizations[
@@ -42,6 +41,7 @@ export async function DomainsByOrganization(props: Props) {
         <div
           {...query_domains_by_organization_id}
           class="mb-10"
+          hx-morph-skip-children
           hx-trigger={[
             hx_trigger_load(),
             ...hx_trigger_from_body([ORGANISATION_EVENTS.enum.DOMAIN_UPDATED]),
