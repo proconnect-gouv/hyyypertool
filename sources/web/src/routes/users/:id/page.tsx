@@ -328,7 +328,7 @@ async function MFA({
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <div aria-describedby="totp" class={card().base()}>
-        <h2 class="text-blue-france" id="totp">
+        <h2 class="text-blue-france dark:text-blue-france-925" id="totp">
           TOTP
         </h2>
         <p class="mb-1">
@@ -345,7 +345,7 @@ async function MFA({
           class={card().base()}
         >
           <h2
-            class="text-blue-france"
+            class="text-blue-france dark:text-blue-france-925"
             id={`passkey-${authenticator.credential_id}`}
           >
             Passkey - {authenticator.display_name}
@@ -363,7 +363,10 @@ async function MFA({
         </div>
       ))}
       <div aria-describedby="recovery-words" class={card().base()}>
-        <h2 class="text-blue-france" id="recovery-words">
+        <h2
+          class="text-blue-france dark:text-blue-france-925"
+          id="recovery-words"
+        >
           Mots de secours
         </h2>
         {recovery_words ? (
