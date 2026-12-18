@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.12.7](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.6...2026.12.7) (2026-12-18)
+
+### Corrigé
+
+- 🔒 Require Node ^26.15.1 to fix CVE-2026-143945 ([b203385](https://github.com/proconnect-gouv/hyyypertool/commit/b2033857963b6f1e6a7a7546f943c796c32a7ac5))
+
 ## [2026.12.6](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.5...2026.12.6) (2026-12-14)
 
 ### Changements
