@@ -1,6 +1,7 @@
 //
 
 import { BadRequestError, NotFoundError } from "#src/errors";
+import { hyper_ref } from "#src/html";
 import type { HtmxHeader } from "#src/htmx";
 import { ORGANISATION_EVENTS } from "#src/lib/organizations";
 import {
@@ -9,6 +10,10 @@ import {
 } from "#src/lib/organizations/usecase";
 import { editor_guard } from "#src/middleware/auth";
 import type { AppContext } from "#src/middleware/context";
+import {
+  get_organization_by_id,
+  get_siren_organization_ids,
+} from "#src/queries/organizations";
 import { DescribedBySchema, EntitySchema, IdSchema } from "#src/schema";
 import { zValidator } from "@hono/zod-validator";
 import { roles } from "@~/hyyyperbase";
@@ -19,11 +24,15 @@ import { z } from "zod";
 import { add_params, patch_query } from "./context";
 import { get_organization_domains } from "./get_organization_domains.query";
 import domain_history_router from "./history";
+import domain_siren_router from "./siren";
 import { AddDomain, Table } from "./Table";
 
 //
 
 const DomainParams_Schema = z.object({ domain_id: IdSchema });
+const get_organization_siret = get_organization_by_id({
+  columns: { siret: true },
+});
 
 //
 
@@ -42,6 +51,15 @@ export default new Hono<AppContext>()
         { pg: identite_pg },
         { organization_id },
       );
+      const { siret } = await get_organization_siret(
+        identite_pg,
+        organization_id,
+      );
+      const siren = siret.substring(0, 9);
+      const siblings_count = (
+        await get_siren_organization_ids(identite_pg, siren)
+      ).filter((id) => id !== organization_id).length;
+      const $siren_panel = hyper_ref("siren_panel");
 
       return render(
         <>
@@ -49,7 +67,10 @@ export default new Hono<AppContext>()
             domains={domains}
             describedby={describedby}
             is_editor={is_editor}
+            siblings_count={siblings_count}
+            siren_panel={$siren_panel}
           />
+          <div id={$siren_panel}></div>
           <AddDomain organization_id={organization_id} is_editor={is_editor} />
         </>,
       );
@@ -109,6 +130,7 @@ export default new Hono<AppContext>()
       } as HtmxHeader);
     },
   )
+  .route("/siren", domain_siren_router)
   .patch(
     "/:domain_id",
     zValidator("param", EntitySchema.merge(DomainParams_Schema)),
