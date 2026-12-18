@@ -211,17 +211,23 @@ export function ActivityItem({
 
 export function ActivityRow({
   actor,
-  caused,
+  consequences,
   created_at,
+  origin,
   parsed,
 }: {
   actor: ActorLabel;
-  caused: ReadonlyArray<{
+  consequences: ReadonlyArray<{
     id: number;
     parsed: ParsedActivityRow;
     target: string;
   }>;
   created_at: string;
+  origin: {
+    actor: ActorLabel;
+    organization: string;
+    parsed: ParsedActivityRow;
+  } | null;
   parsed: ParsedActivityRow;
 }) {
   return (
@@ -234,9 +240,15 @@ export function ActivityRow({
       </td>
       <td>
         <ActivityLabel parsed={parsed} />
-        {caused.length > 0 && (
+        {origin && (
+          <p class="text-text-muted text-sm">
+            ↳ Suite à : <ActivityLabel parsed={origin.parsed} /> sur{" "}
+            {origin.organization} par <Actor actor={origin.actor} />
+          </p>
+        )}
+        {consequences.length > 0 && (
           <ul>
-            {caused.map(({ id, parsed, target }) => (
+            {consequences.map(({ id, parsed, target }) => (
               <li aria-label={`Conséquence ${parsed.action}`} key={`${id}`}>
                 {target} : <ActivityLabel parsed={parsed} />
               </li>
