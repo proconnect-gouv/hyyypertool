@@ -20,13 +20,15 @@ export default new Hono<AppContext>().get(
   async function GET({ render, req, var: { identite_pg } }) {
     const { id: organization_id } = req.valid("param");
     const { domain } = req.valid("query");
-    const { organizations, siren } = await get_siren_siblings(identite_pg, {
-      domain,
-      organization_id,
-    });
+    const { cause_activity_id, organizations, siren } =
+      await get_siren_siblings(identite_pg, {
+        domain,
+        organization_id,
+      });
 
     return render(
       <SirenSelection
+        cause_activity_id={cause_activity_id}
         domain={domain}
         organizations={organizations.map(
           ({

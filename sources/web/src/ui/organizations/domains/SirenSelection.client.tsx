@@ -4,9 +4,14 @@ import { island } from "#src/lib/island";
 import { ORGANISATION_EVENTS } from "#src/lib/organizations";
 import { badge } from "#src/ui/badge";
 import { button } from "#src/ui/button";
+import { Svg } from "#src/ui/icons/components";
+import { Loader } from "#src/ui/loader";
+import { alert } from "#src/ui/notice";
 import { formattedPlural } from "#src/ui/plurial";
 import { table } from "#src/ui/table";
 import { useState } from "hono/jsx";
+import { match } from "ts-pattern";
+import { z } from "zod";
 
 //
 
@@ -30,14 +35,23 @@ export interface SirenOrganization {
 }
 
 export interface SirenSelectionProps extends Record<string, unknown> {
+  cause_activity_id: number | null;
   domain: string;
   organizations: SirenOrganization[];
   siren: string;
 }
 
+type RowRequest =
+  | { kind: "idle" }
+  | { kind: "queued" }
+  | { kind: "running" }
+  | { kind: "done" }
+  | { kind: "failed"; message: string };
+
 export const SirenSelection = island(
   import.meta.url,
   function SirenSelection({
+    cause_activity_id,
     domain,
     organizations,
     siren,
@@ -48,9 +62,17 @@ export const SirenSelection = island(
           organizations.filter(({ eligible }) => eligible).map(({ id }) => id),
         ),
     );
-    const [submission, set_submission] = useState<"idle" | "running">("idle");
+    const [requests, set_requests] = useState<ReadonlyMap<number, RowRequest>>(
+      () => new Map(),
+    );
 
-    const checked = organizations.filter(({ id }) => checked_ids.has(id));
+    const busy = [...requests.values()].some(
+      ({ kind }) => kind === "queued" || kind === "running",
+    );
+    const checked = organizations.filter(
+      ({ id }) =>
+        checked_ids.has(id) && (requests.get(id)?.kind ?? "idle") === "idle",
+    );
     const organizations_count = checked.length;
     const members_count = checked.reduce(
       (sum, { promoted_members_count }) => sum + promoted_members_count,
@@ -66,31 +88,43 @@ export const SirenSelection = island(
         return next;
       });
 
-    const submit = async () => {
+    const run = async (ids: number[]) => {
+      set_requests((previous) => {
+        const next = new Map(previous);
+        for (const id of ids) next.set(id, { kind: "queued" });
+        return next;
+      });
+      for (const organization_id of ids) {
+        set_requests((previous) =>
+          new Map(previous).set(organization_id, { kind: "running" }),
+        );
+        const request = await put_domain({
+          cause_activity_id,
+          domain,
+          organization_id,
+        });
+        set_requests((previous) =>
+          new Map(previous).set(organization_id, request),
+        );
+      }
+      document.body.dispatchEvent(
+        new CustomEvent(ORGANISATION_EVENTS.enum.DOMAIN_UPDATED),
+      );
+      document.body.dispatchEvent(
+        new CustomEvent(ORGANISATION_EVENTS.enum.MEMBERS_UPDATED),
+      );
+    };
+
+    const submit = () => {
       const confirmed = window.confirm(
         `Ajouter ${domain} comme domaine vérifié et promouvoir ${members_count} ${formattedPlural(members_count, { one: "membre", other: "membres" })} dans ${organizations_text} du SIREN ${siren} ?`,
       );
       if (!confirmed) return;
 
-      set_submission("running");
-      try {
-        for (const { id } of checked) {
-          const response = await fetch(`/organizations/${id}/domains`, {
-            body: new URLSearchParams({ domain }),
-            method: "PUT",
-          });
-          if (!response.ok) break;
-        }
-      } finally {
-        document.body.dispatchEvent(
-          new CustomEvent(ORGANISATION_EVENTS.enum.DOMAIN_UPDATED),
-        );
-        document.body.dispatchEvent(
-          new CustomEvent(ORGANISATION_EVENTS.enum.MEMBERS_UPDATED),
-        );
-        set_submission("idle");
-      }
+      return run(checked.map(({ id }) => id));
     };
+
+    const { base: alert_base, title: alert_title } = alert({ intent: "error" });
 
     return (
       <div>
@@ -109,7 +143,7 @@ export const SirenSelection = island(
             </tr>
           </thead>
           <tbody>
-            {organizations.map(
+            {organizations.flatMap(
               ({
                 eligible,
                 id,
@@ -119,36 +153,68 @@ export const SirenSelection = island(
                 siret,
                 state,
                 status,
-              }) => (
-                <tr aria-label={`${label} (${siret})`} key={`${id}`}>
-                  <td>
-                    <input
-                      aria-label={`Inclure ${label} (${siret})`}
-                      checked={checked_ids.has(id)}
-                      disabled={!eligible}
-                      onChange={() => toggle(id)}
-                      type="checkbox"
-                    />
-                  </td>
-                  <td>
-                    {label}
-                    {is_origin ? " (cette organisation)" : null}
-                  </td>
-                  <td>{siret}</td>
-                  <td>{state}</td>
-                  <td>{status}</td>
-                  <td>
-                    <span
-                      aria-label={`${promoted_members_count} ${formattedPlural(promoted_members_count, { one: "membre promu", other: "membres promus" })}`}
-                      class={badge({
-                        intent: promoted_members_intent(promoted_members_count),
-                      })}
-                    >
-                      {promoted_members_count}
-                    </span>
-                  </td>
-                </tr>
-              ),
+              }) => {
+                const request: RowRequest = requests.get(id) ?? {
+                  kind: "idle",
+                };
+                return [
+                  <tr
+                    aria-label={`${label} (${siret})`}
+                    class={request.kind === "failed" ? "opacity-50" : undefined}
+                    key={`${id}`}
+                  >
+                    <td>
+                      <input
+                        aria-label={`Inclure ${label} (${siret})`}
+                        checked={checked_ids.has(id)}
+                        disabled={!eligible || busy || request.kind !== "idle"}
+                        onChange={() => toggle(id)}
+                        type="checkbox"
+                      />
+                      <RequestMark request={request} />
+                    </td>
+                    <td>
+                      {label}
+                      {is_origin ? " (cette organisation)" : null}
+                    </td>
+                    <td>{siret}</td>
+                    <td>{state}</td>
+                    <td>{status}</td>
+                    <td>
+                      <span
+                        aria-label={`${promoted_members_count} ${formattedPlural(promoted_members_count, { one: "membre promu", other: "membres promus" })}`}
+                        class={badge({
+                          intent: promoted_members_intent(
+                            promoted_members_count,
+                          ),
+                        })}
+                      >
+                        {promoted_members_count}
+                      </span>
+                    </td>
+                  </tr>,
+                  request.kind === "failed" ? (
+                    <tr key={`${id}-failed`}>
+                      <td colspan={6}>
+                        <div class={alert_base()} role="alert">
+                          <p class={alert_title()}>
+                            Échec de l'ajout de {domain} à {label}
+                          </p>
+                          <p>{request.message}</p>
+                          <button
+                            class={button({ size: "sm" })}
+                            disabled={busy}
+                            onClick={() => run([id])}
+                            type="button"
+                          >
+                            Réessayer
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  ) : null,
+                ];
+              },
             )}
           </tbody>
         </table>
@@ -157,7 +223,7 @@ export const SirenSelection = island(
         </p>
         <button
           class={button()}
-          disabled={organizations_count === 0 || submission === "running"}
+          disabled={organizations_count === 0 || busy}
           onClick={submit}
           type="button"
         >
@@ -167,3 +233,88 @@ export const SirenSelection = island(
     );
   },
 );
+
+//
+
+function RequestMark({ request }: { request: RowRequest }) {
+  return match(request)
+    .with({ kind: "done" }, () => (
+      <span aria-label="Domaine ajouté" class="text-label-success" role="img">
+        <Svg name="check" />
+      </span>
+    ))
+    .with({ kind: "queued" }, () => <span>en attente</span>)
+    .with({ kind: "running" }, () => (
+      <Loader aria-label="Ajout en cours" class="h-4 w-4 border-2" />
+    ))
+    .with({ kind: "failed" }, { kind: "idle" }, () => null)
+    .exhaustive();
+}
+
+async function put_domain({
+  cause_activity_id,
+  domain,
+  organization_id,
+}: {
+  cause_activity_id: number | null;
+  domain: string;
+  organization_id: number;
+}) {
+  try {
+    const response = await fetch(`/organizations/${organization_id}/domains`, {
+      body: new URLSearchParams(
+        cause_activity_id === null
+          ? { domain }
+          : { cause_activity_id: `${cause_activity_id}`, domain },
+      ),
+      method: "PUT",
+    });
+    if (response.ok) return { kind: "done" } as const;
+    return {
+      kind: "failed",
+      message: await failure_message(response),
+    } as const;
+  } catch (error) {
+    return {
+      kind: "failed",
+      message: error instanceof Error ? error.message : String(error),
+    } as const;
+  }
+}
+
+const validation_failure = z.object({
+  error: z.object({ message: z.string() }),
+});
+const validation_issues = z.array(z.object({ message: z.string() }));
+
+async function failure_message(response: Response) {
+  const body = await response.text();
+  const content_type = response.headers.get("Content-Type") ?? "";
+  const message = content_type.startsWith("application/json")
+    ? validation_message(body)
+    : content_type.startsWith("text/html")
+      ? new DOMParser()
+          .parseFromString(body, "text/html")
+          .querySelector(".not-found-error pre")?.textContent
+      : body;
+  return message?.trim() || `HTTP ${response.status}`;
+}
+
+function validation_message(body: string) {
+  const failure = validation_failure.safeParse(parse_json(body));
+  if (!failure.success) return undefined;
+  const issues = validation_issues.safeParse(
+    parse_json(failure.data.error.message),
+  );
+  return issues.success
+    ? issues.data.map(({ message }) => message).join(", ")
+    : undefined;
+}
+
+function parse_json(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}

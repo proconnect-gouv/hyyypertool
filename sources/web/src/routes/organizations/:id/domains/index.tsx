@@ -1,7 +1,6 @@
 //
 
 import { BadRequestError, NotFoundError } from "#src/errors";
-import { hyper_ref } from "#src/html";
 import type { HtmxHeader } from "#src/htmx";
 import { identite_runtime } from "#src/lib/activities";
 import { ORGANISATION_EVENTS } from "#src/lib/organizations";
@@ -66,7 +65,6 @@ export default new Hono<AppContext>()
       const siblings_count = (
         await get_siren_organization_ids(identite_pg, siren)
       ).filter((id) => id !== organization_id).length;
-      const $siren_panel = hyper_ref("siren_panel");
 
       return render(
         <>
@@ -75,9 +73,7 @@ export default new Hono<AppContext>()
             describedby={describedby}
             is_editor={is_editor}
             siblings_count={siblings_count}
-            siren_panel={$siren_panel}
           />
-          <div id={$siren_panel}></div>
           <AddDomain organization_id={organization_id} is_editor={is_editor} />
         </>,
       );
