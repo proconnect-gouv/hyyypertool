@@ -1,5 +1,20 @@
 # Changelog
 
+## [2026.12.9](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.8...2026.12.9) (2026-12-22)
+
+### Changements
+
+- ✨ Répare la couleur des titres MFA sur le dark mode et met à jour le vocabulaire MFA dans les templates email accessibles via "raccourcis"
+
+### Ajouté
+
+- ✨ Fix dark mode and update terminology ([#2188](https://github.com/proconnect-gouv/hyyypertool/issues/2188)) ([e4a0942](https://github.com/proconnect-gouv/hyyypertool/commit/e4a09420b2a07b37be12e79de6e90e126fbb3982))
+
+### Dépendances
+
+- ⬆️ Bump awalsh128/cache-apt-pkgs-action from v2.0.3 to v2.0.4 ([#2195](https://github.com/proconnect-gouv/hyyypertool/issues/2195)) ([b19fa22](https://github.com/proconnect-gouv/hyyypertool/commit/b19fa22734e5ae0a1949ce997a1729c38f566b51))
+- ⬆️ Bump cypress from 16.5.0 to 16.5.1 ([#2196](https://github.com/proconnect-gouv/hyyypertool/issues/2196)) ([e2e9652](https://github.com/proconnect-gouv/hyyypertool/commit/e2e965268da72a57e2ddea65876ba95597709dbf))
+
 ## [2026.12.8](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.7...2026.12.8) (2026-12-18)
 
 ### Corrigé
