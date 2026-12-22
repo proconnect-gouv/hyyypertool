@@ -10,7 +10,7 @@ const MessageBase = z.object({
   origin: z.string().optional(),
   session_id: z.string(),
   timestamp: z.number(),
-  user: z.object({ nickname: z.string() }),
+  user: z.object({ nickname: z.string(), user_id: z.string().optional() }),
   website_id: z.string(),
 });
 

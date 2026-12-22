@@ -15,6 +15,7 @@ import type {
   Config,
   ConversationMeta,
   ConversationState,
+  Operator,
   User,
 } from "@proconnect-gouv/proconnect.crisp/types";
 import { z } from "zod";
@@ -123,17 +124,36 @@ function get_messages(config: Config) {
     session_id: string;
     timestamp_before?: number;
   }) {
-    const messages = await crisp_request(
-      fetch_crisp<GetMessagesInAConversationRoute>(config, {
-        endpoint: `/v1/website/${config.website_id}/conversation/${session_id}/messages`,
-        method: "GET",
-        searchParams:
-          timestamp_before === undefined
-            ? {}
-            : { timestamp_before: String(timestamp_before) },
-      }),
-    );
-    return z.array(CrispMessageSchema).parse(messages);
+    const [messages, operators] = await Promise.all([
+      crisp_request(
+        fetch_crisp<GetMessagesInAConversationRoute>(config, {
+          endpoint: `/v1/website/${config.website_id}/conversation/${session_id}/messages`,
+          method: "GET",
+          searchParams:
+            timestamp_before === undefined
+              ? {}
+              : { timestamp_before: String(timestamp_before) },
+        }),
+      ),
+      list_operators(config).catch(() => []),
+    ]);
+    // Operators replying from Crisp may be signed with their first name only.
+    return z
+      .array(CrispMessageSchema)
+      .parse(messages)
+      .map((message) => {
+        const operator =
+          message.from === "operator" &&
+          operators.find(
+            ({ details }) => details.user_id === message.user.user_id,
+          );
+        return operator
+          ? {
+              ...message,
+              user: { ...message.user, nickname: operator_nickname(operator) },
+            }
+          : message;
+      });
   };
 }
 
@@ -216,28 +236,33 @@ function change_conversation_state(config: Config, state: ConversationState) {
   };
 }
 
+function list_operators(config: Config) {
+  return crisp_request(
+    fetch_crisp<OperatorsRouter>(config, {
+      endpoint: `/v1/website/${config.website_id}/operators/list`,
+      method: "GET",
+      searchParams: {},
+    }),
+  );
+}
+
+// Shown to the end user: never more than the last name initial.
+function operator_nickname({ details: { first_name, last_name } }: Operator) {
+  const last_name_initial = last_name.at(0);
+  return last_name_initial ? `${first_name} ${last_name_initial}.` : first_name;
+}
+
 function get_operator(config: Config) {
   return async function get_user({ email }: { email: string }) {
-    const operators = await crisp_request(
-      fetch_crisp<OperatorsRouter>(config, {
-        endpoint: `/v1/website/${config.website_id}/operators/list`,
-        method: "GET",
-        searchParams: {},
-      }),
-    );
+    const operators = await list_operators(config);
 
     const operator = operators.find(({ details }) => details.email === email);
 
     if (!operator) throw new Error(`Operator "${email}" not found.`);
 
-    const { first_name, last_name, user_id } = operator.details;
-    const last_name_initial = last_name.at(0);
-
     return {
-      user_id,
-      nickname: last_name_initial
-        ? `${first_name} ${last_name_initial}.`
-        : first_name,
+      user_id: operator.details.user_id,
+      nickname: operator_nickname(operator),
     };
   };
 }
