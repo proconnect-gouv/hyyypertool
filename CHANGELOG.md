@@ -1,5 +1,16 @@
 # Changelog
 
+## [2026.12.10](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.9...2026.12.10) (2026-12-22)
+
+### Changements
+
+- ajout de l'initiale au nom de l'operator
+
+### Divers
+
+- add changeset ([#2200](https://github.com/proconnect-gouv/hyyypertool/issues/2200)) ([f61d3c0](https://github.com/proconnect-gouv/hyyypertool/commit/f61d3c022a863b400a414533f6c7980ed293c83a))
+- 🚸 sign Crisp replies with the last name initial in the Hyyypertool inbox ([#2198](https://github.com/proconnect-gouv/hyyypertool/issues/2198)) ([d8f2de4](https://github.com/proconnect-gouv/hyyypertool/commit/d8f2de4a112fa1c123984821d78f8a08e74ca507))
+
 ## [2026.12.9](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.8...2026.12.9) (2026-12-22)
 
 ### Changements
