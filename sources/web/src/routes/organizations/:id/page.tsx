@@ -8,6 +8,7 @@ import { fr_number_converter } from "#src/ui/number";
 import { hx_get_members_table_props } from "#src/ui/organizations/members";
 import { formattedPlural } from "#src/ui/plurial";
 import { urls } from "#src/urls";
+import { SIREN_PANEL_ID } from "./domains/context";
 import { Fiche } from "./Fiche";
 import type { get_organization_by_id } from "./get_organization_by_id.query";
 
@@ -80,6 +81,7 @@ export default async function Page({
             ...hx_trigger_from_body([ORGANISATION_EVENTS.enum.DOMAIN_UPDATED]),
           ]}
         ></div>
+        <div id={SIREN_PANEL_ID}></div>
         <details>
           <summary>🕓 Historique des domaines</summary>
           <div

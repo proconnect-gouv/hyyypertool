@@ -10,7 +10,7 @@ import {
   EmailDomainVerificationEnum,
 } from "@~/identite-proconnect/types";
 import { getMembershipChangesByDomainVerification } from "@proconnect-gouv/proconnect.identite/services/organization";
-import { and, eq, inArray, like } from "drizzle-orm";
+import { and, desc, eq, inArray, like, sql } from "drizzle-orm";
 import { match } from "ts-pattern";
 
 //
@@ -37,11 +37,32 @@ export async function get_siren_siblings(
       between(table.siret, `${siren}00000`, `${siren}99999`),
     with: {
       email_domains: {
-        columns: { verification_type: true },
+        columns: { id: true, verification_type: true },
         where: (table, { eq }) => eq(table.domain, domain),
       },
     },
   });
+  const origin_email_domain = organizations
+    .find(({ id }) => id === organization_id)
+    ?.email_domains.find(
+      ({ verification_type }) =>
+        verification_type === EmailDomainVerificationEnum.enum.verified,
+    );
+  const [cause] =
+    origin_email_domain === undefined
+      ? []
+      : await pg
+          .select({ id: schema.activity_logs.id })
+          .from(schema.activity_logs)
+          .where(
+            and(
+              eq(schema.activity_logs.organization_id, organization_id),
+              eq(schema.activity_logs.action, "domain.verified"),
+              sql`${schema.activity_logs.context}->'outcome'->>'email_domain_id' = ${String(origin_email_domain.id)}`,
+            ),
+          )
+          .orderBy(desc(schema.activity_logs.id))
+          .limit(1);
   const members = await pg
     .select({
       email: schema.users.email,
@@ -64,6 +85,7 @@ export async function get_siren_siblings(
     );
 
   return {
+    cause_activity_id: cause?.id ?? null,
     organizations: organizations.map(({ email_domains, ...organization }) => {
       const verification_type = email_domains[0]?.verification_type ?? null;
       const is_settled =
