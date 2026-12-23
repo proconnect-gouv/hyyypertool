@@ -1,11 +1,15 @@
 //
 
+import { IdSchema } from "#src/schema";
 import { EmailDomainVerificationEnum } from "@~/identite-proconnect/types";
 import { z } from "zod";
 
 //
 
-export const add_params = z.object({ domain: z.string().trim().min(1) });
+export const add_params = z.object({
+  cause_activity_id: IdSchema.optional(),
+  domain: z.string().trim().min(1),
+});
 
 export const siren_query = add_params.pick({ domain: true });
 
