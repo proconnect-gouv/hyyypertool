@@ -1711,6 +1711,8 @@ declare const app: import("hono/hono-base").HonoBase<
                               };
                             } & {
                               query: {
+                                siren_domain?: string | undefined;
+                                siren_unchecked?: string | undefined;
                                 status?: "created" | undefined;
                               };
                             };
@@ -1727,12 +1729,16 @@ declare const app: import("hono/hono-base").HonoBase<
                               };
                             } & {
                               query: {
+                                siren_domain?: string | undefined;
+                                siren_unchecked?: string | undefined;
                                 status?: "created" | undefined;
                               };
                             };
                           }
                         | {
                             output: import("zod").ZodSafeParseError<{
+                              siren_domain?: string | undefined;
+                              siren_unchecked?: number[] | undefined;
                               status?: "created" | undefined;
                             }>;
                             outputFormat: "json";
@@ -1743,6 +1749,8 @@ declare const app: import("hono/hono-base").HonoBase<
                               };
                             } & {
                               query: {
+                                siren_domain?: string | undefined;
+                                siren_unchecked?: string | undefined;
                                 status?: "created" | undefined;
                               };
                             };
@@ -1766,6 +1774,7 @@ declare const app: import("hono/hono-base").HonoBase<
                                     } & {
                                       query: {
                                         domain: string;
+                                        unchecked?: string | undefined;
                                       };
                                     };
                                   }
@@ -1782,12 +1791,14 @@ declare const app: import("hono/hono-base").HonoBase<
                                     } & {
                                       query: {
                                         domain: string;
+                                        unchecked?: string | undefined;
                                       };
                                     };
                                   }
                                 | {
                                     output: import("zod").ZodSafeParseError<{
                                       domain: string;
+                                      unchecked?: number[] | undefined;
                                     }>;
                                     outputFormat: "json";
                                     status: 400;
@@ -1798,6 +1809,7 @@ declare const app: import("hono/hono-base").HonoBase<
                                     } & {
                                       query: {
                                         domain: string;
+                                        unchecked?: string | undefined;
                                       };
                                     };
                                   };

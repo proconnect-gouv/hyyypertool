@@ -9,7 +9,7 @@ import { Loader } from "#src/ui/loader";
 import { alert } from "#src/ui/notice";
 import { formattedPlural } from "#src/ui/plurial";
 import { table } from "#src/ui/table";
-import { useState } from "hono/jsx";
+import { useEffect, useState } from "hono/jsx";
 import { match } from "ts-pattern";
 import { z } from "zod";
 
@@ -39,6 +39,7 @@ export interface SirenSelectionProps extends Record<string, unknown> {
   domain: string;
   organizations: SirenOrganization[];
   siren: string;
+  unchecked_ids?: number[];
 }
 
 type RowRequest =
@@ -55,13 +56,28 @@ export const SirenSelection = island(
     domain,
     organizations,
     siren,
+    unchecked_ids = [],
   }: SirenSelectionProps) {
     const [checked_ids, set_checked_ids] = useState(
       () =>
         new Set(
-          organizations.filter(({ eligible }) => eligible).map(({ id }) => id),
+          organizations
+            .filter(
+              ({ eligible, id }) => eligible && !unchecked_ids.includes(id),
+            )
+            .map(({ id }) => id),
         ),
     );
+    useEffect(() => {
+      const url = new URL(window.location.href);
+      const unchecked = organizations
+        .filter(({ eligible, id }) => eligible && !checked_ids.has(id))
+        .map(({ id }) => id);
+      url.searchParams.set("siren_domain", domain);
+      if (unchecked.length === 0) url.searchParams.delete("siren_unchecked");
+      else url.searchParams.set("siren_unchecked", unchecked.join(","));
+      window.history.replaceState(window.history.state, "", url);
+    }, [checked_ids]);
     const [requests, set_requests] = useState<ReadonlyMap<number, RowRequest>>(
       () => new Map(),
     );
@@ -174,8 +190,11 @@ export const SirenSelection = island(
                       <RequestMark request={request} />
                     </td>
                     <td>
-                      {label}
-                      {is_origin ? " (cette organisation)" : null}
+                      {is_origin ? (
+                        `${label} (cette organisation)`
+                      ) : (
+                        <a href={`/organizations/${id}`}>{label}</a>
+                      )}
                     </td>
                     <td>{siret}</td>
                     <td>{state}</td>

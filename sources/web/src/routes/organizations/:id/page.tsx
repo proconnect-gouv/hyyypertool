@@ -23,14 +23,18 @@ export default async function Page({
   organization,
   domains_count,
   members_count,
+  siren_domain,
   siren_siblings_count,
+  siren_unchecked,
   status,
 }: {
   banaticUrl: string;
   organization: Organisation;
   domains_count: number;
   members_count: number;
+  siren_domain?: string;
   siren_siblings_count: number | null;
+  siren_unchecked?: number[];
   status?: "created";
 }) {
   const $domains_describedby = hyper_ref();
@@ -42,6 +46,18 @@ export default async function Page({
   const hx_get_domain_history_props = urls.organizations[
     ":id"
   ].domains.history.$hx_get({ param: { id: organization.id } });
+  const hx_get_siren_panel_props = siren_domain
+    ? {
+        ...urls.organizations[":id"].domains.siren.$hx_get({
+          param: { id: organization.id },
+          query:
+            siren_unchecked === undefined
+              ? { domain: siren_domain }
+              : { domain: siren_domain, unchecked: siren_unchecked.join(",") },
+        }),
+        "hx-trigger": "load",
+      }
+    : {};
 
   const { base: alert_base } = alert({ intent: "success" });
 
@@ -81,7 +97,7 @@ export default async function Page({
             ...hx_trigger_from_body([ORGANISATION_EVENTS.enum.DOMAIN_UPDATED]),
           ]}
         ></div>
-        <div id={SIREN_PANEL_ID}></div>
+        <div {...hx_get_siren_panel_props} id={SIREN_PANEL_ID}></div>
         <details>
           <summary>🕓 Historique des domaines</summary>
           <div
