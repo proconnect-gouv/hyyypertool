@@ -5,6 +5,7 @@ import { button } from "#src/ui/button";
 import { GoogleSearchButton } from "#src/ui/button/components";
 import { input, input_group, label } from "#src/ui/form";
 import { HorizontalMenu, Menu } from "#src/ui/menu/components";
+import { formattedPlural } from "#src/ui/plurial";
 import { table } from "#src/ui/table";
 import { LocalTime } from "#src/ui/time";
 import { urls } from "#src/urls";
@@ -25,10 +26,14 @@ export function Table({
   domains,
   describedby,
   is_editor,
+  siblings_count,
+  siren_panel,
 }: {
   domains: Domains;
   describedby: string;
   is_editor: boolean;
+  siblings_count: number;
+  siren_panel: string;
 }) {
   return (
     <table class={table()} aria-describedby={describedby}>
@@ -48,6 +53,8 @@ export function Table({
             key={`${domain.id}`}
             organization_domain={domain}
             is_editor={is_editor}
+            siblings_count={siblings_count}
+            siren_panel={siren_panel}
           />
         ))}
       </tbody>
@@ -138,10 +145,14 @@ function Row({
   key,
   organization_domain,
   is_editor,
+  siblings_count,
+  siren_panel,
 }: {
   key?: string;
   organization_domain: Domains[number];
   is_editor: boolean;
+  siblings_count: number;
+  siren_panel: string;
 }) {
   const {
     created_at,
@@ -184,7 +195,11 @@ function Row({
           Vérifier le matching
         </GoogleSearchButton>
         {is_editor ? (
-          <RowActions organization_domain={organization_domain} />
+          <RowActions
+            organization_domain={organization_domain}
+            siblings_count={siblings_count}
+            siren_panel={siren_panel}
+          />
         ) : null}
       </td>
     </tr>
@@ -199,10 +214,15 @@ const DOMAIN_TYPE_LABELS = [
 
 function RowActions({
   organization_domain,
+  siblings_count,
+  siren_panel,
 }: {
   organization_domain: Domains[number];
+  siblings_count: number;
+  siren_panel: string;
 }) {
-  const { domain, id, organization, organization_id } = organization_domain;
+  const { domain, id, organization, organization_id, verification_type } =
+    organization_domain;
   const param = { domain_id: id, id: organization_id };
   const organization_domain_urls =
     urls.organizations[":id"].domains[":domain_id"];
@@ -217,6 +237,19 @@ function RowActions({
           {label}
         </Menu.Item>
       ))}
+      {siblings_count > 0 &&
+      verification_type === EmailDomainVerificationEnum.enum.verified ? (
+        <Menu.Item
+          {...urls.organizations[":id"].domains.siren.$hx_get({
+            param: { id: organization_id },
+            query: { domain },
+          })}
+          hx-swap="innerHTML"
+          hx-target={`#${siren_panel}`}
+        >
+          {`🏢 Étendre au SIREN (${siblings_count} ${formattedPlural(siblings_count, { one: "autre", other: "autres" })})…`}
+        </Menu.Item>
+      ) : null}
       <Menu.Item
         {...organization_domain_urls.$hx_delete({ param })}
         hx-confirm={`Êtes-vous sûr de vouloir supprimer le domaine « ${domain} » de l'organisation « ${organization.cached_libelle} » ?`}

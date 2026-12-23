@@ -7,6 +7,8 @@ import { z } from "zod";
 
 export const add_params = z.object({ domain: z.string().trim().min(1) });
 
+export const siren_query = add_params.pick({ domain: true });
+
 export const patch_query = z.object({
   type: EmailDomainVerificationEnum.extract([
     EmailDomainVerificationEnum.enum.verified,
