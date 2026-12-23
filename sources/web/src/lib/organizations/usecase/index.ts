@@ -1,5 +1,6 @@
 //
 
+export * from "./add_domain_to_siren";
 export * from "./change_email_domain_verification";
 export * from "./get_banatic_url";
 export * from "./get_fiche_organization_by_id";
