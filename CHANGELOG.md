@@ -1,5 +1,12 @@
 # Changelog
 
+## [2026.12.11](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.10...2026.12.11) (2026-12-23)
+
+### Dépendances
+
+- ⬆️ Bump @types/node from 26.6.11 to 26.6.12 ([#2194](https://github.com/proconnect-gouv/hyyypertool/issues/2194)) ([feb3936](https://github.com/proconnect-gouv/hyyypertool/commit/feb39369402dfaea98f92c2748914d759123ac69))
+- ⬆️ Bump @electric-sql/pglite from 0.6.2 to 0.6.3 ([#2193](https://github.com/proconnect-gouv/hyyypertool/issues/2193)) ([be00279](https://github.com/proconnect-gouv/hyyypertool/commit/be002791bbccffd0068376bf343d3001bf669e71))
+
 ## [2026.12.10](https://github.com/proconnect-gouv/hyyypertool/compare/2026.12.9...2026.12.10) (2026-12-22)
 
 ### Changements
