@@ -1,0 +1,45 @@
+#
+
+name: 📝 Changeset
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: 📝 Check changeset
+    # Bots (renovate, the release pull request) never write changesets.
+    # Add the "no-changeset" label to a pull request with no user-facing change.
+    if: >-
+      github.event.pull_request.user.type != 'Bot' &&
+      !contains(github.event.pull_request.labels.*.name, 'no-changeset')
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # HEAD is the merge commit of the pull request: HEAD^1 is its base.
+          fetch-depth: 2
+          persist-credentials: false
+      - name: 🔎 Require a changeset
+        run: |
+          added_changesets=$(git diff --name-only --diff-filter=AM HEAD^1 HEAD -- \
+            .release-it-changeset \
+            ':(exclude).release-it-changeset/.gitkeep')
+
+          if [ -n "$added_changesets" ]; then
+            echo "✅ Changeset found:"
+            echo "$added_changesets"
+            exit 0
+          fi
+
+          echo "::error title=Missing changeset::This pull request adds no changeset in .release-it-changeset/."
+          echo "Describe the user-facing change in a changeset:"
+          echo '  echo "Ajout de la recherche avancée" > .release-it-changeset/$(date +%s)-feature.md'
+          echo
+          echo "If the change is not user-facing, add the \"no-changeset\" label to the pull request."
+          exit 1
