@@ -51,6 +51,8 @@ echo "Ajout de la recherche avancée" > .release-it-changeset/$(date +%s)-featur
 
 See the [action documentation](https://github.com/proconnect-gouv/release-action#changesets) for details.
 
+The `📝 Changeset` CI check fails when a pull request adds no changeset. If the change is not user-facing (refactor, tooling, documentation…), add the `no-changeset` label to the pull request instead.
+
 #### 2. Merge the release pull request
 
 After each merge to `main`, the action opens or updates the pull request `🔖 release <version>` from branch `release-it/next`. It bumps `package.json`, prepends the version section to `CHANGELOG.md` (changesets under "Changements", then commits grouped by gitmoji) and deletes the consumed changeset files.
