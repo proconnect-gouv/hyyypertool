@@ -112,11 +112,11 @@
       "name": "@~/identite-proconnect",
       "version": "1.0.0",
       "dependencies": {
-        "@proconnect-gouv/proconnect.api_entreprise": "2.3.0",
+        "@proconnect-gouv/proconnect.api_entreprise": "2.3.1",
         "@proconnect-gouv/proconnect.core": "1.1.3",
         "@proconnect-gouv/proconnect.identite": "16.0.0",
         "@proconnect-gouv/proconnect.identite.database": "2.1.0",
-        "@proconnect-gouv/proconnect.insee": "2.0.0",
+        "@proconnect-gouv/proconnect.insee": "2.0.1",
         "consola": "3.4.2",
         "drizzle-orm": "0.45.4",
         "hono": "5.0.3",
@@ -137,12 +137,12 @@
         "@hono/node-server": "2.1.12",
         "@hono/sentry": "1.2.2",
         "@hono/zod-validator": "0.9.1",
-        "@proconnect-gouv/proconnect.annuaire_entreprises": "3.0.8",
-        "@proconnect-gouv/proconnect.api_entreprise": "2.3.0",
+        "@proconnect-gouv/proconnect.annuaire_entreprises": "3.0.14",
+        "@proconnect-gouv/proconnect.api_entreprise": "2.3.1",
         "@proconnect-gouv/proconnect.core": "1.1.3",
-        "@proconnect-gouv/proconnect.crisp": "1.0.1",
+        "@proconnect-gouv/proconnect.crisp": "1.1.1",
         "@proconnect-gouv/proconnect.identite": "16.0.0",
-        "@proconnect-gouv/proconnect.identite.runtime": "0.6.0",
+        "@proconnect-gouv/proconnect.identite.runtime": "0.7.2",
         "@sentry/browser": "11.9.0",
         "@sentry/conventions": "0.38.0",
         "@sentry/core": "11.9.0",
@@ -357,21 +357,21 @@
 
     "@poppinss/exception": ["@poppinss/exception@1.2.3", "", {}, "sha512-dCED+QRChTVatE9ibtoaxc+WkdzOSjYTKi/+uacHWIsfodVfpsueo3+DKpgU5Px8qXjgmXkSvhXvSCz3fnP9lw=="],
 
-    "@proconnect-gouv/proconnect.annuaire_entreprises": ["@proconnect-gouv/proconnect.annuaire_entreprises@3.0.8", "", {}, "sha512-QgBatefyKKpj/2iXwmEyO+8tZ4cbYKhtXTI8afgLPjoEWK+ru2ml2B7yAPqhrh9udBjikNSEOiUTl0L0/vxe1A=="],
+    "@proconnect-gouv/proconnect.annuaire_entreprises": ["@proconnect-gouv/proconnect.annuaire_entreprises@3.0.14", "", {}, "sha512-RPVvp+YJT5V9lmQ9uVVwLKmYe9c6KT2a9fFsp4XQ6/39gFqrh0iw97Crh8MEiiPfLz3fffbOLHsDT0Y3/F+jwQ=="],
 
-    "@proconnect-gouv/proconnect.api_entreprise": ["@proconnect-gouv/proconnect.api_entreprise@2.3.0", "", { "dependencies": { "openapi-fetch": "^0.17.0" } }, "sha512-/Bij+W5E6LODwJimlR/jcTm1JwKGcJbeYbe9c3YcjXi8vF2oo0FYecd+dqVOS6ob3TLSEp+ieKmuCMde5m9U0Q=="],
+    "@proconnect-gouv/proconnect.api_entreprise": ["@proconnect-gouv/proconnect.api_entreprise@2.3.1", "", { "dependencies": { "openapi-fetch": "^0.17.0" } }, "sha512-ixlvAetT22tdA49ko86jrJF7v1GewQTVjK5E5UZUpmrSpSdvOt6E2ueHuoe7KNBCgPAAG46CLfkhrNouaQii4g=="],
 
     "@proconnect-gouv/proconnect.core": ["@proconnect-gouv/proconnect.core@1.1.3", "", { "dependencies": { "@types/lodash-es": "^4.17.12", "@types/oidc-provider": "^9.5.0", "@zootools/email-spell-checker": "^1.12.0", "bcryptjs": "^3.0.2", "is-disposable-email-domain": "^1.0.7", "lodash-es": "^4.18.1", "nanoid": "^6.0.1", "tld-extract": "^2.1.0" } }, "sha512-9CzYgEfp+lWf3bDvtWkGDaBtOzYbdEyMQ/DL5Mj81iHY8rbSOVDXDeJTRXMbLRFDXdKPvdZPsu5hJPaMPWEFRA=="],
 
-    "@proconnect-gouv/proconnect.crisp": ["@proconnect-gouv/proconnect.crisp@1.0.1", "", {}, "sha512-I9TwlyLeBhhNstfmO4brBG1w74JUX5JE/4OTV+UGVF9ThUyPseYLI6UBQH5eK4UfTR0tt57G4tcsDnQ6QZIr7g=="],
+    "@proconnect-gouv/proconnect.crisp": ["@proconnect-gouv/proconnect.crisp@1.1.1", "", {}, "sha512-RHDP371SmlaCyZpK3dnyHV3PdRQcgNpE6Kp55jnqDxITE17HZB3tVdspdRoMASVD+fkubT/xboGOIHP3K2RSdg=="],
 
     "@proconnect-gouv/proconnect.identite": ["@proconnect-gouv/proconnect.identite@16.0.0", "", { "dependencies": { "leven": "^4.0.0", "openid-client": "^6.8.8", "sql-template-tag": "^5.2.1", "ts-pattern": "^5.7.0", "zod": "^4.6.7" }, "peerDependencies": { "@proconnect-gouv/proconnect.annuaire_entreprises": "^3.0.5", "@proconnect-gouv/proconnect.api_entreprise": "^2.3.0", "@proconnect-gouv/proconnect.core": "^1.1.0", "@proconnect-gouv/proconnect.insee": "^2.0.0", "@proconnect-gouv/proconnect.registre_national_entreprises": "^4.1.0" }, "optionalPeers": ["@proconnect-gouv/proconnect.annuaire_entreprises", "@proconnect-gouv/proconnect.api_entreprise", "@proconnect-gouv/proconnect.core", "@proconnect-gouv/proconnect.insee", "@proconnect-gouv/proconnect.registre_national_entreprises"] }, "sha512-f1ljUAsPluZWFTI8pB/FhsiIjsDhzcGP5JQIy3bIwJqZpMSHhC1ijJfSB8qK/BadKBl47zoLwjrlwjjlAJjegw=="],
 
     "@proconnect-gouv/proconnect.identite.database": ["@proconnect-gouv/proconnect.identite.database@2.1.0", "", { "peerDependencies": { "drizzle-orm": ">=0.44" }, "optionalPeers": ["drizzle-orm"] }, "sha512-6vykTUJIAFcdr3bzVKXS6P9iXAll3GQrxf9z8PSASA82zGwV1iji3CRkJft80tVcqEQRQ3tAOeQYBhbdtU5cvQ=="],
 
-    "@proconnect-gouv/proconnect.identite.runtime": ["@proconnect-gouv/proconnect.identite.runtime@0.6.0", "", { "dependencies": { "@proconnect-gouv/proconnect.identite": "^16.0.0", "@proconnect-gouv/proconnect.identite.database": "^2.1.0", "zod": "^4.6.7" }, "peerDependencies": { "drizzle-orm": "^0.45.4" } }, "sha512-dleaiXvRDWhcwf85VAxoJKnwrRInqZs+HmAtTf6+0vr2EWWWDURmXoL8cBMucGUUADx+THt9V+CXp0ORLzFeiw=="],
+    "@proconnect-gouv/proconnect.identite.runtime": ["@proconnect-gouv/proconnect.identite.runtime@0.7.2", "", { "dependencies": { "@proconnect-gouv/proconnect.identite": "^17.1.1", "@proconnect-gouv/proconnect.identite.database": "^3.1.1", "zod": "^4.6.7" }, "peerDependencies": { "drizzle-orm": "^0.45.4" } }, "sha512-BbI1bRMDrto9uKgXoU6ozC1LLwdmvToNapUq6GUAcP4JMSqPWdg6lf6lzL3iyFz2tCrdzLD0fzCcerILy8uS3A=="],
 
-    "@proconnect-gouv/proconnect.insee": ["@proconnect-gouv/proconnect.insee@2.0.0", "", { "dependencies": { "openapi-fetch": "^0.17.0" } }, "sha512-RKox55L7Sc2VheP94vjPQVF57hftskmLucEgFJewXIgfpl82UfBNdqUX2hySthOt3eWJDSzVbMqEcjsXlonqlA=="],
+    "@proconnect-gouv/proconnect.insee": ["@proconnect-gouv/proconnect.insee@2.0.1", "", { "dependencies": { "openapi-fetch": "^0.17.0" } }, "sha512-F5c/VcpmbGV1camL7GWW+rP5cpZ7sjkcdg+lXDSZyOgO7rtQcSxCeg2Y37eKzF20d4TCOkO/lV+B/4oBXh2r1A=="],
 
     "@sentry/browser": ["@sentry/browser@11.9.0", "", { "dependencies": { "@sentry/browser-utils": "11.9.0", "@sentry/conventions": "^0.27.0", "@sentry/core": "11.9.0", "@sentry/feedback": "11.9.0", "@sentry/replay": "11.9.0", "@sentry/replay-canvas": "11.9.0" } }, "sha512-3YQ6DJyeqOV2b02m+kUNLUcFAlzyjCL30+4NZgUQLWlpmZgTO+b01v+HXwY5d7etf8mAKwEjL8BPoVqkVqL2Kg=="],
 
@@ -993,6 +993,10 @@
 
     "@poppinss/dumper/supports-color": ["supports-color@10.2.2", "", {}, "sha512-SS+jx45GF1QjgEXQx4NJZV9ImqmO2NPz5FNsIHrsDjh2YsHnawpan7SNQ1o8NuhrbHZy9AZhIoCUiCeaW/C80g=="],
 
+    "@proconnect-gouv/proconnect.identite.runtime/@proconnect-gouv/proconnect.identite": ["@proconnect-gouv/proconnect.identite@17.1.2", "", { "dependencies": { "leven": "^4.0.0", "openid-client": "^6.9.1", "sql-template-tag": "^5.2.1", "ts-pattern": "^5.9.2", "zod": "^4.6.7" }, "peerDependencies": { "@proconnect-gouv/proconnect.annuaire_entreprises": "^3.0.12", "@proconnect-gouv/proconnect.api_entreprise": "^3.0.0", "@proconnect-gouv/proconnect.core": "^1.1.2", "@proconnect-gouv/proconnect.insee": "^2.0.1", "@proconnect-gouv/proconnect.registre_national_entreprises": "^4.1.1" }, "optionalPeers": ["@proconnect-gouv/proconnect.annuaire_entreprises", "@proconnect-gouv/proconnect.api_entreprise", "@proconnect-gouv/proconnect.core", "@proconnect-gouv/proconnect.insee", "@proconnect-gouv/proconnect.registre_national_entreprises"] }, "sha512-wJjjykCwNzLoU1y0R0r/cj6Qjq04BwTVQkA5PIRBWRPHyUYVWWLhRzXVHmVegAg6OkCv1Z5oHS3Bb14lChla+w=="],
+
+    "@proconnect-gouv/proconnect.identite.runtime/@proconnect-gouv/proconnect.identite.database": ["@proconnect-gouv/proconnect.identite.database@3.1.2", "", { "peerDependencies": { "drizzle-orm": ">=0.45.4" }, "optionalPeers": ["drizzle-orm"] }, "sha512-IzVqV4/+tYJsOgkjzEPYnvazWI1e+CjqEwUF92/9SpNA0FAoNkwgBKbNvgPonAU7gnUQSmuaapEMrOAWoIRRAg=="],
+
     "@sentry/browser/@sentry/conventions": ["@sentry/conventions@0.27.0", "", {}, "sha512-Mrqd/o7n/z7qWSYfQQA7x4fFTA0IqOG6JNsbBpnC97khPwZk7n6DPtOO7YgaYplSl8R8QLRbBz9Xv2lVhToSAg=="],
 
     "@sentry/browser-utils/@sentry/conventions": ["@sentry/conventions@0.27.0", "", {}, "sha512-Mrqd/o7n/z7qWSYfQQA7x4fFTA0IqOG6JNsbBpnC97khPwZk7n6DPtOO7YgaYplSl8R8QLRbBz9Xv2lVhToSAg=="],
@@ -1070,6 +1074,8 @@
     "@esbuild-kit/core-utils/esbuild/@esbuild/win32-ia32": ["@esbuild/win32-ia32@0.18.20", "", { "os": "win32", "cpu": "ia32" }, "sha512-Wv7QBi3ID/rROT08SABTS7eV4hX26sVduqDOTe1MvGMjNd3EjOz4b7zeexIR62GTIEKrfJXKL9LFxTYgkyeu7g=="],
 
     "@esbuild-kit/core-utils/esbuild/@esbuild/win32-x64": ["@esbuild/win32-x64@0.18.20", "", { "os": "win32", "cpu": "x64" }, "sha512-kTdfRcSiDfQca/y9QIkng02avJ+NCaQvrMejlsB3RRv5sE9rRoeBPISaZpKxHELzRxZyLvNts1P27W3wV+8geQ=="],
+
+    "@proconnect-gouv/proconnect.identite.runtime/@proconnect-gouv/proconnect.identite/openid-client": ["openid-client@6.9.1", "", { "dependencies": { "jose": "^6.2.18", "oauth4webapi": "^3.8.9" } }, "sha512-wysSRjtNRRpu1S/HCVaQ7LRPSNc42lhS1szB1SihVTcA2kAarpzKyvAd+sjFX41ky7iDblGerORC8ASwpt3zqA=="],
 
     "@sentry/bundler-plugins/oxc-parser/@oxc-parser/binding-android-arm-eabi": ["@oxc-parser/binding-android-arm-eabi@0.152.0", "", { "os": "android", "cpu": "arm" }, "sha512-393VtirINkae4XHBTkq/yQxhOwEr4V+r0et37P2fp+sYZSdYgZTRDPo5Um8vBh0QjMZ+RmaMy4PP0qwr4cTMwA=="],
 
