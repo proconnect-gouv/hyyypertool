@@ -55,7 +55,7 @@
     "@~/bin": "workspace:*",
     "animate.css": "4.1.1",
     "dotenv": "18.0.10",
-    "hono": "5.0.3",
+    "hono": "5.0.6",
     "htmx.org": "4.0.2",
     "nprogress": "0.2.0",
     "tsx": "4.23.15",
